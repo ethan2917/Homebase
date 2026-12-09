@@ -1,0 +1,10 @@
+# your data, tokens and settings
+data/
+.env
+# installed at first start
+app/.deps/
+__pycache__/
+*.pyc
+*.log
+*.zip
+.DS_Store

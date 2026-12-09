@@ -1,0 +1,1551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Homebase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme=midnight]{--bg:#0d0e11;--card:#16181d;--card2:#1f2127;--line:#1f2127;--line2:#2a2d34;--divider:#24262c;--text:#f2f0eb;--sub:#a9a69d;--muted:#8d8a82;--faint:#4a4d55;--hint:#6f6c66;--quote:#d9d6ce;--icon:#c9c6bd;--future:#14161a;
+--accent:#3987e5;--accent-soft:#1d2a3b;--accent-mid:#2a3d55;--on-accent:#fff;--warn-bg:#2a2112;--grid:rgba(255,255,255,.06);--grid2:rgba(255,255,255,.12);--sun:#f5c46b;
+--r0:#1b2a3f;--r1:#23446e;--r2:#2d63a3;--r3:#3987e5;--r4:#8dbdf5;--good:#5cc45c;--warn:#f5c46b;--bad:#ef8a6a}
+[data-theme=nord]{--bg:#2e3440;--card:#3b4252;--card2:#434c5e;--line:#434c5e;--line2:#4c566a;--divider:#434c5e;--text:#eceff4;--sub:#c5ccd8;--muted:#a3adbd;--faint:#616e88;--hint:#8c96a8;--quote:#e5e9f0;--icon:#d8dee9;--future:#353b48;
+--accent:#88c0d0;--accent-soft:#405468;--accent-mid:#4c6a80;--on-accent:#2e3440;--warn-bg:#4a4536;--grid:rgba(255,255,255,.08);--grid2:rgba(255,255,255,.16);--sun:#ebcb8b;
+--r0:#3f4f63;--r1:#4f6d86;--r2:#5e8aa6;--r3:#81a9c4;--r4:#b4d4e6;--good:#a3be8c;--warn:#ebcb8b;--bad:#d08770}
+[data-theme=forest]{--bg:#0b110d;--card:#141c17;--card2:#1d2720;--line:#1d2720;--line2:#2a362e;--divider:#223027;--text:#eef3ee;--sub:#a9b8ad;--muted:#8fa094;--faint:#4a5a4f;--hint:#6e7f72;--quote:#dbe5dc;--icon:#c5d1c8;--future:#101712;
+--accent:#4cb782;--accent-soft:#183326;--accent-mid:#24493a;--on-accent:#06120b;--warn-bg:#2a2412;--grid:rgba(255,255,255,.06);--grid2:rgba(255,255,255,.12);--sun:#f5c46b;
+--r0:#173426;--r1:#1f5239;--r2:#2b7350;--r3:#4cb782;--r4:#9be0bb;--good:#6fd08f;--warn:#f5c46b;--bad:#ef8a6a}
+[data-theme=daylight]{--bg:#f4f6f8;--card:#fff;--card2:#eef1f4;--line:#e3e7ec;--line2:#d5dbe2;--divider:#e3e7ec;--text:#10161d;--sub:#4f5b67;--muted:#6b7682;--faint:#c3cad2;--hint:#8a94a0;--quote:#2b3440;--icon:#3d4855;--future:#f7f8fa;
+--accent:#2a78d6;--accent-soft:#e3eefb;--accent-mid:#cfe0f6;--on-accent:#fff;--warn-bg:#fdf1dc;--grid:rgba(0,0,0,.07);--grid2:rgba(0,0,0,.14);--sun:#d99a1e;
+--r0:#dbe8f8;--r1:#b3cff1;--r2:#7fb0ea;--r3:#3987e5;--r4:#1f5fbf;--good:#23883a;--warn:#a86b00;--bad:#c4472b}
+[data-theme=paper]{--bg:#f5f1e8;--card:#fffdf8;--card2:#efe9dc;--line:#e6dfd0;--line2:#d8cfbd;--divider:#e6dfd0;--text:#2a2622;--sub:#5e564c;--muted:#776e62;--faint:#cfc6b5;--hint:#938a7c;--quote:#3a342d;--icon:#4a433a;--future:#f8f5ee;
+--accent:#b5552f;--accent-soft:#f6e3d8;--accent-mid:#efd0bf;--on-accent:#fff;--warn-bg:#fbeed6;--grid:rgba(0,0,0,.07);--grid2:rgba(0,0,0,.14);--sun:#c98a17;
+--r0:#f3dfd3;--r1:#e8b9a0;--r2:#d98a66;--r3:#b5552f;--r4:#8f3f22;--good:#3f8a3a;--warn:#a86b00;--bad:#b9432b}
+[data-theme=sage]{--bg:#eef2ec;--card:#fafcf8;--card2:#e4ebe1;--line:#dbe3d7;--line2:#cad5c5;--divider:#dbe3d7;--text:#1d2a20;--sub:#4b5c4f;--muted:#647567;--faint:#c2cec0;--hint:#84948a;--quote:#2c3a30;--icon:#3b4b3f;--future:#f3f6f1;
+--accent:#5a7d3a;--accent-soft:#e2ebd6;--accent-mid:#cfdeba;--on-accent:#fff;--warn-bg:#f8efd6;--grid:rgba(0,0,0,.07);--grid2:rgba(0,0,0,.14);--sun:#b88a1a;
+--r0:#dde8d0;--r1:#b8cf9e;--r2:#8db06a;--r3:#5a7d3a;--r4:#3c5a22;--good:#2f7d3a;--warn:#9a6a00;--bad:#b54a2e}
+[data-theme=graphite]{--bg:#121212;--card:#1c1c1c;--card2:#262626;--line:#262626;--line2:#333333;--divider:#2a2a2a;--text:#f2f2f2;--sub:#b0b0b0;--muted:#8f8f8f;--faint:#4a4a4a;--hint:#707070;--quote:#dcdcdc;--icon:#c8c8c8;--future:#171717;
+--accent:#a3d94a;--accent-soft:#26301a;--accent-mid:#354523;--on-accent:#121212;--warn-bg:#2c2614;--grid:rgba(255,255,255,.06);--grid2:rgba(255,255,255,.12);--sun:#f5c46b;
+--r0:#26301a;--r1:#3e5524;--r2:#5e8230;--r3:#a3d94a;--r4:#d3f09a;--good:#6fd08f;--warn:#f5c46b;--bad:#ef8a6a}
+[data-theme=ember]{--bg:#140e0b;--card:#1e1612;--card2:#29201a;--line:#29201a;--line2:#3a2d24;--divider:#30251e;--text:#f6ece2;--sub:#c2b2a2;--muted:#a08f80;--faint:#574538;--hint:#84705f;--quote:#eadccd;--icon:#d8c6b4;--future:#18110d;
+--accent:#f08a3c;--accent-soft:#3a2414;--accent-mid:#55331b;--on-accent:#1a0f08;--warn-bg:#33270f;--grid:rgba(255,255,255,.06);--grid2:rgba(255,255,255,.12);--sun:#f5c46b;
+--r0:#3a2414;--r1:#6a3a1c;--r2:#a85a26;--r3:#f08a3c;--r4:#f8c08f;--good:#8ccf6a;--warn:#f5c46b;--bad:#ef6a5a}
+:root{--blue:#3987e5;--orange:#eb6834}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;user-select:none;cursor:none}
+body{font-family:Inter,system-ui,sans-serif;color:var(--text)}
+#app{width:1024px;height:600px;position:absolute;left:0;top:0;transform-origin:0 0;background:var(--bg);overflow:hidden}
+button{font-family:inherit;color:inherit;border:0;cursor:none;touch-action:manipulation}
+button:active{transform:scale(.97)}
+.num{font-family:'Space Grotesk',Inter,sans-serif}
+.screen{position:absolute;inset:0;display:none;flex-direction:column}
+.screen.on{display:flex}
+.screen.tabbed{bottom:60px}
+.card{background:var(--card);border-radius:18px}
+.label{font-size:13px;font-weight:600;letter-spacing:.08em;color:var(--sub)}
+.sub{color:var(--sub)}.muted{color:var(--muted)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.body{flex:1;min-height:0;padding:16px 18px 10px;display:flex;gap:14px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+h1{margin:0;font-size:26px;font-weight:600}
+nav{position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--bg);z-index:10;display:none;grid-template-columns:repeat(5,minmax(0,1fr)) 110px;border-top:1px solid var(--line);flex:none}
+nav.on{display:grid}
+nav button{background:none;font-size:17px;color:var(--sub);border-top:3px solid transparent}
+nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
+#toast{position:absolute;left:18px;right:18px;bottom:72px;background:var(--accent-soft);border-radius:14px;padding:8px 8px 8px 18px;display:none;align-items:center;justify-content:space-between;font-size:16px;z-index:20}
+#toast.on{display:flex}
+#toast button{height:44px;padding:0 22px;border-radius:10px;background:var(--accent-mid);font-size:16px;font-weight:600}
+.tile{background:var(--card);border-radius:14px;padding:12px 14px}
+.tile .t{font-size:13px;color:var(--sub)}.tile .v{font-size:24px;font-weight:600;margin-top:2px}.tile .n{font-size:12px;color:var(--muted)}
+.pill{font-size:12px;color:var(--muted);border:1px solid var(--line2);border-radius:999px;padding:3px 10px}
+.scale{display:flex;gap:8px;flex:1}.scale button{flex:1;height:50px;border-radius:12px;background:var(--card2);font-size:19px;font-weight:600}
+.scale button.on{background:var(--accent);color:var(--on-accent)}
+.chip{height:46px;padding:0 16px;border-radius:12px;background:var(--card2);font-size:15px;font-weight:500}
+.chip.on{background:var(--warn-bg);color:var(--warn)}
+.bar{height:14px;background:var(--card2);border-radius:4px}.bar>div{height:14px;border-radius:4px}
+#s-evening{background:#0a0806;color:#e3c49c}
+#s-night{background:#000}
+#s-home{cursor:none}
+.sub-tabs{display:flex;gap:6px;background:var(--card);border-radius:12px;padding:4px;width:max-content}
+.sub-tabs button{height:38px;padding:0 18px;border-radius:9px;background:transparent;font-size:15px;font-weight:500;color:var(--sub)}
+.sub-tabs button.on{background:var(--accent-mid);color:var(--text);font-weight:600}
+.pane{display:none;flex:1;min-height:0;flex-direction:column;gap:12px}.pane.on{display:flex}
+.cell{width:10px;height:10px;padding:0;border-radius:2px;box-sizing:border-box}
+.empty-note{color:var(--muted);font-size:15px;padding:18px}
+.overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:30}
+.overlay.on{display:flex}
+.set-card{padding:12px 16px;display:flex;flex-direction:column}
+.compact .set-row{min-height:38px!important}.compact #sa-alerts{overflow-y:auto;min-height:0;flex:1}.compact .set-hint{display:none}.compact .set-l{font-size:15px}
+.set-h{font-size:15px;font-weight:600;padding-bottom:6px}
+.set-row{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line)}
+.set-l{flex:1;min-width:0;font-size:16px}.set-hint{font-size:12px;color:var(--muted);margin-top:1px}
+.set-btn{height:46px;padding:0 16px;border-radius:12px;background:var(--card2);font-size:15px}
+.step{width:46px;height:46px;border-radius:12px;background:var(--card2);font-size:22px}
+.step-v{width:96px;text-align:center;font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.tog{width:56px;height:32px;border-radius:16px;background:var(--line2);position:relative;padding:0;flex:none}
+.tog span{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:13px;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tog.on{background:var(--accent)}.tog.on span{left:27px}
+.seg{display:flex;gap:4px;background:var(--card2);border-radius:12px;padding:4px}
+.seg button{height:38px;padding:0 14px;border-radius:9px;background:transparent;font-size:14px;font-weight:500;color:var(--sub)}
+.seg button.on{background:var(--accent);color:var(--on-accent);font-weight:600}
+.day{width:38px;height:42px;border-radius:10px;font-size:14px;font-weight:600;background:var(--card2);color:var(--sub)}
+.day.on{background:var(--accent);color:var(--on-accent)}
+.key{flex:1;height:52px;border-radius:10px;background:var(--card);font-size:19px;font-weight:500}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- HOME (daytime, readable from bed) -->
+<section class="screen" id="s-home" onclick="go('details')">
+  <div style="flex:1;display:flex;flex-direction:column;padding:28px 48px 18px">
+    <div style="flex:1;display:flex;align-items:center;gap:56px">
+      <div style="flex:1;min-width:0">
+        <div style="font-size:22px;font-weight:600;letter-spacing:.08em;color:var(--sub)">READINESS</div>
+        <div class="num" id="h-score" style="font-size:220px;font-weight:700;line-height:.95;letter-spacing:-10px;margin-top:6px">--</div>
+        <div style="display:flex;align-items:center;gap:14px;margin-top:10px">
+          <span class="dot" id="h-dot" style="width:22px;height:22px"></span>
+          <span id="h-verdict" class="ellip" style="font-size:46px;font-weight:600">Waiting for data</span>
+        </div>
+      </div>
+      <div style="width:1px;align-self:stretch;background:var(--divider);margin:30px 0"></div>
+      <div style="width:340px;display:flex;flex-direction:column;gap:18px">
+        <div><div class="num" id="h-time" style="font-size:96px;font-weight:600;line-height:1;letter-spacing:-3px">--:--</div>
+          <div id="h-date" class="sub" style="font-size:24px;margin-top:6px"></div></div>
+        <div style="display:flex;align-items:center;gap:16px"><span id="h-wicon"></span>
+          <div id="h-temp" style="font-size:44px;font-weight:600"></div></div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" style="stroke:var(--sub)" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <span id="h-sleep" style="font-size:44px;font-weight:600">--</span><span class="muted" style="font-size:22px">slept</span></div>
+        <div id="h-next" style="display:none;align-items:center;gap:12px">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" style="stroke:var(--sub)" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+          <div style="min-width:0"><div id="h-next-when" class="sub" style="font-size:22px"></div>
+            <div id="h-next-title" class="ellip" style="font-size:30px;font-weight:600;line-height:1.15;max-width:290px"></div></div></div>
+      </div>
+    </div>
+    <button id="h-pet" aria-label="Streak pet" onclick="event.stopPropagation();openPet()" style="position:absolute;right:44px;bottom:46px;width:92px;height:92px;padding:0;background:none;display:none"></button>
+    <div id="h-quote" style="display:none;border-top:1px solid var(--divider);padding-top:14px;margin-top:4px;padding-right:110px">
+      <div id="h-qtext" style="font-size:21px;line-height:1.35;color:var(--quote);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden"></div>
+      <div id="h-qby" style="font-size:16px;color:var(--muted);margin-top:4px"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:15px;color:var(--hint);margin-top:8px">
+      <span id="h-alert" style="color:var(--warn)"></span><span>Tap for details</span></div>
+  </div>
+</section>
+
+<!-- TODAY DETAILS -->
+<section class="screen tabbed" id="s-details">
+  <div class="body">
+    <section class="card" style="width:330px;padding:20px 22px;display:flex;flex-direction:column">
+      <span class="label">READINESS</span>
+      <div class="num" id="d-score" style="font-size:132px;font-weight:700;line-height:1;margin-top:12px;letter-spacing:-5px">--</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span class="dot" id="d-dot"></span>
+        <span id="d-verdict" style="font-size:24px;font-weight:600">Waiting for data</span></div>
+      <div id="d-curve" style="display:none;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"></div>
+      <p id="d-why" class="sub" style="margin:10px 0 0;font-size:14px;line-height:1.45"></p>
+      <div id="d-quote" style="display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)">
+        <div id="d-qtext" style="font-size:14px;line-height:1.45;font-style:italic;color:var(--quote)"></div>
+        <div id="d-qby" class="muted" style="font-size:12px;margin-top:4px"></div></div>
+      <div style="flex:1"></div>
+      <div id="d-alert" style="display:none;gap:8px;align-items:flex-start;background:var(--warn-bg);border-radius:12px;padding:10px 12px;color:var(--warn);font-size:14px;line-height:1.35"></div>
+    </section>
+    <div class="col" style="flex:1">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="display:flex;align-items:baseline;gap:12px"><span class="num" id="d-time" style="font-size:56px;font-weight:600;line-height:1;letter-spacing:-2px"></span>
+          <span id="d-date" class="sub" style="font-size:16px"></span></div>
+        <div style="display:flex;align-items:center;gap:10px"><span id="d-wicon"></span>
+          <div><div id="d-temp" style="font-size:24px;font-weight:600"></div><div id="d-sky" class="sub" style="font-size:13px"></div></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px" id="d-tiles"></div>
+      <div id="d-rpe" class="card" style="display:none;padding:12px 14px;background:var(--accent-soft)"></div>
+      <section class="card" style="flex:1;padding:12px 16px;min-height:0;display:flex;flex-direction:column;overflow:hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+          <span class="sub" style="font-size:14px">Today · Calendar</span><span id="d-evcount" class="muted" style="font-size:13px"></span></div>
+        <div id="d-agenda" style="overflow:hidden"></div>
+      </section>
+      <button id="d-pkg" class="card" onclick="openPkgs()" style="display:none;padding:10px 14px;align-items:center;gap:12px;text-align:left;flex:none"></button>
+      <button id="d-truck" class="card" onclick="openTruck()" style="display:none;padding:10px 14px;align-items:center;gap:12px;text-align:left;flex:none"></button>
+    </div>
+  </div>
+  <div id="mini" style="height:62px;margin:0 18px 8px;background:var(--card);border-radius:14px;display:none;align-items:center;gap:12px;padding:0 8px;flex:none">
+    <button onclick="go('music')" style="display:flex;align-items:center;gap:12px;flex:1;min-width:0;background:none;text-align:left;height:56px">
+      <div id="m-art" style="width:46px;height:46px;border-radius:8px;background:var(--accent-mid);background-size:cover;flex:none"></div>
+      <div style="min-width:0"><div id="m-title" class="ellip" style="font-size:16px;font-weight:600"></div><div id="m-sub" class="sub ellip" style="font-size:13px"></div></div>
+    </button>
+    <button aria-label="Previous" onclick="sp('previous')" style="width:52px;height:48px;border-radius:12px;background:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+    <button aria-label="Play or pause" onclick="sp('toggle')" id="m-play" style="width:52px;height:48px;border-radius:12px;background:var(--text);color:var(--bg)"></button>
+    <button aria-label="Next" onclick="sp('next')" style="width:52px;height:48px;border-radius:12px;background:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+  </div>
+</section>
+
+<!-- MUSIC -->
+<section class="screen tabbed" id="s-music">
+  <div class="body" style="flex-direction:column;gap:12px;padding-top:14px">
+  <div class="sub-tabs" id="mu-tabs" style="align-self:flex-start"><button data-s="player" class="on" onclick="openMusic('player')">Now playing</button><button data-s="stats" onclick="openMusic('stats')">Your stats</button></div>
+  <div class="pane on" id="pm-player" style="flex-direction:row;gap:16px">
+    <section class="card" style="flex:1;padding:22px;display:flex;gap:22px;align-items:center;border-radius:20px">
+      <div id="mu-art" style="width:230px;height:230px;border-radius:14px;background:var(--accent-mid);background-size:cover;flex:none;display:flex;align-items:center;justify-content:center"></div>
+      <div class="col" style="flex:1;gap:14px">
+        <div><span class="label">NOW PLAYING</span>
+          <div id="mu-title" class="ellip" style="font-size:30px;font-weight:600;margin-top:8px">Nothing playing</div>
+          <div id="mu-sub" class="sub ellip" style="font-size:18px;margin-top:2px"></div></div>
+        <div><div class="bar" style="height:6px"><div id="mu-prog" style="height:6px;width:0;background:var(--text)"></div></div>
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-top:6px" class="muted"><span id="mu-pos">0:00</span><span id="mu-dur">0:00</span></div></div>
+        <div style="display:flex;align-items:center;gap:12px">
+          <button aria-label="Shuffle" id="mu-shuf" onclick="sp('shuffle',{on:!(S.sp&&S.sp.shuffle)})" style="width:52px;height:52px;border-radius:12px;background:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
+          <button aria-label="Previous" onclick="sp('previous')" style="width:64px;height:64px;border-radius:16px;background:var(--card2)"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+          <button aria-label="Play or pause" id="mu-play" onclick="sp('toggle')" style="width:84px;height:84px;border-radius:42px;background:var(--text);color:var(--bg)"></button>
+          <button aria-label="Next" onclick="sp('next')" style="width:64px;height:64px;border-radius:16px;background:var(--card2)"><svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+          <button aria-label="Like" id="mu-like" onclick="S.sp&&S.sp.id&&sp('like',{id:S.sp.id,on:!S.sp.liked})" style="width:52px;height:52px;border-radius:12px;background:none"></button>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <button aria-label="Volume down" onclick="vol(-10)" style="width:44px;height:44px;border-radius:10px;background:var(--card2);font-size:22px">−</button>
+          <div class="bar" style="flex:1;height:6px"><div id="mu-vol" style="height:6px;width:0;background:var(--sub)"></div></div>
+          <button aria-label="Volume up" onclick="vol(10)" style="width:44px;height:44px;border-radius:10px;background:var(--card2);font-size:22px">+</button>
+          <button id="mu-dev" onclick="openDevices()" class="ellip" style="height:44px;max-width:150px;padding:0 14px;border-radius:10px;background:var(--card2);font-size:14px"></button>
+        </div>
+      </div>
+    </section>
+    <section class="col" style="width:300px;gap:10px">
+      <div class="sub" style="font-size:14px;padding:2px">Your playlists</div>
+      <div id="mu-lists" class="col" style="flex:1;gap:10px"></div>
+    </section>
+  </div>
+  <div class="pane" id="pm-stats"></div>
+  </div>
+  <div id="mu-connect" class="overlay" style="position:absolute;left:0;right:0;bottom:0;top:62px;background:var(--bg);flex-direction:column;gap:16px;text-align:center">
+    <div style="font-size:26px;font-weight:600">Connect Spotify</div>
+    <div class="sub" id="mu-connect-msg" style="font-size:17px;max-width:620px;line-height:1.5"></div>
+    <button onclick="location.href='/spotify/login'" style="height:56px;padding:0 28px;border-radius:14px;background:#1db954;color:#000;font-size:18px;font-weight:600">Sign in to Spotify</button>
+  </div>
+</section>
+
+<!-- LOG -->
+<section class="screen tabbed" id="s-log">
+  <div class="body" style="flex-direction:column;gap:12px">
+    <div style="display:flex;align-items:center;gap:14px"><h1>Log</h1>
+      <span class="muted" style="font-size:15px;flex:1">Tap once per serving. Late-night taps count toward today until 4 AM.</span>
+      <button onclick="openEdit()" style="height:40px;padding:0 16px;border-radius:12px;background:var(--card2);font-size:15px;font-weight:600">Edit today</button></div>
+    <div style="flex:1;display:flex;gap:12px;min-height:0">
+      <div class="col" style="flex:1">
+        <div id="l-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div>
+        <div class="card" style="padding:10px 14px;display:flex;flex-direction:column;gap:8px">
+          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:17px;font-weight:600;width:62px">Mood</span><div class="scale" id="l-mood"></div></div>
+          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:17px;font-weight:600;width:62px">Energy</span><div class="scale" id="l-energy"></div></div>
+        </div>
+      </div>
+      <div class="col" style="width:300px">
+        <div class="card" style="padding:14px 16px" id="l-caf"></div>
+        <div class="card" style="padding:14px 16px;flex:1">
+          <div style="font-size:15px;font-weight:600">Feeling off today?</div>
+          <div class="muted" style="font-size:13px;margin:2px 0 10px">Explains dips and keeps these days out of Insights</div>
+          <div id="l-off" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRENDS -->
+<section class="screen tabbed" id="s-money">
+  <div class="body" style="flex-direction:column;gap:12px;padding-top:14px">
+    <div style="display:flex;align-items:center;gap:14px"><h1>Money</h1><span id="mo-sync" class="muted" style="font-size:14px;flex:1"></span>
+      <button onclick="bankSync()" id="mo-syncbtn" style="height:40px;padding:0 16px;border-radius:12px;background:var(--card2);font-size:15px;font-weight:600">Sync banks now</button></div>
+    <div style="flex:1;display:flex;gap:12px;min-height:0">
+      <section class="card" id="mo-budget" style="flex:1;padding:14px 18px;display:flex;flex-direction:column;gap:10px;min-width:0"></section>
+      <section class="card" id="mo-subs" style="width:400px;padding:14px 18px;display:flex;flex-direction:column;gap:8px"></section>
+    </div>
+  </div>
+</section>
+
+<section class="screen tabbed" id="s-trends">
+  <div class="body" style="flex-direction:column;gap:12px;padding-top:14px">
+    <div class="sub-tabs" id="t-tabs">
+      <button data-s="year" onclick="openSub('year')">Year</button><button data-s="sleep" onclick="openSub('sleep')">Sleep</button><button data-s="effort" onclick="openSub('effort')">Effort</button><button data-s="goals" onclick="openSub('goals')">Goals</button><button data-s="habits" onclick="openSub('habits')">Habits</button><button data-s="weight" onclick="openSub('weight')">Weight</button><button data-s="records" onclick="openSub('records')">Records</button>
+    </div>
+    <div class="pane" id="p-year">
+      <div style="flex:1;display:flex;gap:16px;min-height:0">
+        <section class="card" style="flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:12px;min-width:0">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span id="y-title" style="font-size:20px;font-weight:600"></span><div id="y-metrics" style="display:flex;gap:6px"></div></div>
+          <div id="y-grid"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;font-size:12px" class="muted"><span id="y-hint">Tap a square to see that day.</span>
+            <span style="display:flex;align-items:center;gap:4px">Low <span class="cell" style="background:var(--r0)"></span><span class="cell" style="background:var(--r1)"></span><span class="cell" style="background:var(--r2)"></span><span class="cell" style="background:var(--r3)"></span><span class="cell" style="background:var(--r4)"></span> High</span></div>
+          <div id="y-stats" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:auto"></div>
+        </section>
+        <section class="card" id="y-day" style="width:250px;padding:16px 18px;display:flex;flex-direction:column;gap:10px"></section>
+      </div>
+    </div>
+    <div class="pane" id="p-sleep"></div>
+    <div class="pane" id="p-effort"></div>
+    <div class="pane" id="p-goals"></div>
+    <div class="pane" id="p-weight"></div>
+    <div class="pane" id="p-records"></div>
+    <div class="pane" id="p-habits">
+      <div id="i-cards" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"></div>
+      <div id="i-note" class="card" style="display:none;align-items:center;gap:12px;padding:14px 18px;font-size:16px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- SETTINGS (gear tab) -->
+<section class="screen tabbed" id="s-settings">
+  <div class="body" style="flex-direction:column;gap:12px;padding-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="sub-tabs" id="st-tabs">
+        <button data-s="general" onclick="openSet('general')">General</button><button data-s="goals" onclick="openSet('goals')">Goals &amp; alerts</button><button data-s="display" onclick="openSet('display')">Display</button><button data-s="system" onclick="openSet('system')">System</button>
+      </div>
+      <span id="st-saved" class="muted" style="font-size:13px">Changes save instantly</span>
+    </div>
+    <div class="pane" id="ps-general">
+      <div style="flex:1;display:flex;gap:12px;min-height:0">
+        <section class="card set-card" style="flex:1"><div class="set-h">Sleep and schedule</div><div id="sg-schedule"></div>
+          <div class="set-row"><div class="set-l"><div>Weather location</div><div class="set-hint">For the screen and the spoken brief</div></div>
+            <button class="set-btn ellip" id="sg-place" onclick="openPlace()" style="max-width:220px"></button></div></section>
+        <div class="col" style="width:440px">
+          <section class="card set-card"><div class="set-h">Morning brief</div>
+            <div class="set-row"><div class="set-l">Speak on</div><div id="sg-days" style="display:flex;gap:5px"></div></div>
+            <div id="sg-brief"></div></section>
+          <section class="card set-card" style="flex:1"><div class="set-h">Logging</div>
+            <div class="set-row"><div class="set-l">Water per tap</div><div class="seg" id="sg-glass"></div></div>
+            <div id="sg-logging"></div></section>
+        </div>
+      </div>
+    </div>
+    <div class="pane" id="ps-goals">
+      <div style="flex:1;display:flex;gap:12px;min-height:0">
+        <section class="card set-card" style="flex:1"><div class="set-h" style="display:flex;justify-content:space-between"><span>Goals</span><span class="muted" style="font-size:12px;font-weight:400">Sleep goal is under General</span></div><div id="sa-goals"></div></section>
+        <section class="card set-card compact" style="width:440px"><div class="set-h">Phone notifications</div><div id="sa-alerts"></div></section>
+      </div>
+    </div>
+    <div class="pane" id="ps-display">
+      <div style="flex:1;display:flex;gap:12px;min-height:0">
+        <section class="card set-card" style="flex:1"><div class="set-h">Theme</div>
+          <div id="sd-themes" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px 0 14px;border-top:1px solid var(--line)"></div>
+          <div class="set-row"><div class="set-l"><div>Home screen</div><div class="set-hint">What shows when nobody's touching it</div></div><div class="seg" id="sd-layout"></div></div>
+          <div id="sd-steppers"></div></section>
+        <section class="card set-card" style="width:440px"><div class="set-h">Night and evening</div>
+          <div class="set-row"><div class="set-l"><div>Night clock</div><div class="set-hint">From bedtime until your alarm</div></div><div class="seg" id="sd-night"></div></div>
+          <div id="sd-toggles"></div>
+          <div class="muted" style="font-size:12px;line-height:1.45;padding-top:10px;border-top:1px solid var(--line)">Evening and night keep their warm, dim colors with every theme, so the screen never lights up the bedroom.</div></section>
+      </div>
+    </div>
+    <div class="pane" id="ps-system">
+      <div style="flex:1;display:flex;gap:12px;min-height:0">
+        <section class="card" style="width:440px;padding:12px 18px" id="y-services"><div class="sub" style="font-size:15px;padding-top:6px">Checking services…</div></section>
+        <div class="col" style="flex:1">
+          <div class="card" style="padding:16px 18px" id="y-fresh"></div>
+          <div id="sy-stats" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1"></div>
+          <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
+            <button onclick="location.reload()" style="height:56px;border-radius:14px;background:var(--card2);font-size:17px;font-weight:600">Reload screen</button>
+            <button onclick="post('/api/mode',{mode:'night'}).then(refresh)" style="height:56px;border-radius:14px;background:var(--card2);font-size:17px;font-weight:600">Screen off now</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="place" class="overlay" style="background:var(--bg);align-items:stretch;justify-content:stretch">
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px;padding:16px 18px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div id="pl-input" class="card" style="flex:1;height:52px;display:flex;align-items:center;padding:0 16px;font-size:20px;border:2px solid var(--accent)"></div>
+        <button class="set-btn" onclick="closePlace()" style="height:52px">Cancel</button></div>
+      <div id="pl-results" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:116px;align-content:start"></div>
+      <div id="pl-keys" style="margin-top:auto;display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- EVENING -->
+<section class="screen" id="s-evening">
+  <div style="flex:1;display:flex;flex-direction:column;gap:18px;padding:26px 32px 22px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <span style="font-size:15px;font-weight:600;letter-spacing:.08em;color:#a8865e">WIND DOWN</span>
+      <span class="num" id="e-time" style="font-size:30px;font-weight:600;color:#c9a679"></span></div>
+    <div style="flex:1;display:flex;gap:28px;min-height:0">
+      <div style="flex:1;display:flex;flex-direction:column">
+        <div style="font-size:22px;color:#a8865e">Bed by</div>
+        <div class="num" id="e-bed" style="font-size:118px;font-weight:700;line-height:1;letter-spacing:-4px;color:#f0d2a8;margin-top:4px"></div>
+        <div id="e-in" style="font-size:26px;font-weight:600;margin-top:10px"></div>
+        <p id="e-why" style="margin:14px 0 0;font-size:17px;line-height:1.5;color:#a8865e;max-width:460px"></p>
+        <div id="e-tom" style="display:none;align-items:center;gap:10px;margin-top:14px;background:#140f0a;border-radius:14px;padding:12px 16px;max-width:460px;font-size:17px"></div>
+      </div>
+      <div style="width:400px;display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:15px;color:#a8865e">Anything to log tonight?</div>
+        <div id="e-quick" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div>
+        <div style="font-size:15px;color:#a8865e;margin-top:6px">How was today?</div>
+        <div style="background:#140f0a;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="width:62px;font-size:15px;font-weight:600">Mood</span><div class="scale" id="e-mood"></div></div>
+          <div style="display:flex;align-items:center;gap:10px"><span style="width:62px;font-size:15px;font-weight:600">Energy</span><div class="scale" id="e-energy"></div></div>
+        </div>
+        <button onclick="go('details')" style="height:46px;border-radius:12px;background:#1a140d;color:#c9a679;font-size:15px;margin-top:auto">More</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NIGHT -->
+<section class="screen" id="s-night" onclick="wakeTap()">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px">
+    <div class="num" id="n-time" style="font-size:132px;font-weight:500;line-height:1;letter-spacing:-4px;color:#6b2a16"></div>
+    <div id="n-alarm" style="font-size:20px;color:#4a1f11"></div>
+  </div>
+</section>
+
+<nav id="nav">
+  <button data-v="details" onclick="go('details')">Today</button>
+  <button data-v="music" onclick="go('music')">Music</button>
+  <button data-v="log" onclick="go('log')">Log</button>
+  <button data-v="trends" onclick="go('trends')">Trends</button>
+  <button data-v="money" onclick="go('money')">Money</button>
+  <button data-v="settings" aria-label="Settings" onclick="go('settings')" style="display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</nav>
+<div id="toast"><span id="toast-msg"></span><button id="toast-undo">Undo</button></div>
+<div id="cafpick" class="overlay" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="card" style="width:680px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:20px;font-weight:600">What did you have?</span>
+      <button onclick="$('cafpick').classList.remove('on')" aria-label="Close" style="width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:20px">✕</button></div>
+    <div id="caf-drinks" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div>
+    <div style="display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:14px">
+      <div style="flex:1"><div style="font-size:17px;font-weight:600">Custom amount</div><div class="muted" style="font-size:13px">Check the label, in milligrams</div></div>
+      <button class="step" aria-label="Less caffeine" onclick="cafStep(-10)">−</button><span class="step-v" id="caf-custom">120 mg</span>
+      <button class="step" aria-label="More caffeine" onclick="cafStep(10)">+</button>
+      <button onclick="logCaf(null, S.cafCustom)" style="height:46px;padding:0 20px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:600">Log</button></div>
+  </div>
+</div>
+<div id="editlog" class="overlay" onclick="if(event.target===this)closeEdit()">
+  <div class="card" style="width:820px;height:520px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><span style="font-size:20px;font-weight:600">Today's entries</span>
+      <span class="muted" style="font-size:13px;margin-left:8px">Changes save as you tap</span></div>
+      <button onclick="closeEdit()" style="height:44px;padding:0 18px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-size:15px;font-weight:600">Done</button></div>
+    <div id="ed-list" style="flex:1;overflow-y:auto;display:flex;flex-direction:column"></div>
+  </div>
+</div>
+<div id="petbox" class="overlay" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="card" style="width:640px;padding:20px 24px;display:flex;gap:22px;align-items:center">
+    <div id="pet-big" style="width:220px;height:220px;flex:none"></div>
+    <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center"><span id="pet-title" style="font-size:24px;font-weight:600"></span>
+        <button onclick="$('petbox').classList.remove('on')" aria-label="Close" style="width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:20px">✕</button></div>
+      <div id="pet-line" class="sub" style="font-size:16px"></div>
+      <div id="pet-bar"></div>
+      <div id="pet-streaks" style="display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:4px"></div>
+      <div class="muted" style="font-size:12px">Each day in a streak is a point (strength days count double). Grows at 3, 7, 14, 25 and 40 points. It droops when every streak is broken.</div>
+    </div>
+  </div>
+</div>
+<div id="pkgbox" class="overlay" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="card" style="width:760px;max-height:520px;padding:18px 22px;display:flex;flex-direction:column;gap:10px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:22px;font-weight:600">Packages</span>
+      <button onclick="$('pkgbox').classList.remove('on')" aria-label="Close" style="width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:20px">✕</button></div>
+    <div id="pk-list" style="overflow-y:auto;min-height:0"></div>
+    <div class="muted" style="font-size:12px">Add a tracking number from your phone (Homebase page, or the Track package shortcut). Checked every 30 minutes; delivered packages clear after 3 days.</div>
+  </div>
+</div>
+<div id="truckbox" class="overlay" onclick="if(event.target===this)this.classList.remove('on')">
+  <div class="card" style="width:760px;padding:18px 22px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span id="tr-title" style="font-size:22px;font-weight:600"></span>
+      <button onclick="$('truckbox').classList.remove('on')" aria-label="Close" style="width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:20px">✕</button></div>
+    <div style="display:flex;gap:16px">
+      <div style="flex:1;min-width:0"><div class="sub" style="font-size:14px;margin-bottom:4px">Service</div><div id="tr-rems"></div></div>
+      <div style="width:280px"><div class="sub" style="font-size:14px;margin-bottom:4px">Fuel economy</div><div id="tr-fuel"></div></div>
+    </div>
+    <div class="muted" style="font-size:12px">From LubeLogger. Log service or a fill-up there and this updates within 10 minutes.</div>
+  </div>
+</div>
+<div id="devices" class="overlay" onclick="this.classList.remove('on')">
+  <div class="card" style="width:420px;padding:18px" onclick="event.stopPropagation()">
+    <div style="font-size:18px;font-weight:600;margin-bottom:10px">Play on</div><div id="dev-list" class="col" style="gap:8px"></div></div>
+</div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const S = { data: null, view: 'home', sp: null, spAt: 0, lastTouch: Date.now(), wakeUntil: 0, insights: null, status: null };
+const VCOL = { 'Go hard': '#0ca30c', 'Train as planned': '#3987e5', 'Keep it easy': '#e09a00', 'Recovery day': '#d03b3b' };
+const ICON = {
+  caffeine: 'M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3',
+  alcohol: 'M8 22h8M12 15v7M7 2h10l-1 7a4 4 0 0 1-8 0L7 2z',
+  late_meal: 'M3 2v7a2 2 0 0 0 2 2 2 2 0 0 0 2-2V2M5 11v11M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3zm0 0v7',
+  supplements: 'M10.5 20.5l-7-7a5 5 0 0 1 7-7l7 7a5 5 0 0 1-7 7zM8.5 8.5l7 7',
+  meditation: 'M12 6a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM4 20c2-4 5-5 8-5s6 1 8 5M7 13l5-3 5 3',
+  water: 'M12 2.7l5.7 5.7a8 8 0 1 1-11.4 0z',
+};
+const PLAY = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>';
+const PAUSE = '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+const HEART = (on) => `<svg width="22" height="22" viewBox="0 0 24 24" style="fill:${on ? '#5cc45c' : 'none'};stroke:${on ? '#5cc45c' : 'var(--sub)'}" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg>`;
+
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function svg(path, size, color, w) { return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" style="stroke:${color}" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`; }
+function wicon(sky, size) {
+  sky = (sky || '').toLowerCase();
+  const c = 'var(--sun)', g = 'var(--sub)';
+  if (sky.includes('thunder')) return svg('M17.5 16H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19 9a4 4 0 0 1-1.5 7zM13 12l-2 4h3l-2 4', size, g);
+  if (sky.includes('snow')) return svg('M17.5 15H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19 8a4 4 0 0 1-1.5 7zM8 19h.01M12 21h.01M16 19h.01', size, '#c9d6ea');
+  if (sky.includes('rain') || sky.includes('drizzle') || sky.includes('shower')) return svg('M17.5 15H7a5 5 0 1 1 1-9.9A6 6 0 0 1 19 8a4 4 0 0 1-1.5 7zM8 18l-1 3M12 18l-1 3M16 18l-1 3', size, '#7fb0ea');
+  if (sky.includes('fog')) return svg('M4 10h16M4 14h16M6 18h12M6 6h12', size, g);
+  if (sky.includes('overcast') || sky.includes('cloud')) return svg('M17.5 19H8a6 6 0 1 1 1.2-11.9A6.5 6.5 0 0 1 21 10.5 4.5 4.5 0 0 1 17.5 19z', size, g);
+  return svg('M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4', size, c);
+}
+async function api(path) { const r = await fetch(path, { cache: 'no-store' }); return r.json(); }
+async function post(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { toast(j.error || 'Something went wrong'); throw new Error(j.error); }
+  return j;
+}
+let toastTimer;
+function toast(msg, undo) {
+  $('toast-msg').textContent = msg;
+  $('toast-undo').style.display = undo ? '' : 'none';
+  $('toast-undo').onclick = () => { $('toast').classList.remove('on'); undo && undo(); };
+  $('toast').style.bottom = (S.view === 'evening' ? 18 : 72) + 'px';
+  $('toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 5000);
+}
+function fmtTime(d) { return d.toLocaleTimeString('en-US', { hour12: true, hour: 'numeric', minute: '2-digit' }).replace(/\s?[AP]M$/i, ''); }
+function fmtAmPm(d) { return d.toLocaleTimeString('en-US', { hour12: true, hour: 'numeric', minute: '2-digit' }); }
+function mmss(ms) { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+function fmtDur(min) { const h = Math.floor(min / 60), m = min % 60; return h ? `${h}h ${String(m).padStart(2, '0')}m` : `${m} min`; }
+
+// ---------- mode + navigation ----------
+function mode() {
+  const d = S.data; if (!d || !d.bedtime || !d.bedtime.iso) return 'day';
+  const o = d.override;
+  if (o) return o.mode === 'night' ? 'night' : 'day';
+  const t = new Date(), bed = new Date(d.bedtime.iso), wake = new Date(d.bedtime.wake_iso);
+  if (t >= bed && t < wake) return 'night';
+  const [eh, em] = d.evening_start.split(':').map(Number);
+  const es = new Date(); es.setHours(eh, em, 0, 0);
+  if (t >= es && t < bed) return 'evening';
+  return 'day';
+}
+function home() {
+  const m = mode(), st = S.settings || {};
+  if (m === 'night') return 'night';
+  if (m === 'evening' && st.evening_screen !== false) return 'evening';
+  return st.home_layout === 'detailed' ? 'details' : 'home';
+}
+function go(v) {
+  ['petbox', 'cafpick', 'editlog', 'truckbox', 'pkgbox'].forEach((id) => { const e = document.getElementById(id); if (e) e.classList.remove('on'); });
+  S.view = v; S.lastTouch = Date.now();
+  document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 's-' + v));
+  const tabbed = ['details', 'music', 'log', 'trends', 'money', 'settings'].includes(v);
+  $('nav').classList.toggle('on', tabbed);
+  document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
+  if (v === 'trends') openSub(S.sub || 'year');
+  if (v === 'money') loadMoney();
+  if (v === 'music' && S.musicSub === 'stats') loadMusicStats();
+  if (v === 'settings') openSet(S.setSub || 'general');
+  if (v === 'music' || v === 'details') pollSpotify(true);
+  render();
+}
+function wakeTap() { S.wakeUntil = Date.now() + 20000; go('evening'); }
+document.addEventListener('pointerdown', () => { S.lastTouch = Date.now(); }, true);
+setInterval(() => {
+  const target = home();
+  const idle = Date.now() - S.lastTouch;
+  if (target === 'night' && S.view !== 'night' && Date.now() > S.wakeUntil && idle > 20000) go('night');
+  else if (target !== 'night' && S.view === 'night') go(target);
+  else if (idle > ((S.data && S.data.idle_return_s) || 90) * 1000 && S.view !== target && target !== 'night') go(target);
+}, 2000);
+
+// ---------- rendering ----------
+function readiness() { return (S.data && S.data.today && S.data.today.readiness) || null; }
+function renderClock() {
+  const t = new Date();
+  const time = fmtTime(t), date = t.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  $('h-time').textContent = time; $('h-date').textContent = date;
+  $('d-time').textContent = time; $('d-date').textContent = t.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  $('e-time').textContent = fmtAmPm(t); $('n-time').textContent = time;
+  if (S.data && S.data.bedtime && S.data.bedtime.iso) {
+    const mins = Math.round((new Date(S.data.bedtime.iso) - t) / 60000);
+    $('e-in').textContent = mins > 0 ? `${fmtDur(mins)} from now` : 'Time for bed';
+  }
+}
+function render() {
+  const d = S.data; if (!d) return;
+  renderClock();
+  renderPet();
+  renderTruck();
+  renderPkgs();
+  const r = readiness(), t = d.today || {};
+  const score = r ? r.score : '--', verdict = r ? r.verdict : 'Waiting for data';
+  const col = r ? (VCOL[r.verdict] || '#3987e5') : 'var(--faint)';
+  [['h', 'h'], ['d', 'd']].forEach(([p]) => { $(p + '-score').textContent = score; $(p + '-verdict').textContent = verdict; $(p + '-dot').style.background = col; });
+  const w = d.weather;
+  $('h-wicon').innerHTML = w ? wicon(w.sky, 56) : ''; $('d-wicon').innerHTML = w ? wicon(w.sky, 36) : '';
+  $('h-temp').innerHTML = w ? `${w.hi}° <span style="color:var(--muted);font-weight:500">/ ${w.lo}°</span>` : '';
+  $('d-temp').innerHTML = w ? `${w.hi}° <span style="color:var(--muted);font-weight:500">/ ${w.lo}°</span>` : '';
+  $('d-sky').textContent = w ? `${w.sky[0].toUpperCase() + w.sky.slice(1)} · ${w.place}` : '';
+  $('h-sleep').textContent = (t.sleep && t.sleep.label) || '--';
+  const cal = d.calendar || {};
+  if (cal.next) { $('h-next').style.display = 'flex'; $('h-next-when').textContent = `Next · ${cal.next.day === 'Tomorrow' ? 'Tomorrow ' : ''}${cal.next.time}`; $('h-next-title').textContent = cal.next.title; }
+  else $('h-next').style.display = 'none';
+  const flags = t.flags || [];
+  const stale = d.data_age_min != null && d.data_age_min > 360;
+  const pk = ((d.packages || {}).packages || []).filter((p) => ['OutForDelivery', 'AvailableForPickup', 'DeliveryFailure'].includes(p.status));
+  $('h-alert').textContent = stale ? 'Garmin data is out of date. Open Garmin Connect on your phone.' : (flags[0] || (pk.length ? `📦 ${pk[0].status_word}: ${pk[0].name}${pk.length > 1 ? ` (+${pk.length - 1} more)` : ''}` : ''));
+  // details
+  const why = r ? (r.is_today ? 'Based on last night\'s sleep, HRV, resting HR and Body Battery.' : `Last score, from ${r.date}. Waiting for last night's sleep to sync.`) : 'Your readiness appears after your watch syncs in the morning.';
+  $('d-why').textContent = why;
+  const alerts = [...flags]; if (stale) alerts.push('Garmin data is out of date.');
+  if (d.bedtime && d.bedtime.catchup_min) alerts.push(`Bed by ${d.bedtime.label} to catch up on sleep.`);
+  $('d-alert').style.display = alerts.length ? 'flex' : 'none'; $('d-alert').textContent = alerts[0] || '';
+  const hrv = t.hrv || {}, rhr = t.rhr || {}, bb = t.body_battery || {}, sl = t.sleep || {};
+  const tiles = [
+    ['Sleep', sl.label || '--', sl.score ? `Score ${sl.score}` : '', ''],
+    ['HRV', hrv.value ? `${hrv.value} ms` : '--', hrv.pct_vs_avg != null ? `${hrv.pct_vs_avg > 0 ? '▲' : hrv.pct_vs_avg < 0 ? '▼' : '→'} ${Math.abs(hrv.pct_vs_avg)}% vs avg` : '', hrv.pct_vs_avg > 2 ? 'var(--good)' : hrv.pct_vs_avg < -2 ? 'var(--bad)' : ''],
+    ['Resting HR', rhr.value || '--', rhr.vs_avg != null ? (rhr.vs_avg === 0 ? 'Right at avg' : `${Math.abs(rhr.vs_avg)} ${rhr.vs_avg < 0 ? 'below' : 'above'} avg`) : '', ''],
+    ['Body Battery', bb.now ?? '--', bb.wake ? `Woke at ${bb.wake}` : '', ''],
+  ];
+  $('d-tiles').innerHTML = tiles.map(([a, b, c, k]) => `<div class="tile"><div class="t">${a}</div><div class="v">${esc(b)}</div><div class="n" style="${k ? 'color:' + k : ''}">${esc(c)}</div></div>`).join('');
+  const pend = (d.rpe_pending || [])[0];
+  if (pend) {
+    $('d-rpe').style.display = 'block';
+    $('d-rpe').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px"><span style="font-size:16px;font-weight:600">How did ${esc(pend.name)} feel?</span><span class="muted" style="font-size:13px">${esc(pend.when)} · ${esc(pend.duration)} · 1 easy, 10 all-out</span></div>
+      <div style="display:flex;gap:6px">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button onclick="rate('${pend.id}',${n})" style="flex:1;height:44px;border-radius:10px;background:var(--accent-mid);font-size:17px;font-weight:600">${n}</button>`).join('')}</div>`;
+  } else $('d-rpe').style.display = 'none';
+  const evs = cal.today || [];
+  $('d-evcount').textContent = cal.configured ? `${evs.length} event${evs.length === 1 ? '' : 's'}` : '';
+  $('d-agenda').innerHTML = !cal.configured ? '<div class="muted" style="font-size:15px;padding-top:8px">Add your calendar link (GCAL_ICS_URLS in .env) to see your day here.</div>'
+    : evs.length ? evs.slice(0, pend ? 2 : 5).map((e) => `<div style="display:flex;align-items:center;gap:12px;height:36px;border-top:1px solid var(--line);opacity:${e.past ? .45 : 1}">
+      <span style="width:4px;height:20px;border-radius:2px;background:${e.note === 'Now' ? '#5cc45c' : '#3987e5'}"></span>
+      <span class="sub" style="width:84px;font-size:15px">${esc(e.time)}</span>
+      <span class="ellip" style="flex:1;font-size:16px;font-weight:500">${esc(e.title)}</span>
+      <span class="muted ellip" style="font-size:13px;max-width:160px">${esc(e.note || e.location)}</span></div>`).join('')
+    : '<div class="muted" style="font-size:15px;padding-top:8px">Nothing on your calendar today.</div>';
+  renderLog(); renderEvening(); renderSpotify();
+  $('n-alarm').textContent = d.bedtime && d.bedtime.wake_label ? `Alarm ${d.bedtime.wake_label}` : '';
+  const nc = { off: ['transparent', 'transparent'], dim: ['#6b2a16', '#4a1f11'], medium: ['#a8452a', '#6b2a16'] }[(S.settings || {}).night_clock || 'dim'] || ['#6b2a16', '#4a1f11'];
+  $('n-time').style.color = nc[0]; $('n-alarm').style.color = nc[1];
+  const c = d.curve, hasCurve = c && ((c.bb || []).length || (c.stress || []).length);
+  $('d-curve').style.display = hasCurve ? 'block' : 'none';
+  $('d-why').style.display = hasCurve ? 'none' : '';
+  $('d-score').style.fontSize = hasCurve ? '96px' : '132px';
+  if (hasCurve) $('d-curve').innerHTML = curveHtml(c);
+  const q = d.quote;
+  ['h', 'd'].forEach((p) => {
+    $(p + '-quote').style.display = q && !(p === 'd' && hasCurve) && !(p === 'h' && S.settings && S.settings.home_quote === false) ? 'block' : 'none';
+    if (q) { $(p + '-qtext').textContent = `\u201C${q.text}\u201D`; $(p + '-qby').textContent = `${q.author} \u00B7 ${q.source}`; }
+  });
+}
+function scaleHtml(scale, val, warm) {
+  return [1, 2, 3, 4, 5].map((n) => `<button aria-label="${scale} ${n} of 5" class="${val === n ? 'on' : ''}" style="${warm ? (val === n ? 'background:#b8783a;color:#120d08' : 'background:#1f1810;color:#e3c49c') + ';height:46px;font-size:17px' : ''}" onclick="setScale('${scale}',${n})">${n}</button>`).join('');
+}
+function renderLog() {
+  const d = S.data, L = d.logs || { counts: {}, last: {}, off: [] }, items = d.items || {};
+  const sub = { caffeine: L.last.caffeine ? `${L.caffeine_mg_today || 0} mg · last at ${L.last.caffeine}` : 'Tap to pick a drink', alcohol: L.last.alcohol ? `Last at ${L.last.alcohol}` : 'None today',
+    late_meal: 'Within 3 hours of bed', supplements: L.last.supplements ? `Taken at ${L.last.supplements}` : 'Not yet', meditation: 'Breathing or stretching' };
+  let html = Object.keys(items).map((k) => {
+    const n = L.counts[k] || 0;
+    return `<button onclick="${k === 'caffeine' ? 'openCaf()' : `logItem('${k}')`}" style="height:118px;border-radius:18px;background:${n ? 'var(--accent-soft)' : 'var(--card)'};padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+      <div style="display:flex;justify-content:space-between;width:100%">${svg(ICON[k], 32, 'var(--icon)')}<span class="num" style="font-size:28px;font-weight:600;color:${n ? 'var(--text)' : 'var(--faint)'}">${n}</span></div>
+      <div><div style="font-size:19px;font-weight:600">${esc(items[k])}</div><div class="muted ellip" style="font-size:13px;margin-top:2px">${esc(sub[k] || '')}</div></div></button>`;
+  }).join('');
+  const w = d.water || {};
+  html += `<button onclick="addWater()" style="height:118px;border-radius:18px;background:var(--card);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+    <div style="display:flex;justify-content:space-between;width:100%">${svg(ICON.water, 32, '#7fb0ea')}<span class="num" style="font-size:20px;font-weight:600">${w.connected ? esc(w.value_label) : ''}</span></div>
+    <div><div style="font-size:19px;font-weight:600">Water ${w.glass_label ? '+' + esc(w.glass_label) : ''}</div>
+    <div class="muted ellip" style="font-size:13px;margin-top:2px">${w.connected ? (w.goal_label ? `Goal ${esc(w.goal_label)} · synced to Garmin` : 'Synced to Garmin') : 'Connect Garmin to sync'}</div>
+    ${w.pct != null ? `<div class="bar" style="height:5px;margin-top:6px"><div style="height:5px;width:${w.pct}%;background:#7fb0ea"></div></div>` : ''}</div></button>`;
+  $('l-grid').innerHTML = html;
+  $('l-mood').innerHTML = scaleHtml('mood', L.mood); $('l-energy').innerHTML = scaleHtml('energy', L.energy);
+  const c = d.caffeine || {};
+  $('l-caf').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:600">Caffeine</span><span class="muted" style="font-size:13px">limit ${c.limit_mg ?? 50} mg at bedtime</span></div>
+    <div style="display:flex;gap:16px;margin-top:8px">
+      <div><div class="num" style="font-size:30px;font-weight:600">${c.now_mg ?? 0}<span class="muted" style="font-size:15px"> mg</span></div><div class="muted" style="font-size:13px">In you now</div></div>
+      <div><div class="num" style="font-size:30px;font-weight:600;color:${(c.bedtime_mg || 0) > (c.limit_mg || 50) ? 'var(--bad)' : 'var(--text)'}">${c.bedtime_mg ?? 0}<span class="muted" style="font-size:15px"> mg</span></div><div class="muted" style="font-size:13px">At bedtime</div></div></div>
+    <div style="font-size:14px;margin-top:8px;color:${c.past_cutoff ? 'var(--warn)' : 'var(--sub)'}">${c.past_cutoff ? 'Past your cutoff for tonight' : `Last cup by <b style="color:var(--text)">${esc(c.cutoff || '')}</b>`}</div>`;
+  const tags = d.off_tags || {};
+  $('l-off').innerHTML = Object.keys(tags).map((k) => `<button class="chip ${L.off.includes(k) ? 'on' : ''}" onclick="toggleOff('${k}')">${esc(tags[k])}</button>`).join('');
+}
+function renderEvening() {
+  const d = S.data, b = d.bedtime || {}, L = d.logs || { counts: {} };
+  $('e-bed').textContent = b.iso ? fmtTime(new Date(b.iso)) : '--';
+  $('e-why').textContent = b.catchup_min ? `You're behind on sleep, so tonight is ${b.catchup_min} minutes earlier than usual. Your alarm is set for ${b.wake_label}.` : `That's ${b.reason || ''}. Your alarm is set for ${b.wake_label || ''}.`;
+  const tom = d.calendar && d.calendar.tomorrow_first;
+  $('e-tom').style.display = tom ? 'flex' : 'none';
+  if (tom) $('e-tom').innerHTML = `${svg('M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18', 20, '#c9a679', 2)}<span class="ellip">First thing tomorrow: <b>${esc(tom.time)}</b> ${esc(tom.title)}</span>`;
+  $('e-quick').innerHTML = ['alcohol', 'late_meal', 'meditation'].map((k) => `<button onclick="logItem('${k}')" style="height:92px;border-radius:16px;background:#1a140d;color:#e3c49c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600">
+    ${svg(ICON[k], 26, '#c9a679')}${esc((d.items || {})[k] || k)}${L.counts[k] ? ` · ${L.counts[k]}` : ''}</button>`).join('');
+  $('e-mood').innerHTML = scaleHtml('mood', L.mood, true); $('e-energy').innerHTML = scaleHtml('energy', L.energy, true);
+}
+
+// ---------- actions ----------
+function applyLogs(res) { if (res && res.logs && S.data) S.data.logs = res.logs; render(); }
+async function logItem(k) {
+  const res = await post('/api/log', { item: k }); applyLogs(res);
+  toast(res.toast, async () => applyLogs(await post('/api/log', { item: k, undo: true })));
+  if (k === 'caffeine') refresh();
+}
+function openCaf() {
+  const drinks = (S.data.caffeine && S.data.caffeine.drinks) || [{ id: 'coffee', name: 'Coffee', mg: 95 }];
+  S.cafCustom = S.cafCustom || 120;
+  $('caf-custom').textContent = `${S.cafCustom} mg`;
+  $('caf-drinks').innerHTML = drinks.map((x) => `<button onclick="logCaf('${x.id}')" style="height:76px;border-radius:14px;background:var(--card2);text-align:left;padding:10px 14px;display:flex;flex-direction:column;justify-content:center">
+    <span class="ellip" style="font-size:16px;font-weight:600">${esc(x.name)}</span><span class="muted" style="font-size:14px">${x.mg} mg</span></button>`).join('');
+  $('cafpick').classList.add('on');
+}
+function cafStep(d) { S.cafCustom = Math.max(10, Math.min(600, (S.cafCustom || 120) + d)); $('caf-custom').textContent = `${S.cafCustom} mg`; }
+async function logCaf(drink, mg) {
+  $('cafpick').classList.remove('on');
+  const res = await post('/api/log', drink ? { item: 'caffeine', drink } : { item: 'caffeine', drink: 'custom', mg });
+  applyLogs(res);
+  toast(res.toast, async () => { applyLogs(await post('/api/log', { item: 'caffeine', undo: true })); refresh(); });
+  refresh();
+}
+async function openEdit() {
+  $('ed-list').innerHTML = '<div class="muted" style="padding:12px 2px">Loading…</div>';
+  $('editlog').classList.add('on');
+  try { S.entries = (await api('/api/log/today')).entries; } catch (e) { S.entries = []; }
+  renderEdit();
+}
+function closeEdit() { $('editlog').classList.remove('on'); refresh(); }
+function renderEdit() {
+  const E = S.entries || [];
+  if (!E.length) { $('ed-list').innerHTML = '<div class="muted" style="padding:16px 2px;font-size:16px">Nothing logged yet today.</div>'; return; }
+  $('ed-list').innerHTML = E.map((r, i) => `<div style="display:flex;align-items:center;gap:10px;min-height:66px;border-top:${i ? '1px solid var(--line)' : '0'}">
+    ${svg(ICON[r.item] || ICON.caffeine, 26, 'var(--icon)')}
+    <div style="flex:1;min-width:0"><div class="ellip" style="font-size:17px;font-weight:600">${esc(r.name)}</div>${r.mg != null ? `<div class="muted" style="font-size:13px">Caffeine</div>` : ''}</div>
+    <button class="step" style="width:58px;font-size:14px" aria-label="15 minutes earlier" onclick="editEntry(${i},{shift:-15})">−15m</button>
+    <span class="step-v" style="width:96px;font-size:16px">${esc(r.time)}</span>
+    <button class="step" style="width:58px;font-size:14px" aria-label="15 minutes later" onclick="editEntry(${i},{shift:15})">+15m</button>
+    ${r.mg != null ? `<span style="width:12px"></span><button class="step" aria-label="Less caffeine" onclick="editEntry(${i},{mg:Math.max(5,${r.mg}-5)})">−</button>
+      <span class="step-v" style="width:80px;font-size:16px">${r.mg} mg</span>
+      <button class="step" aria-label="More caffeine" onclick="editEntry(${i},{mg:${r.mg}+5})">+</button>` : '<span style="width:214px;flex:none"></span>'}
+    <button class="step" style="margin-left:6px" aria-label="Delete ${esc(r.name)} at ${esc(r.time)}" onclick="editEntry(${i},{delete:true})">${svg('M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6', 20, 'var(--bad)')}</button></div>`).join('');
+}
+async function editEntry(i, change) {
+  const r = S.entries[i];
+  try {
+    const res = await post('/api/log/edit', { item: r.item, index: r.index, ...change });
+    S.entries = res.entries; applyLogs(res); renderEdit();
+    if (change.delete) toast(res.toast);
+  } catch (e) { /* toast shown by post() */ }
+}
+async function setScale(scale, v) { const res = await post('/api/rate', { scale, value: v }); applyLogs(res); toast(res.toast); }
+async function toggleOff(tag) { const res = await post('/api/off', { tag }); applyLogs(res); toast(res.toast); }
+async function addWater() {
+  const res = await post('/api/water', {}); S.data.water = res; render();
+  toast(res.toast, async () => { S.data.water = await post('/api/water', { ml: -res.glass_ml }); render(); });
+}
+async function rate(id, n) { const res = await post('/api/rpe', { activity: id, rpe: n }); toast(res.toast); S.data.rpe_pending = (S.data.rpe_pending || []).filter((p) => p.id !== id); render(); }
+
+// ---------- spotify ----------
+function renderSpotify() {
+  const d = S.data, cfg = d.spotify || {}, s = S.sp;
+  $('mini').style.display = cfg.connected && s && s.active ? 'flex' : 'none';
+  $('mu-connect').classList.toggle('on', !cfg.connected);
+  $('mu-connect-msg').textContent = cfg.configured ? 'Sign in once on this screen to show what\'s playing and control it from here.' : 'Add your Spotify app\'s Client ID and secret to .env first, then come back here.';
+  if (!s || !s.active) {
+    $('mu-title').textContent = cfg.connected ? 'Nothing playing' : ''; $('mu-sub').textContent = cfg.connected ? 'Pick a playlist, or start Spotify on any device' : '';
+    $('mu-play').innerHTML = PLAY; return;
+  }
+  const art = s.art ? `url("${s.art.replace(/"/g, '')}")` : '';
+  $('m-art').style.backgroundImage = art; $('mu-art').style.backgroundImage = art; $('mu-art').innerHTML = s.art ? '' : svg('M9 18V5l12-2v13M6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 19a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 72, '#c9d6ea', 1.5);
+  $('m-title').textContent = s.title; $('m-sub').textContent = `${s.artist} · ${s.device.name}`;
+  $('mu-title').textContent = s.title; $('mu-sub').textContent = [s.artist, s.album].filter(Boolean).join(' · ');
+  $('m-play').innerHTML = s.playing ? PAUSE : PLAY; $('mu-play').innerHTML = (s.playing ? PAUSE : PLAY).replace(/22/g, '32');
+  $('mu-like').innerHTML = HEART(s.liked); $('mu-shuf').style.color = s.shuffle ? 'var(--good)' : 'var(--sub)';
+  $('mu-vol').style.width = (s.device.volume ?? 0) + '%'; $('mu-dev').textContent = s.device.name || 'Devices';
+  tickProgress();
+}
+function tickProgress() {
+  const s = S.sp; if (!s || !s.active) return;
+  const pos = Math.min(s.duration_ms, s.progress_ms + (s.playing ? Date.now() - S.spAt : 0));
+  $('mu-prog').style.width = (s.duration_ms ? pos / s.duration_ms * 100 : 0) + '%';
+  $('mu-pos').textContent = mmss(pos); $('mu-dur').textContent = mmss(s.duration_ms);
+}
+async function pollSpotify(force) {
+  if (!S.data || !(S.data.spotify || {}).connected) return;
+  if (!force && !['music', 'details'].includes(S.view)) return;
+  try { S.sp = await api('/api/spotify/state'); S.spAt = Date.now(); renderSpotify(); } catch (e) { /* offline */ }
+  if (S.view === 'music' && !S.lists) loadPlaylists();
+}
+async function sp(action, data) {
+  try { S.sp = await post('/api/spotify/' + action, data || {}); S.spAt = Date.now(); renderSpotify(); } catch (e) { /* toast shown */ }
+}
+function vol(delta) { if (S.sp && S.sp.device) sp('volume', { volume: Math.max(0, Math.min(100, (S.sp.device.volume || 0) + delta)) }); }
+async function loadPlaylists() {
+  try {
+    const j = await api('/api/spotify/playlists'); S.lists = j.items || [];
+    $('mu-lists').innerHTML = S.lists.slice(0, 4).map((p, i) => `<button onclick="sp('playlist',{uri:S.lists[${i}].uri})" style="flex:1;border-radius:16px;background:var(--card);display:flex;align-items:center;gap:14px;padding:0 14px;text-align:left;min-height:0">
+      <span style="width:52px;height:52px;border-radius:10px;background:var(--accent-mid) ${p.image ? `url('${p.image.replace(/'/g, '')}') center/cover` : ''};flex:none"></span>
+      <span style="min-width:0"><span class="ellip" style="display:block;font-size:17px;font-weight:600">${esc(p.name)}</span><span class="muted" style="display:block;font-size:13px;margin-top:2px">${esc(p.sub)}</span></span></button>`).join('');
+  } catch (e) { /* ignore */ }
+}
+async function openDevices() {
+  const j = await api('/api/spotify/devices');
+  $('dev-list').innerHTML = (j.items || []).map((d) => `<button onclick="sp('transfer',{device_id:'${esc(d.id)}'});$('devices').classList.remove('on')" style="height:52px;border-radius:12px;background:${d.active ? 'var(--accent-soft)' : 'var(--card2)'};font-size:16px;text-align:left;padding:0 16px">${esc(d.name)} <span class="muted" style="font-size:13px">${esc(d.type)}</span></button>`).join('') || '<div class="muted">No devices found. Open Spotify on your phone first.</div>';
+  $('devices').classList.add('on');
+}
+
+// ---------- insights + system ----------
+async function loadInsights() {
+  try { S.insights = await api('/api/insights'); } catch (e) { return; }
+  const I = S.insights;
+  $('i-cards').innerHTML = (I.cards || []).map((c) => c.ready ? `<article class="card" style="height:176px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:19px;font-weight:600">${esc(c.title)}</span><span class="muted" style="font-size:14px">${esc(c.n)}</span></div>
+      <div class="sub" style="font-size:14px">${esc(c.metric)}</div>
+      ${[['With', c.with_label, c.with_pct, 'var(--orange)'], ['Without', c.without_label, c.without_pct, 'var(--blue)']].map(([l, v, p, k]) => `<div style="display:flex;align-items:center;gap:10px"><span class="sub" style="width:64px;font-size:13px">${l}</span><div class="bar" style="flex:1"><div style="width:${p}%;background:${k}"></div></div><span style="width:70px;text-align:right;font-size:15px;font-weight:600">${esc(v)}</span></div>`).join('')}
+      <div style="font-size:15px;font-weight:600;color:${c.tone === 'good' ? 'var(--good)' : c.tone === 'bad' ? 'var(--bad)' : 'var(--sub)'}">${esc(c.verdict)}</div></article>`
+    : `<article class="card" style="height:176px;padding:16px 18px;display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:19px;font-weight:600">${esc(c.title)}</span><span class="muted" style="font-size:14px">${esc(c.n)}</span></div>
+      <div class="sub" style="font-size:14px">Needs at least 3 nights with and 3 without</div>
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:8px"><div class="bar" style="height:10px"><div style="height:10px;width:${Math.round(c.progress * 100)}%;background:var(--hint)"></div></div>
+      <span class="sub" style="font-size:15px">${esc(c.message)}</span></div></article>`).join('');
+  $('i-note').style.display = I.note ? 'flex' : 'none';
+  $('i-note').innerHTML = I.note ? `${svg('M13 2 3 14h9l-1 8 10-12h-9l1-8z', 22, 'var(--sub)', 2)}<span>${esc(I.note)}</span>` : '';
+}
+async function loadStatus() {
+  try { S.status = await api('/api/status'); } catch (e) { return; }
+  const y = S.status;
+  $('y-services').innerHTML = '<div class="sub" style="font-size:14px;margin-bottom:2px">Services</div>' + y.services.map((s) => `<div style="display:flex;align-items:center;gap:12px;height:50px;border-bottom:1px solid var(--line)">
+    <span class="dot" style="background:${s.ok ? '#0ca30c' : '#d03b3b'}"></span><span style="flex:1;font-size:17px">${esc(s.name)}</span><span style="font-size:15px;color:${s.ok ? 'var(--sub)' : 'var(--bad)'}">${esc(s.status)}</span></div>`).join('');
+  const age = y.data_age_min;
+  const bk = y.backup || {};
+  $('y-fresh').innerHTML = `<div style="font-size:18px;font-weight:600;color:${y.fresh ? 'var(--text)' : 'var(--warn)'}">${y.fresh ? 'Garmin data is up to date' : 'Garmin data has stopped updating'}</div>
+    <div class="sub" style="font-size:14px;margin-top:2px">${age == null ? 'No data yet' : `Newest data ${age < 60 ? age + ' min' : fmtDur(age)} ago`}</div>
+    <div style="font-size:14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:${!bk.configured ? 'var(--muted)' : bk.ok ? 'var(--sub)' : 'var(--warn)'}">${bk.configured ? `${esc(bk.message)} · ${esc(bk.when)}${bk.size ? ' · ' + esc(bk.size) : ''}` : 'Nightly backup not set up yet'}</div>`;
+  const st = y.stats || {}, names = { memory: 'Memory', cpu: 'CPU', temp: 'Temperature', disk: 'Storage' };
+  $('sy-stats').innerHTML = Object.keys(names).filter((k) => st[k]).map((k) => `<div class="card" style="border-radius:16px;padding:14px 18px"><div class="sub" style="font-size:14px">${names[k]}</div>
+    <div class="num" style="font-size:30px;font-weight:600;margin-top:4px">${esc(st[k].label)}</div><div class="bar" style="height:6px;margin-top:8px"><div style="height:6px;width:${st[k].pct}%;background:var(--accent)"></div></div></div>`).join('');
+}
+
+
+// ---------- today curve ----------
+function hourLabel(ts) { const d = new Date(ts * 1000); let h = d.getHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return `${h} ${ap}`; }
+function curveHtml(c) {
+  const x0 = 24, x1 = 284, yb = 100, span = Math.max(1, c.end - c.start);
+  const X = (t) => x0 + (t - c.start) / span * (x1 - x0), Y = (v) => yb - v * 0.92;
+  let g = '';
+  [[100, 8], [50, 54], [0, 100]].forEach(([v, y]) => { g += `<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" style="stroke:${v ? 'var(--grid)' : 'var(--grid2)'}"/><text x="${x0 - 6}" y="${y + 3}" style="fill:var(--muted)" font-size="9" text-anchor="end">${v}</text>`; });
+  const bw = Math.max(3, 1800 / span * (x1 - x0) - 2);
+  (c.stress || []).forEach(([t, v]) => { g += `<rect x="${X(t).toFixed(1)}" y="${Y(v).toFixed(1)}" width="${bw.toFixed(1)}" height="${(v * 0.92).toFixed(1)}" rx="2" fill="#eb6834" opacity=".45"/>`; });
+  const bb = c.bb || [];
+  if (bb.length) {
+    g += `<path d="${bb.map(([t, v], i) => (i ? 'L' : 'M') + X(t).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="#3987e5" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    const [lt, lv] = bb[bb.length - 1];
+    g += `<circle cx="${X(lt).toFixed(1)}" cy="${Y(lv).toFixed(1)}" r="4" fill="#3987e5" style="stroke:var(--card)" stroke-width="2"/><text x="${(X(lt) - 7).toFixed(1)}" y="${(Y(lv) - 7).toFixed(1)}" style="fill:var(--text)" font-size="11" font-weight="600" text-anchor="end">${lv}</text>`;
+  }
+  [0, 1 / 3, 2 / 3].forEach((f) => { const t = c.start + span * f; g += `<text x="${X(t) + (f ? 0 : 2)}" y="118" style="fill:var(--muted)" font-size="9" text-anchor="${f ? 'middle' : 'start'}">${hourLabel(t)}</text>`; });
+  g += `<text x="${x1}" y="118" style="fill:var(--muted)" font-size="9" text-anchor="end">Now</text>`;
+  return `<div style="display:flex;justify-content:space-between;align-items:baseline"><span class="sub" style="font-size:13px">Last 24 hours</span>
+    <span style="display:flex;gap:10px;font-size:12px" class="sub"><span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:3px;border-radius:2px;background:#3987e5"></span>Body Battery</span>
+    <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:2px;background:#eb6834;opacity:.55"></span>Stress</span></span></div>
+    <svg viewBox="0 0 286 124" width="286" height="124" role="img" aria-label="Body Battery and stress over the last 24 hours" style="display:block;margin-top:6px">${g}</svg>
+    <div class="sub" style="font-size:13px">${esc(c.summary || '')}</div>`;
+}
+
+// ---------- trends ----------
+const RAMP = ['var(--r0)', 'var(--r1)', 'var(--r2)', 'var(--r3)', 'var(--r4)'];
+const STAGE = { deep: '#1f5fbf', light: '#6ea8f0', rem: '#a77be0', awake: '#eb6834' };
+const SPORT = { run: ['#3987e5', 'Run'], strength: ['#eb6834', 'Strength'], ride: ['#a77be0', 'Ride'], other: ['var(--muted)', 'Other'] };
+const ZONES = ['var(--faint)', '#3987e5', '#5cc45c', '#f5c46b', '#ef5a3c'];
+function iso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+function minFmt(m) { m = Math.round(m); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; }
+function openSub(name) {
+  S.sub = name;
+  document.querySelectorAll('#t-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === name));
+  document.querySelectorAll('#s-trends .pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + name));
+  ({ year: () => loadYear(), sleep: loadSleep, effort: loadEffort, goals: loadGoals, habits: loadInsights, weight: () => loadWeight(), records: loadRecords })[name]();
+}
+async function loadYear(metric) {
+  S.ymetric = metric || S.ymetric || 'readiness';
+  try { S.year = await api('/api/trends/year?metric=' + S.ymetric); } catch (e) { return; }
+  const labels = { readiness: 'Readiness', sleep: 'Sleep score', bb: 'Body Battery', stress: 'Stress' };
+  $('y-metrics').innerHTML = Object.keys(labels).map((k) => `<button onclick="loadYear('${k}')" style="height:36px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:600;background:${k === S.ymetric ? 'var(--accent-mid)' : 'var(--card2)'};color:${k === S.ymetric ? 'var(--text)' : 'var(--sub)'}">${labels[k]}</button>`).join('');
+  $('y-title').textContent = `${S.year.year} · ${S.year.label}`;
+  $('y-hint').textContent = S.ymetric === 'stress' ? 'Brighter = calmer. Tap a square to see that day.' : 'Tap a square to see that day.';
+  const keys = Object.keys(S.year.days || {}).sort();
+  if (!S.yday || !S.year.days[S.yday]) S.yday = keys[keys.length - 1];
+  drawYear();
+  $('y-stats').innerHTML = (S.year.stats || []).map((t) => `<div style="background:var(--card2);border-radius:12px;padding:10px 12px"><div class="sub" style="font-size:12px">${esc(t.label)}</div><div style="font-size:21px;font-weight:600" class="ellip">${esc(t.value)}</div></div>`).join('');
+  if (S.yday) pickDay(S.yday, true); else $('y-day').innerHTML = '<div class="empty-note">No data for this year yet.</div>';
+}
+function drawYear() {
+  const Y = S.year, start = new Date(Y.year, 0, 1), lead = (start.getDay() + 6) % 7, today = iso(new Date());
+  const days = (new Date(Y.year, 11, 31) - start) / 864e5 + 1;
+  let cells = '';
+  for (let i = 0; i < lead; i++) cells += '<span class="cell"></span>';
+  for (let i = 0; i < days; i++) {
+    const k = iso(new Date(Y.year, 0, 1 + i)), v = Y.days[k];
+    const bg = v ? RAMP[v.l] : (k > today ? 'var(--future)' : 'var(--card2)');
+    cells += v ? `<button class="cell" aria-label="${k}" onclick="pickDay('${k}')" style="background:${bg};border:${k === S.yday ? '2px solid var(--text)' : '0'}"></button>` : `<span class="cell" style="background:${bg}"></span>`;
+  }
+  let months = '';
+  for (let m = 0; m < 12; m++) { const idx = Math.round((new Date(Y.year, m, 1) - start) / 864e5) + lead; months += `<span style="grid-column:${Math.floor(idx / 7) + 1} / span 4">${new Date(Y.year, m, 1).toLocaleString('en-US', { month: 'short' })}</span>`; }
+  $('y-grid').innerHTML = `<div style="display:flex;gap:6px"><div style="display:grid;grid-template-rows:repeat(7,10px);row-gap:2px;padding-top:18px;font-size:9px;width:22px" class="muted"><span></span><span>Mon</span><span></span><span>Wed</span><span></span><span>Fri</span><span></span></div>
+    <div><div style="display:grid;grid-template-columns:repeat(53,10px);column-gap:2px;height:16px;font-size:10px" class="muted">${months}</div>
+    <div style="display:grid;grid-template-rows:repeat(7,10px);grid-auto-flow:column;grid-auto-columns:10px;gap:2px">${cells}</div></div></div>`;
+}
+async function pickDay(k, quiet) {
+  S.yday = k; if (!quiet) drawYear();
+  let d; try { d = await api('/api/trends/day?date=' + k); } catch (e) { return; }
+  $('y-day').innerHTML = `<div class="sub" style="font-size:14px">${esc(d.label)}</div>
+    <div class="num" style="font-size:56px;font-weight:700;line-height:1">${d.score ?? '--'}</div><div style="font-size:15px;font-weight:600">${esc(d.verdict)}</div>
+    <div class="col" style="gap:8px;margin-top:6px;font-size:14px">${d.rows.map((r) => `<div style="display:flex;justify-content:space-between;gap:10px"><span class="sub">${esc(r.label)}</span><span class="ellip" style="text-align:right">${esc(r.value)}</span></div>`).join('')}</div>`;
+}
+async function loadSleep() {
+  let s; try { s = await api('/api/trends/sleep'); } catch (e) { return; }
+  const o = s.overnight || {}, t = s.totals || {}, cons = s.consistency || {};
+  let last = '<div class="empty-note">Last night\'s sleep stages appear here after your watch syncs.</div>';
+  if (s.last) {
+    const L = s.last, span = Math.max(1, L.end - L.start), X = (ts) => 48 + (ts - L.start) / span * 552, lane = { awake: 2, rem: 28, light: 54, deep: 80 };
+    let g = ['Awake', 'REM', 'Light', 'Deep'].map((n, i) => `<text x="0" y="${16 + i * 26}" style="fill:var(--sub)" font-size="11">${n}</text>`).join('') + '<line x1="48" x2="600" y1="102" y2="102" style="stroke:var(--grid2)"/>';
+    L.segments.forEach((sg) => { g += `<rect x="${X(sg.start).toFixed(1)}" y="${lane[sg.stage]}" width="${Math.max(2, X(sg.end) - X(sg.start) - 1).toFixed(1)}" height="18" rx="3" style="fill:${STAGE[sg.stage]}"/>`; });
+    for (let h = Math.ceil(L.start / 7200) * 7200; h < L.end; h += 7200) g += `<text x="${X(h).toFixed(1)}" y="112" style="fill:var(--muted)" font-size="9" text-anchor="middle">${hourLabel(h)}</text>`;
+    last = `<svg viewBox="0 0 600 112" width="100%" height="112" role="img" aria-label="Sleep stages through last night" style="display:block;margin-top:8px">${g}</svg>`;
+  }
+  const tot = Object.keys(STAGE).filter((k) => t[k] != null).map((k) => `<span style="display:flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:2px;background:${STAGE[k]}"></span><span class="sub">${k === 'rem' ? 'REM' : k[0].toUpperCase() + k.slice(1)}</span><b>${minFmt(t[k] / 60)}</b></span>`).join('');
+  const tiles = [['Overnight HRV', o.hrv != null ? `${o.hrv} ms` : null, o.hrv_pct != null ? `${o.hrv_pct > 0 ? '▲' : o.hrv_pct < 0 ? '▼' : '→'} ${Math.abs(o.hrv_pct)}% vs avg` : '', o.hrv_pct > 2 ? 'var(--good)' : o.hrv_pct < -2 ? 'var(--bad)' : ''],
+    ['Blood oxygen', o.spo2 != null ? `${Math.round(o.spo2)}%` : null, o.spo2_low != null ? `Lowest ${Math.round(o.spo2_low)}%` : '', ''],
+    ['Breathing', o.resp != null ? o.resp.toFixed(1) : null, 'breaths a minute', ''],
+    ['Resting HR', o.rhr != null ? `${o.rhr} bpm` : null, o.rhr_delta != null ? (o.rhr_delta === 0 ? 'Right at avg' : `${Math.abs(o.rhr_delta)} ${o.rhr_delta < 0 ? 'below' : 'above'} avg`) : '', '']].filter((x) => x[1] != null);
+  const N = s.nights || [], keys = ['deep', 'light', 'rem', 'awake'], stages = N.some((n) => keys.some((k) => n[k]));
+  const tot14 = N.map((n) => stages ? keys.reduce((a, k) => a + (n[k] || 0), 0) : (n.total || 0));
+  const scale = 140 / Math.max(s.goal_h * 3600 * 1.15, ...tot14), base = 148, goalY = base - s.goal_h * 3600 * scale;
+  let bars = `<line x1="26" x2="600" y1="${goalY.toFixed(1)}" y2="${goalY.toFixed(1)}" style="stroke:var(--muted)" stroke-dasharray="4 4"/><text x="20" y="${(goalY + 3).toFixed(1)}" style="fill:var(--muted)" font-size="9" text-anchor="end">${s.goal_h}h</text>`;
+  N.forEach((n, i) => {
+    const x = 40 + i * 40; let y = base;
+    const parts = stages ? keys.map((k) => [n[k] || 0, STAGE[k]]) : [[n.total || 0, '#3987e5']];
+    parts.forEach(([v, col], j) => { const h = v * scale; if (h <= 0) return; y -= h; bars += `<rect x="${x}" y="${(y + 1).toFixed(1)}" width="24" height="${Math.max(1, h - 2).toFixed(1)}" rx="${j === parts.length - 1 ? 3 : 0}" style="fill:${col}"/>`; });
+    bars += `<text x="${x + 12}" y="164" style="fill:var(--muted)" font-size="10" text-anchor="middle">${n.label}</text>`;
+  });
+  const row = (a, b, warn) => `<div style="display:flex;justify-content:space-between;font-size:14px"><span class="sub">${a}</span><span style="${warn ? 'color:var(--warn)' : ''}">${b}</span></div>`;
+  $('p-sleep').innerHTML = `<div style="display:flex;gap:12px">
+    <section class="card" style="flex:1;padding:14px 18px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:18px;font-weight:600">Last night${s.title ? ' · ' + esc(s.title) : ''}</span><span class="sub" style="font-size:13px">${s.last ? `${esc(s.last.start_label)} to ${esc(s.last.end_label)}` : ''}</span></div>
+      ${last}<div style="display:flex;gap:18px;margin-top:8px;font-size:13px">${tot}</div></section>
+    ${tiles.length ? `<section style="width:300px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${tiles.map(([a, b, c, k]) => `<div class="tile" style="padding:12px 14px"><div class="t" style="font-size:12px">${a}</div><div class="v">${esc(b)}</div><div class="n" style="${k ? 'color:' + k : ''}">${esc(c)}</div></div>`).join('')}</section>` : ''}</div>
+    <div style="flex:1;display:flex;gap:12px;min-height:0">
+    <section class="card" style="flex:1;padding:14px 18px;min-width:0"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-weight:600">Last 14 nights</span><span class="sub" style="font-size:12px">${stages ? 'stages · ' : ''}dashed line = ${s.goal_h}h goal</span></div>
+      <svg viewBox="0 0 600 168" width="100%" height="168" role="img" aria-label="Sleep for each of the last 14 nights" style="display:block;margin-top:6px">${bars}</svg></section>
+    <section class="card" style="width:300px;padding:14px 18px;display:flex;flex-direction:column;gap:10px"><span style="font-size:16px;font-weight:600">Consistency</span>
+      ${cons.bed ? row('Average bedtime', `<b>${esc(cons.bed)}</b> ± ${cons.bed_sd} min`) + row('Average wake-up', `<b>${esc(cons.wake)}</b> ± ${cons.wake_sd} min`) : '<div class="muted" style="font-size:14px">Bedtime patterns appear after a few nights of stage data.</div>'}
+      ${cons.weekend_shift != null ? row('Weekend shift', `<b>${Math.abs(cons.weekend_shift)} min</b> ${cons.weekend_shift >= 0 ? 'later' : 'earlier'}`) : ''}
+      ${cons.debt_min != null ? row('Sleep debt, 7 days', `<b>${minFmt(cons.debt_min)}</b>`, cons.debt_min > 60) : ''}
+      ${cons.tip ? `<div style="margin-top:auto;background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.4">${esc(cons.tip)}</div>` : ''}</section></div>`;
+}
+async function loadEffort() {
+  let e; try { e = await api('/api/trends/effort'); } catch (x) { return; }
+  if (e.empty) { $('p-effort').innerHTML = '<div class="card empty-note">Rate a few workouts with the "How did that feel?" prompts and this fills in.</div>'; return; }
+  const X = (r) => 30 + (Math.max(30, Math.min(100, r)) - 30) / 70 * 368, Y = (v) => 270 - (v - 1) / 9 * 262;
+  let g = `<rect x="30" y="8" width="${(X(50) - 30).toFixed(1)}" height="262" fill="rgba(235,104,52,.06)"/><text x="34" y="22" style="fill:var(--muted)" font-size="10">Readiness under 50</text>`;
+  [[1, 270], [5, 139], [10, 8]].forEach(([v, y]) => { g += `<line x1="30" x2="398" y1="${y}" y2="${y}" style="stroke:${v === 1 ? 'var(--grid2)' : 'var(--grid)'}"/><text x="24" y="${y + 3}" style="fill:var(--muted)" font-size="9" text-anchor="end">${v}</text>`; });
+  e.points.forEach((p) => { g += `<circle cx="${X(p.ready).toFixed(1)}" cy="${Y(p.rpe).toFixed(1)}" r="6" style="fill:${SPORT[p.sport][0]};stroke:var(--card)" stroke-width="2"/>`; });
+  g += '<text x="30" y="288" style="fill:var(--muted)" font-size="9">30</text><text x="214" y="288" style="fill:var(--muted)" font-size="9" text-anchor="middle">65</text><text x="398" y="288" style="fill:var(--muted)" font-size="9" text-anchor="end">100</text><text x="214" y="300" style="fill:var(--sub)" font-size="10" text-anchor="middle">Readiness that morning</text>';
+  const sports = [...new Set(e.points.map((p) => p.sport))];
+  const legend = sports.map((k) => `<span style="display:flex;align-items:center;gap:5px"><span style="width:9px;height:9px;border-radius:50%;background:${SPORT[k][0]}"></span>${SPORT[k][1]}</span>`).join('');
+  const rows = e.recent.map((r) => `<div style="display:flex;flex-direction:column;gap:6px;padding:9px 0;border-top:1px solid var(--line)">
+      <div style="display:flex;align-items:baseline;gap:10px"><span class="ellip" style="font-size:15px;font-weight:600;flex:1">${esc(r.name)}${r.distance_mi ? ` · ${r.distance_mi} mi` : r.minutes ? ` · ${r.minutes} min` : ''}</span><span class="muted" style="font-size:12px">${esc(r.when)}</span></div>
+      ${r.zones ? `<div style="display:flex;gap:2px;height:8px;border-radius:3px;overflow:hidden">${(() => { const tot = r.zones.reduce((a, b) => a + b, 0) || 1; return r.zones.map((z, i) => `<span style="width:${(z / tot * 100).toFixed(1)}%;background:${ZONES[i]}"></span>`).join(''); })()}</div>` : ''}
+      <div class="sub" style="display:flex;gap:14px;font-size:12px"><span>Readiness <b style="color:var(--text)">${r.ready ?? '-'}</b></span><span>Effort <b style="color:var(--text)">${r.rpe}/10</b></span>${r.hr ? `<span>Avg HR <b style="color:var(--text)">${r.hr}</b></span>` : ''}${r.te ? `<span>Training effect <b style="color:var(--text)">${esc(r.te)}</b></span>` : ''}</div></div>`).join('');
+  $('p-effort').innerHTML = `${e.insight ? `<div class="card" style="display:flex;align-items:center;gap:12px;padding:12px 16px;font-size:16px;border-radius:14px">${svg('M13 2 3 14h9l-1 8 10-12h-9l1-8z', 20, 'var(--sub)', 2)}<span>${esc(e.insight)}</span><span class="muted" style="margin-left:auto;font-size:13px">${e.count} rated</span></div>` : ''}
+    <div style="flex:1;display:flex;gap:12px;min-height:0">
+    <section class="card" style="width:430px;padding:14px 16px;display:flex;flex-direction:column"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-weight:600">Effort vs. morning readiness</span><span class="sub" style="display:flex;gap:10px;font-size:12px">${legend}</span></div>
+      <svg viewBox="0 0 398 300" width="398" height="300" role="img" aria-label="Each workout's effort against that morning's readiness" style="display:block;margin-top:8px">${g}</svg></section>
+    <section class="card" style="flex:1;padding:14px 16px;min-width:0;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px"><span style="font-size:16px;font-weight:600">Recent workouts</span>
+      <span class="muted" style="display:flex;gap:3px;align-items:center;font-size:11px">HR zones 1 ${ZONES.map((z) => `<span style="width:10px;height:10px;border-radius:2px;background:${z}"></span>`).join('')} 5</span></div>${rows}</section></div>`;
+}
+async function loadWeight(days) {
+  S.wdays = days || S.wdays || 90;
+  let W; try { W = await api('/api/trends/weight?days=' + S.wdays); } catch (x) { return; }
+  S.weight = W;
+  if (W.empty) {
+    $('p-weight').innerHTML = `<section class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:30px">
+      ${svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', 40, 'var(--muted)')}
+      <div style="font-size:20px;font-weight:600">No weigh-ins yet</div>
+      <div class="sub" style="font-size:15px;max-width:520px">Weight comes from Apple Health through a Shortcut on your iPhone. The setup guide has the steps (Step 6, "Weight from Apple Health").</div></section>`;
+    return;
+  }
+  const u = W.unit, fmt = (v) => v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(1)}`;
+  const tile = (label, val, sub) => `<div class="card" style="padding:12px 16px"><div class="muted" style="font-size:13px">${label}</div>
+    <div class="num" style="font-size:28px;font-weight:600;margin-top:2px">${val}</div><div class="muted" style="font-size:12px">${sub}</div></div>`;
+  const rate = W.per_week == null ? 'Need a few weeks of weigh-ins' : Math.abs(W.per_week) < 0.1 ? 'Holding steady' : `${W.per_week < 0 ? 'Losing' : 'Gaining'} ${Math.abs(W.per_week).toFixed(1)} ${u} a week`;
+  $('p-weight').innerHTML = `<div style="flex:1;display:flex;gap:12px;min-height:0">
+    <section class="card" style="flex:1;padding:12px 16px;display:flex;flex-direction:column;min-width:0">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <span style="font-size:16px;font-weight:600">Weight · ${W.days === 30 ? 'last 30 days' : W.days === 90 ? 'last 90 days' : 'last year'}</span>
+        <span style="display:flex;align-items:center;gap:14px;font-size:12px" class="sub">
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:8px;height:8px;border-radius:4px;background:var(--muted)"></span>Weigh-in</span>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:16px;height:2px;border-radius:1px;background:var(--accent)"></span>Trend</span>
+          <span class="seg" style="padding:3px">${[[30, '30d'], [90, '90d'], [365, '1y']].map(([d, l]) => `<button class="${W.days === d ? 'on' : ''}" style="height:30px;padding:0 10px;font-size:13px" onclick="loadWeight(${d})">${l}</button>`).join('')}</span></span></div>
+      <div id="w-chart" style="flex:1;position:relative;min-height:0"></div>
+      <div id="w-tip" class="muted" style="font-size:13px;height:18px">Tap the chart to see a day.</div>
+    </section>
+    <div class="col" style="width:250px">
+      ${tile('Trend weight', `${W.trend_now.toFixed(1)}<span class="muted" style="font-size:15px"> ${u}</span>`, 'Smoothed, ignores daily swings')}
+      ${tile('Last 30 days', `${fmt(W.change_30)}<span class="muted" style="font-size:15px"> ${u}</span>`, rate)}
+      ${tile('Last 7 days', `${fmt(W.change_7)}<span class="muted" style="font-size:15px"> ${u}</span>`, 'Change in trend')}
+      ${tile('Last weigh-in', `${W.last.value.toFixed(1)}<span class="muted" style="font-size:15px"> ${u}</span>`, `${esc(W.last.label)} · ${W.count_30} in 30 days`)}
+    </div></div>`;
+  requestAnimationFrame(drawWeight);
+}
+function drawWeight() {
+  const W = S.weight, box = $('w-chart'); if (!W || !box) return;
+  const P = W.points, w = box.clientWidth, h = box.clientHeight, pl = 40, pr = 8, pt = 10, pb = 22;
+  const vals = P.flatMap((p) => [p.w, p.t]).filter((v) => v != null);
+  let lo = Math.min(...vals), hi = Math.max(...vals);
+  const span = Math.max(2, hi - lo), step = span > 16 ? 5 : span > 8 ? 2 : 1;
+  lo = Math.floor((lo - span * 0.08) / step) * step; hi = Math.ceil((hi + span * 0.08) / step) * step;
+  const x = (i) => pl + (P.length < 2 ? 0 : i / (P.length - 1)) * (w - pl - pr), y = (v) => pt + (hi - v) / (hi - lo) * (h - pt - pb);
+  let g = '';
+  for (let v = lo; v <= hi + 1e-9; v += step) g += `<line x1="${pl}" x2="${w - pr}" y1="${y(v)}" y2="${y(v)}" style="stroke:var(--grid)"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" style="fill:var(--muted);font-size:11px">${v}</text>`;
+  const every = P.length > 200 ? 60 : P.length > 60 ? 14 : 7;
+  P.forEach((p, i) => { if (i % every === 0) { const d = new Date(p.date + 'T12:00'); g += `<text x="${x(i)}" y="${h - 6}" text-anchor="middle" style="fill:var(--muted);font-size:11px">${d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</text>`; } });
+  const dots = P.map((p, i) => p.w == null ? '' : `<circle cx="${x(i)}" cy="${y(p.w)}" r="${P.length > 200 ? 2.5 : 4}" style="fill:var(--muted);opacity:.75"/>`).join('');
+  const line = P.map((p, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(p.t).toFixed(1)}`).join(' ');
+  box.innerHTML = `<svg width="${w}" height="${h}" role="img" aria-label="Weight and trend, last ${W.days} days" style="display:block">${g}${dots}
+    <path d="${line}" style="fill:none;stroke:var(--accent);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>
+    <g id="w-cross" style="display:none"><line id="w-cl" y1="${pt}" y2="${h - pb}" style="stroke:var(--faint)"/><circle id="w-cd" r="5" style="fill:var(--accent);stroke:var(--card);stroke-width:2"/></g></svg>`;
+  const pick = (ev) => {
+    const r = box.getBoundingClientRect(), sx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - r.left;
+    const i = Math.max(0, Math.min(P.length - 1, Math.round((sx - pl) / (w - pl - pr) * (P.length - 1)))), p = P[i];
+    $('w-cross').style.display = ''; $('w-cl').setAttribute('x1', x(i)); $('w-cl').setAttribute('x2', x(i));
+    $('w-cd').setAttribute('cx', x(i)); $('w-cd').setAttribute('cy', y(p.t));
+    const d = new Date(p.date + 'T12:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+    $('w-tip').innerHTML = `<b style="color:var(--text)">${d}</b> · ${p.w != null ? `weighed ${p.w.toFixed(1)} ${W.unit}` : 'no weigh-in'} · trend ${p.t.toFixed(1)} ${W.unit}`;
+  };
+  box.onpointerdown = pick; box.onpointermove = (e) => { if (e.buttons || e.pointerType === 'mouse') pick(e); };
+}
+async function loadMoney(force) {
+  let M; try { M = await api('/api/money' + (force ? '?force=1' : '')); } catch (x) { return; }
+  S.money = M;
+  const ls = M.last_sync;
+  $('mo-sync').innerHTML = !M.actual ? 'Budget not connected yet' : !ls ? `Banks sync every morning at ${clock12(M.sync_time)}`
+    : ls.ok ? `Banks synced ${esc(ls.label)}` : `<span style="color:var(--warn)">Bank sync problem at ${esc(ls.label)}: ${esc((ls.errors || [])[0] || '')}</span>`;
+  $('mo-syncbtn').style.display = M.actual ? '' : 'none';
+  const setup = (what, how) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px">
+    <div style="font-size:18px;font-weight:600">${what}</div><div class="sub" style="font-size:14px;max-width:420px">${how}</div></div>`;
+  const B = M.budget;
+  if (!M.actual) $('mo-budget').innerHTML = setup('Connect Actual Budget', 'Run <b>bash ~/homebase/scripts/setup-money.sh</b> on the Pi. It asks for your Actual password and budget ID once.');
+  else if (!B) $('mo-budget').innerHTML = setup("Couldn't read your budget", esc(M.budget_error || 'Is Actual running?'));
+  else {
+    const over = B.spent_pct != null && B.spent_pct > B.month_pct + 5;
+    const rows = B.categories.map((c) => {
+      const bad = c.left < 0, w = Math.min(100, c.pct);
+      return `<div style="display:flex;align-items:center;gap:12px;min-height:34px">
+        <span class="ellip" style="width:150px;font-size:15px">${esc(c.name)}</span>
+        <div style="flex:1;height:8px;border-radius:4px;background:var(--card2);position:relative"><div style="height:8px;border-radius:4px;width:${w}%;background:${bad ? 'var(--bad)' : 'var(--accent)'}"></div></div>
+        <span class="num" style="width:120px;text-align:right;font-size:14px;color:${bad ? 'var(--bad)' : 'var(--sub)'}">${bad ? money(-c.left) + ' over' : money(c.left) + ' left'}</span></div>`;
+    }).join('');
+    $('mo-budget').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-weight:600">${esc(B.month)} budget</span>
+        <span class="muted" style="font-size:13px">${B.to_budget ? `${money(B.to_budget)} left to assign` : 'Every dollar assigned'}</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:38px;font-weight:600;line-height:1">${money(B.spent)}</span>
+        <span class="muted" style="font-size:16px">spent of ${money(B.budgeted)}</span></div>
+      <div style="height:10px;background:var(--card2);border-radius:5px;position:relative"><div style="height:10px;border-radius:5px;background:${over ? '#e09a00' : 'var(--accent)'};width:${Math.min(100, B.spent_pct || 0)}%"></div>
+        <div style="position:absolute;top:-3px;width:2px;height:16px;background:var(--muted);left:calc(${Math.min(99, B.month_pct)}% - 1px)"></div></div>
+      <div class="muted" style="font-size:12px;margin-top:-4px">${over ? 'Spending is ahead of the month' : 'On pace for the month'} · grey tick is today${M.accounts ? ` · ${money(M.accounts.on_budget)} in budget accounts` : ''}</div>
+      <div style="display:flex;flex-direction:column;border-top:1px solid var(--line);padding-top:6px;overflow:hidden">${rows || '<div class="muted" style="padding:8px 0">No spending yet this month.</div>'}</div>`;
+  }
+  const W = M.subs;
+  if (!W) $('mo-subs').innerHTML = setup('Subscriptions', M.subs_error ? esc(M.subs_error) : 'Run <b>setup-money.sh</b> to show your Wallos subscriptions here.');
+  else {
+    const when = (s) => s.days == null ? '' : s.days === 0 ? 'Today' : s.days === 1 ? 'Tomorrow' : s.days < 7 ? `In ${s.days} days` : new Date(s.next + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    $('mo-subs').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:16px;font-weight:600">Subscriptions</span><span class="muted" style="font-size:13px">${W.count} active</span></div>
+      <div style="display:flex;align-items:baseline;gap:8px"><span class="num" style="font-size:38px;font-weight:600;line-height:1">${money(W.monthly)}</span><span class="muted" style="font-size:16px">a month · ${money(W.yearly)} a year</span></div>
+      <div class="sub" style="font-size:13px">${W.next_week_count ? `${money(W.next_week, 2)} due in the next 7 days (${W.next_week_count})` : 'Nothing due in the next 7 days'}</div>
+      <div style="display:flex;flex-direction:column;border-top:1px solid var(--line);margin-top:2px;overflow:hidden">${W.items.slice(0, 7).map((s) => `<div style="display:flex;align-items:center;gap:10px;min-height:40px;border-bottom:1px solid var(--line)">
+        <div style="flex:1;min-width:0"><div class="ellip" style="font-size:15px;font-weight:600">${esc(s.name)}</div><div class="muted" style="font-size:12px">${esc(when(s))}</div></div>
+        <span class="num" style="font-size:15px">${esc(s.symbol)}${s.price.toFixed(2)}<span class="muted" style="font-size:12px"> /${esc(s.every)}</span></span></div>`).join('')}</div>`;
+  }
+}
+function money(v, d) { const n = Math.abs(v || 0).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); return (v < 0 ? '-$' : '$') + n; }
+async function bankSync() {
+  try { const r = await post('/api/money/sync', {}); toast(r.toast); } catch (e) { return; }
+  $('mo-sync').textContent = 'Syncing banks…';
+  setTimeout(() => loadMoney(true), 25000); setTimeout(() => loadMoney(true), 60000);
+}
+// ---------- packages ----------
+const BOX_ICON = 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8';
+function pkColor(p) { return p.status === 'Delivered' ? 'var(--good)' : ['DeliveryFailure', 'Exception'].includes(p.status) ? 'var(--bad)' : p.rank >= 3 ? 'var(--warn)' : 'var(--sub)'; }
+function renderPkgs() {
+  const P = S.data && S.data.packages, el = $('d-pkg');
+  const list = (P && P.packages) || [];
+  if (!list.length) { el.style.display = 'none'; return; }
+  const live = list.filter((p) => p.status !== 'Delivered'), top = live[0] || list[0];
+  el.style.display = 'flex';
+  el.innerHTML = `${svg(BOX_ICON, 24, 'var(--icon)')}
+    <div style="flex:1;min-width:0"><div class="ellip" style="font-size:15px;font-weight:600">${esc(top.name)} <span style="font-weight:400;color:${pkColor(top)}">· ${esc(top.status_word)}${top.eta ? ' · ' + esc(top.eta) : ''}</span></div>
+      <div class="muted ellip" style="font-size:12px">${live.length ? `${live.length} on the way` : 'All delivered'}${list.length - live.length && live.length ? ` · ${list.length - live.length} delivered` : ''}${top.event && top.event.toLowerCase() !== top.status_word.toLowerCase() ? ' · ' + esc(top.event) : ''}</div></div>
+    ${svg('M9 6l6 6-6 6', 18, 'var(--muted)')}`;
+}
+function openPkgs() {
+  const list = ((S.data && S.data.packages) || {}).packages || [];
+  $('pk-list').innerHTML = list.map((p) => `<div style="display:flex;align-items:center;gap:12px;min-height:62px;border-bottom:1px solid var(--line)">
+      <span style="width:10px;height:10px;border-radius:5px;background:${pkColor(p)};flex:none"></span>
+      <div style="flex:1;min-width:0"><div class="ellip" style="font-size:16px;font-weight:600">${esc(p.name)} <span style="font-weight:400;font-size:14px;color:${pkColor(p)}">· ${esc(p.status_word)}${p.eta ? ' · expected ' + esc(p.eta) : ''}</span></div>
+        <div class="muted ellip" style="font-size:13px">${esc([p.event, p.location, p.when].filter(Boolean).join(' · ') || 'Waiting for the first update')}</div>
+        <div class="muted" style="font-size:11px">${esc(p.carrier ? p.carrier + ' · ' : '')}${esc(p.number)}</div></div>
+      <button class="step" aria-label="Stop tracking ${esc(p.name)}" onclick="removePkg('${esc(p.number)}')">${svg('M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14', 20, 'var(--muted)')}</button></div>`).join('')
+    || '<div class="muted" style="padding:10px 0">No packages being tracked.</div>';
+  $('pkgbox').classList.add('on');
+}
+async function removePkg(n) {
+  const res = await post('/api/packages/remove', { number: n });
+  S.data.packages = { ready: true, packages: res.packages }; renderPkgs(); openPkgs(); toast(res.toast);
+}
+// ---------- truck card ----------
+const TRUCK_ICON = 'M3 16V8h11v8M14 11h4l3 3v2h-7M6.5 18.5a1.5 1.5 0 1 0 0-.01M17.5 18.5a1.5 1.5 0 1 0 0-.01';
+function urgColor(u) { return u >= 3 ? 'var(--bad)' : u >= 1 ? 'var(--warn)' : 'var(--sub)'; }
+function renderTruck() {
+  const T = S.data && S.data.truck, el = $('d-truck');
+  if (!T || !T.ready || T.empty || T.error) { el.style.display = 'none'; return; }
+  const n = T.next;
+  el.style.display = 'flex';
+  el.innerHTML = `${svg(TRUCK_ICON, 26, 'var(--icon)')}
+    <div style="flex:1;min-width:0"><div class="ellip" style="font-size:15px;font-weight:600">${n ? esc(n.what) : 'No service reminders'}
+      ${n ? `<span style="font-weight:400;color:${urgColor(n.urgency)}"> · ${esc(n.when)}</span>` : ''}</div>
+      <div class="muted ellip" style="font-size:12px">${esc(T.name)}${T.odometer ? ` · ${T.odometer.toLocaleString()} mi` : ''}${T.mpg ? ` · ${T.mpg} mpg` : ''}${T.mpg_change ? ` (${T.mpg_change > 0 ? '+' : ''}${T.mpg_change}%)` : ''}</div></div>
+    ${svg('M9 6l6 6-6 6', 18, 'var(--muted)')}`;
+}
+function openTruck() {
+  const T = S.data && S.data.truck; if (!T) return;
+  $('tr-title').textContent = `${T.name}${T.odometer ? ' · ' + T.odometer.toLocaleString() + ' mi' : ''}`;
+  $('tr-rems').innerHTML = (T.reminders || []).map((r) => `<div style="display:flex;align-items:center;gap:10px;min-height:46px;border-bottom:1px solid var(--line)">
+      <span style="width:10px;height:10px;border-radius:5px;background:${urgColor(r.urgency)};flex:none"></span>
+      <div style="flex:1;min-width:0"><div class="ellip" style="font-size:16px;font-weight:600">${esc(r.what)}</div><div style="font-size:13px;color:${urgColor(r.urgency)}">${esc(r.urgency_word)} · ${esc(r.when)}</div></div></div>`).join('')
+    || '<div class="muted" style="padding:10px 0">No reminders yet. Add some in LubeLogger (oil change every 5,000 mi, for example).</div>';
+  const P = T.mpg_points || [];
+  let chart = '<div class="muted" style="font-size:13px;padding:8px 0">Log a few fill-ups to see your mpg trend.</div>';
+  if (P.length >= 2) {
+    const w = 280, h = 110, lo = Math.floor(Math.min(...P) - 1), hi = Math.ceil(Math.max(...P) + 1);
+    const x = (i) => 6 + i / (P.length - 1) * (w - 12), y = (v) => 8 + (hi - v) / (hi - lo) * (h - 24);
+    chart = `<svg width="${w}" height="${h}" role="img" aria-label="Fuel economy for the last ${P.length} fill-ups">
+      <line x1="0" x2="${w}" y1="${y(T.mpg)}" y2="${y(T.mpg)}" style="stroke:var(--grid2)" stroke-dasharray="3 4"/>
+      <path d="${P.map((v, i) => `${i ? 'L' : 'M'}${x(i)},${y(v)}`).join(' ')}" style="fill:none;stroke:var(--accent);stroke-width:2"/>
+      ${P.map((v, i) => `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" style="fill:var(--accent)"/>`).join('')}
+      <text x="0" y="${h - 4}" style="fill:var(--muted);font-size:11px">Last ${P.length} fill-ups · ${lo}–${hi} mpg</text></svg>`;
+  }
+  const lf = T.last_fill;
+  $('tr-fuel').innerHTML = `<div style="display:flex;align-items:baseline;gap:6px"><span class="num" style="font-size:32px;font-weight:600">${T.mpg ?? '–'}</span><span class="muted">mpg, last 5</span>
+      ${T.mpg_change ? `<span style="font-size:13px;color:${T.mpg_change < -5 ? 'var(--warn)' : 'var(--sub)'}">${T.mpg_change > 0 ? '+' : ''}${T.mpg_change}%</span>` : ''}</div>
+    ${chart}
+    <div class="sub" style="font-size:13px">${lf ? `Last fill ${esc(lf.label)}${lf.gallons ? ` · ${lf.gallons.toFixed(1)} gal` : ''}${lf.cost ? ` · $${lf.cost.toFixed(2)}` : ''}` : ''}${T.fuel_month ? `<br>Fuel this month: $${T.fuel_month.toFixed(0)}` : ''}</div>`;
+  $('truckbox').classList.add('on');
+}
+// ---------- streak pet (original potted plants, picked in Settings > Display) ----------
+const PET_KINDS = {
+  sprout: { name: 'Sprout', stages: ['Seed', 'Sprout', 'Seedling', 'Young plant', 'Budding', 'In bloom'], pot: ['#c8754a', '#b4643c'] },
+  bonsai: { name: 'Bonsai', stages: ['Seed', 'Twig', 'Sapling', 'Young bonsai', 'Shaped bonsai', 'Ancient bonsai'], pot: ['#5d6f86', '#4b5b70'] },
+  cherry: { name: 'Cherry blossom', stages: ['Seed', 'Twig', 'Bare branches', 'Leafing out', 'Budding', 'Full blossom'], pot: ['#e9e3da', '#d4ccc0'] },
+  mushroom: { name: 'Mushroom', stages: ['Spore', 'Pinhead', 'Little cap', 'Pair', 'Cluster', 'Fairy ring'], pot: ['#8a6a4a', '#755838'] },
+  succulent: { name: 'Succulent', stages: ['Seed', 'Nub', 'Tiny rosette', 'Rosette', 'Budding', 'In bloom'], pot: ['#c8754a', '#b4643c'] },
+};
+function petKind() { const k = S.settings && S.settings.pet_kind; return PET_KINDS[k] ? k : 'sprout'; }
+function petStageName(p) { return PET_KINDS[petKind()].stages[p ? p.stage : 0]; }
+const SEED = `<ellipse cx="50" cy="62" rx="9" ry="4" fill="#6b4a33"/><circle cx="50" cy="60" r="3" fill="#c9a679"/>`;
+function cloud(x, y, r, c1, c2) {  // a bonsai foliage pad
+  return `<ellipse cx="${x}" cy="${y + r * 0.25}" rx="${r * 1.5}" ry="${r * 0.75}" fill="${c2}"/><circle cx="${x - r * 0.6}" cy="${y}" r="${r * 0.7}" fill="${c1}"/><circle cx="${x + r * 0.5}" cy="${y - r * 0.15}" r="${r * 0.8}" fill="${c1}"/><circle cx="${x}" cy="${y - r * 0.45}" r="${r * 0.65}" fill="${c1}"/>`;
+}
+function blossom(x, y, r, c) {
+  let s = '';
+  for (let a = 0; a < 5; a++) s += `<circle cx="${(x + Math.cos(a * 1.2566) * r * 0.55).toFixed(1)}" cy="${(y + Math.sin(a * 1.2566) * r * 0.55).toFixed(1)}" r="${(r * 0.5).toFixed(1)}" fill="${c}"/>`;
+  return s + `<circle cx="${x}" cy="${y}" r="${(r * 0.28).toFixed(1)}" fill="#f5c46b"/>`;
+}
+const PET_DRAW = {
+  sprout(st, dull, droop) {
+    const leaf = dull ? '#a08f4c' : '#5cc45c', leafDark = dull ? '#857636' : '#3e9a46';
+    const stemH = [0, 14, 26, 38, 48, 54][st], top = 62 - stemH;
+    let g = `<path d="M50 64 Q${50 + (droop ? 6 : 0)} ${64 - stemH / 2} ${50 + (droop ? 4 : 0)} ${top}" stroke="${leafDark}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    const pairs = Math.min(3, Math.ceil(st / 1.6));
+    for (let i = 0; i < pairs; i++) {
+      const y = 62 - stemH * (0.35 + i * 0.25), s = 1 - i * 0.15;
+      g += `<g transform="translate(50 ${y}) rotate(${-35 + droop}) scale(${s})"><path d="M0 0 C 8 -10 22 -10 26 -2 C 18 4 8 4 0 0Z" fill="${leaf}"/></g>`;
+      g += `<g transform="translate(50 ${y}) scale(-1 1) rotate(${-35 + droop}) scale(${s})"><path d="M0 0 C 8 -10 22 -10 26 -2 C 18 4 8 4 0 0Z" fill="${leafDark}"/></g>`;
+    }
+    const tx = 50 + (droop ? 4 : 0);
+    if (st === 4) g += `<ellipse cx="${tx}" cy="${top - 3}" rx="5" ry="7" fill="#e07a9a"/><path d="M${tx - 5} ${top} Q${tx} ${top + 4} ${tx + 5} ${top}" fill="${leaf}"/>`;
+    if (st === 5) {
+      for (let a = 0; a < 6; a++) g += `<ellipse cx="${tx}" cy="${top - 8}" rx="5" ry="9" fill="#f29bb8" transform="rotate(${a * 60} ${tx} ${top})"/>`;
+      g += `<circle cx="${tx}" cy="${top}" r="5" fill="#f5c46b"/>`;
+    }
+    return g;
+  },
+  bonsai(st, dull) {
+    const c1 = dull ? '#9c9a55' : '#4fae5a', c2 = dull ? '#7f7c3e' : '#2f8a45', bark = '#6e4b32';
+    const w = [0, 2.5, 3.5, 5, 6.5, 8][st];
+    const trunk = [null, 'M50 64 Q49 56 51 50', 'M50 64 C45 57 56 50 49 42', 'M50 64 C43 56 58 48 48 38 Q45 34 47 30',
+      'M50 64 C42 55 60 47 47 36 Q43 31 46 25', 'M50 64 C41 55 61 47 46 35 Q41 29 45 21'][st];
+    let g = `<path d="${trunk}" stroke="${bark}" stroke-width="${w}" fill="none" stroke-linecap="round"/>`;
+    if (st >= 3) g += `<path d="M52 50 Q60 47 66 44" stroke="${bark}" stroke-width="${w * 0.45}" fill="none" stroke-linecap="round"/>`;
+    if (st >= 4) g += `<path d="M48 40 Q39 38 33 36" stroke="${bark}" stroke-width="${w * 0.4}" fill="none" stroke-linecap="round"/>`;
+    const pads = [[], [[51, 48, 4]], [[49, 39, 6], [54, 46, 4]], [[47, 27, 8], [66, 42, 6]],
+      [[46, 22, 9], [67, 41, 7], [33, 34, 6]], [[45, 18, 11], [68, 40, 8], [31, 33, 8], [57, 28, 6]]][st];
+    pads.forEach(([x, y, r]) => { g += cloud(x, y, r, c1, c2); });
+    if (st === 5 && !dull) [[40, 15], [50, 12], [70, 37], [28, 30], [60, 24], [35, 31]].forEach(([x, y]) => { g += blossom(x, y, 3, '#f4a6bf'); });
+    return g;
+  },
+  cherry(st, dull) {
+    const bark = '#5a3b2a', leaf = dull ? '#a6a060' : '#7cc46a';
+    const parts = [
+      [], ['M50 64 L50 50'],
+      ['M50 64 Q51 52 50 42', 'M50 52 Q57 47 61 41', 'M50 48 Q44 43 41 38'],
+      ['M50 64 Q52 50 49 36', 'M50 54 Q60 47 66 38', 'M50 48 Q42 42 36 34', 'M60 45 Q64 44 70 45', 'M49 40 Q52 33 55 28'],
+      ['M50 64 Q53 49 48 32', 'M51 54 Q62 46 69 35', 'M50 48 Q40 41 32 31', 'M61 45 Q67 44 74 46', 'M48 38 Q53 30 58 23', 'M40 41 Q34 42 28 44'],
+      ['M50 64 Q53 49 48 30', 'M51 54 Q62 46 70 33', 'M50 48 Q40 41 30 29', 'M61 45 Q68 44 76 46', 'M48 38 Q53 29 59 20', 'M40 41 Q33 42 26 45', 'M48 30 Q44 24 41 18']][st];
+    const widths = [0, 2.5, 3, 3.6, 4.2, 4.6];
+    let g = parts.map((d, i) => `<path d="${d}" stroke="${bark}" stroke-width="${(widths[st] * (i ? 0.55 : 1)).toFixed(1)}" fill="none" stroke-linecap="round"/>`).join('');
+    const tips = [[], [[50, 49]], [[61, 41], [41, 38], [50, 42]], [[66, 38], [36, 34], [70, 45], [55, 28], [49, 36]],
+      [[69, 35], [32, 31], [74, 46], [58, 23], [28, 44], [48, 32], [62, 40], [40, 37]],
+      [[70, 33], [30, 29], [76, 46], [59, 20], [26, 45], [41, 18], [48, 30], [63, 40], [38, 36], [55, 26], [67, 44], [33, 41]]][st];
+    if (st === 1 || st === 3) tips.forEach(([x, y]) => { g += `<ellipse cx="${x + 2}" cy="${y - 1}" rx="3" ry="1.8" fill="${leaf}" transform="rotate(-30 ${x} ${y})"/>`; });
+    if (st === 4) tips.forEach(([x, y]) => { g += `<circle cx="${x}" cy="${y}" r="2.4" fill="${dull ? '#b08a8a' : '#e0708f'}"/>`; });
+    if (st === 5) {
+      const pink = dull ? '#c9a8a8' : '#f7b8cb';
+      tips.forEach(([x, y]) => { g += blossom(x, y, 5, pink); });
+      if (!dull) [[20, 55, 30], [80, 58, -20], [72, 60, 50], [30, 60, 10]].forEach(([x, y, r]) => { g += `<ellipse cx="${x}" cy="${y}" rx="2.2" ry="1.3" fill="${pink}" transform="rotate(${r} ${x} ${y})"/>`; });
+    }
+    return g;
+  },
+  mushroom(st, dull) {
+    if (st === 0) return `<circle cx="47" cy="61" r="1.4" fill="#c9b79c"/><circle cx="52" cy="60" r="1.1" fill="#c9b79c"/><circle cx="55" cy="62" r="1" fill="#c9b79c"/>`;
+    const cap = dull ? '#a0806a' : '#d9534f', capDark = dull ? '#86685a' : '#b83c3a', stem = '#f1e3c8', spot = dull ? '#d8cfc0' : '#fff7ec';
+    const one = (x, h, r, tilt, spots) => {
+      let s = `<g transform="rotate(${tilt} ${x} 64)"><path d="M${x - r * 0.28} 64 Q${x - r * 0.22} ${64 - h / 2} ${x - r * 0.18} ${64 - h} L${x + r * 0.18} ${64 - h} Q${x + r * 0.22} ${64 - h / 2} ${x + r * 0.28} 64Z" fill="${stem}"/>`;
+      s += `<path d="M${x - r} ${64 - h + 1} Q${x - r} ${64 - h - r * 1.15} ${x} ${64 - h - r * 1.15} Q${x + r} ${64 - h - r * 1.15} ${x + r} ${64 - h + 1}Z" fill="${cap}"/>`;
+      s += `<path d="M${x - r} ${64 - h + 1} Q${x} ${64 - h + r * 0.35} ${x + r} ${64 - h + 1}" fill="${capDark}"/>`;
+      if (spots) [[-0.45, -0.45, 0.16], [0.15, -0.8, 0.13], [0.5, -0.35, 0.14]].forEach(([dx, dy, rr]) => { s += `<circle cx="${(x + dx * r).toFixed(1)}" cy="${(64 - h + dy * r).toFixed(1)}" r="${(r * rr).toFixed(1)}" fill="${spot}"/>`; });
+      return s + '</g>';
+    };
+    const tilt = dull ? 1 : 0;
+    const sets = [[], [[50, 4, 4, 0, 0]], [[50, 12, 9, 0, 1]], [[45, 18, 11, -6, 1], [63, 8, 6, 10, 0]],
+      [[46, 24, 13, -5, 1], [65, 12, 8, 12, 1], [33, 7, 5, -14, 0]],
+      [[47, 30, 15, -4, 1], [67, 16, 10, 12, 1], [31, 11, 7, -15, 1], [58, 6, 4, 6, 0]]][st];
+    let g = st >= 4 ? `<ellipse cx="50" cy="63.5" rx="${st === 5 ? 26 : 20}" ry="2.5" fill="${dull ? '#8f8a4f' : '#6fa95a'}"/>` : '';
+    sets.forEach(([x, h, r, t, sp]) => { g += one(x, h, r, t * (1 + tilt), sp); });
+    if (st === 5 && !dull) [[22, 40], [78, 30], [60, 20], [36, 22]].forEach(([x, y]) => { g += `<circle cx="${x}" cy="${y}" r="1.3" fill="#f5e27a" opacity=".85"/>`; });
+    return g;
+  },
+  succulent(st, dull) {
+    const c1 = dull ? '#a9a56c' : '#8cc9a7', c2 = dull ? '#8d8a52' : '#5e9e80', tip = dull ? '#a0805a' : '#d98a9a';
+    const n = [0, 3, 5, 7, 9, 9][st], len = [0, 9, 13, 17, 20, 22][st], spread = [0, 70, 110, 140, 160, 165][st] + (dull ? 15 : 0);
+    let g = '';
+    if (st >= 4) {  // flower stalk
+      const top = st === 5 ? 14 : 26;
+      g += `<path d="M50 56 Q56 ${(56 + top) / 2} 58 ${top}" stroke="${c2}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+      if (st === 4) g += `<ellipse cx="58" cy="${top - 2}" rx="2.6" ry="3.6" fill="${tip}"/>`;
+      else[[58, 12], [61, 17], [55, 18], [60, 23]].forEach(([x, y]) => { g += blossom(x, y, 4, dull ? '#d8b7a0' : '#f6a3b4'); });
+    }
+    const leaves = [];
+    for (let i = 0; i < n; i++) {
+      const a = n === 1 ? 0 : -spread / 2 + spread * i / (n - 1);
+      leaves.push([a, Math.abs(a)]);
+    }
+    leaves.sort((p, q) => q[1] - p[1]);  // outer leaves behind, center in front
+    leaves.forEach(([a], i) => {
+      const L = len * (1 - Math.abs(a) / 400);
+      g += `<g transform="translate(50 63) rotate(${a.toFixed(1)})"><path d="M0 0 C${(-L * 0.33).toFixed(1)} ${(-L * 0.4).toFixed(1)} ${(-L * 0.2).toFixed(1)} ${(-L * 0.9).toFixed(1)} 0 ${(-L).toFixed(1)} C${(L * 0.2).toFixed(1)} ${(-L * 0.9).toFixed(1)} ${(L * 0.33).toFixed(1)} ${(-L * 0.4).toFixed(1)} 0 0Z" fill="${i % 2 ? c1 : c2}"/><circle cx="0" cy="${(-L + 1.2).toFixed(1)}" r="1" fill="${tip}"/></g>`;
+    });
+    return g;
+  },
+};
+function petSvg(p, size, kind) {
+  const st = p ? p.stage : 0, mood = p ? p.mood : 'okay', night = mode() === 'night';
+  const k = kind || petKind(), K = PET_KINDS[k], dull = mood === 'droopy';
+  const droop = dull ? 28 : mood === 'okay' ? 10 : 0;
+  let g = st === 0 && k !== 'mushroom' ? SEED : PET_DRAW[k](st, dull, droop);
+  if (k !== 'sprout' && dull) g = `<g transform="rotate(6 50 64)">${g}</g>`;
+  const eyes = night ? `<path d="M41 79 q3 2 6 0 M53 79 q3 2 6 0" stroke="#3a2416" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    : `<circle cx="44" cy="79" r="2.6" fill="#3a2416"/><circle cx="56" cy="79" r="2.6" fill="#3a2416"/>`;
+  const mouth = mood === 'happy' ? `<path d="M45 85 q5 5 10 0" stroke="#3a2416" stroke-width="2" fill="none" stroke-linecap="round"/>`
+    : mood === 'okay' ? `<path d="M46 86 h8" stroke="#3a2416" stroke-width="2" stroke-linecap="round"/>`
+    : `<path d="M45 88 q5 -4 10 0" stroke="#3a2416" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  const blush = mood === 'happy' ? `<circle cx="38" cy="84" r="3" fill="#e88a6e" opacity=".6"/><circle cx="62" cy="84" r="3" fill="#e88a6e" opacity=".6"/>` : '';
+  const pot = k === 'bonsai'  // bonsai sit in a wide, shallow tray
+    ? `<path d="M20 64 h60 l-5 26 h-50z" fill="${K.pot[0]}"/><rect x="17" y="62" width="66" height="7" rx="2" fill="${K.pot[1]}"/><rect x="27" y="90" width="7" height="4" fill="${K.pot[1]}"/><rect x="66" y="90" width="7" height="4" fill="${K.pot[1]}"/>`
+    : `<path d="M28 64 h44 l-6 30 h-32z" fill="${K.pot[0]}"/><rect x="25" y="62" width="50" height="8" rx="3" fill="${K.pot[1]}"/>`;
+  return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" role="img" aria-label="Streak pet: ${K.name}, ${esc(K.stages[st])}, ${mood}">
+    ${g}${pot}${eyes}${mouth}${blush}</svg>`;
+}
+function renderPet() {
+  const p = S.data && S.data.pet, el = $('h-pet');
+  if (!p) { el.style.display = 'none'; return; }
+  el.style.display = ''; el.innerHTML = petSvg(p, 92);
+}
+function openPet() {
+  const p = S.data && S.data.pet; if (!p) return;
+  $('pet-big').innerHTML = petSvg(p, 220);
+  $('pet-title').textContent = `${petStageName(p)} · ${p.points} point${p.points === 1 ? '' : 's'}`;
+  $('pet-line').textContent = p.line;
+  const prev = [0, 3, 7, 14, 25, 40][p.stage], pct = p.next_at ? Math.round((p.points - prev) / (p.next_at - prev) * 100) : 100;
+  $('pet-bar').innerHTML = `<div style="height:8px;border-radius:4px;background:var(--card2)"><div style="height:8px;border-radius:4px;width:${pct}%;background:#5cc45c"></div></div>`;
+  $('pet-streaks').innerHTML = p.streaks.map((s) => `<div style="display:flex;justify-content:space-between;min-height:36px;align-items:center;border-bottom:1px solid var(--line)">
+    <span style="font-size:15px">${esc(s.label)}</span><span class="num" style="font-size:16px;font-weight:600">${s.value} <span class="muted" style="font-size:13px;font-weight:400">${esc(s.unit)}</span></span></div>`).join('');
+  $('petbox').classList.add('on');
+}
+// ---------- personal records ----------
+async function loadRecords() {
+  let R; try { R = await api('/api/trends/records'); } catch (x) { return; }
+  if (!R || R.empty || !R.records || !R.records.length) { $('p-records').innerHTML = '<div class="card" style="flex:1;display:flex;align-items:center;justify-content:center" class="sub">Not enough history yet.</div>'; return; }
+  $('p-records').innerHTML = `<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;flex:1;min-height:0">
+    ${R.records.slice(0, 16).map((r) => `<article class="card" style="padding:10px 14px;display:flex;flex-direction:column;justify-content:space-between;min-height:0;${r.new ? 'box-shadow:inset 0 0 0 2px var(--accent)' : ''}">
+      <div style="display:flex;justify-content:space-between;gap:6px;align-items:baseline"><span class="muted ellip" style="font-size:12px">${esc(r.label)}</span>${r.new ? '<span style="font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.06em">NEW</span>' : ''}</div>
+      <div><span class="num" style="font-size:26px;font-weight:600">${esc(r.value)}</span>${r.unit ? `<span class="muted" style="font-size:14px"> ${esc(r.unit)}</span>` : ''}</div>
+      <div class="muted ellip" style="font-size:12px">${esc(r.sub ? r.sub + ' · ' : '')}${esc(r.date_label)}${r.ties > 1 ? ` · ${r.ties} times` : ''}</div></article>`).join('')}</div>
+    <div class="muted" style="font-size:12px">All-time bests${R.since ? ` since ${esc(R.since)}` : ''}. Outlined ones are from the last 30 days.</div>`;
+}
+// ---------- Your Spotify stats ----------
+function openMusic(name) {
+  S.musicSub = name;
+  document.querySelectorAll('#mu-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === name));
+  $('pm-player').classList.toggle('on', name === 'player'); $('pm-stats').classList.toggle('on', name === 'stats');
+  $('mu-connect').style.visibility = name === 'stats' ? 'hidden' : '';
+  if (name === 'stats') loadMusicStats();
+}
+async function loadMusicStats(rng) {
+  S.mrange = rng || S.mrange || 'month';
+  let M; try { M = await api('/api/music/stats?range=' + S.mrange); } catch (x) { return; }
+  const box = $('pm-stats');
+  const msg = (t, sub) => `<div class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center"><div style="font-size:18px;font-weight:600">${t}</div><div class="sub" style="font-size:14px;max-width:460px">${sub}</div></div>`;
+  if (!M.ready) { box.innerHTML = msg('Connect Your Spotify', 'Run <b>bash ~/homebase/scripts/setup-yourspotify.sh</b> on the Pi (run it again if you set it up before this update).'); return; }
+  if (M.installing) { box.innerHTML = msg('Getting ready…', esc(M.msg || 'Installing a small helper the first time. This takes about a minute.')); setTimeout(() => S.musicSub === 'stats' && loadMusicStats(), 20000); return; }
+  if (M.error) { box.innerHTML = msg("Couldn't read your stats", esc(M.error)); return; }
+  const seg = `<span class="seg" style="padding:3px">${[['week', 'Week'], ['month', 'Month'], ['year', 'Year'], ['all', 'All time']].map(([k, l]) => `<button class="${S.mrange === k ? 'on' : ''}" style="height:30px;padding:0 12px;font-size:13px" onclick="loadMusicStats('${k}')">${l}</button>`).join('')}</span>`;
+  const tile = (label, val, sub) => `<div class="card" style="padding:10px 14px"><div class="muted" style="font-size:12px">${label}</div><div class="num" style="font-size:24px;font-weight:600">${val}</div><div class="muted ellip" style="font-size:12px">${sub || '&nbsp;'}</div></div>`;
+  const chg = M.change_pct == null ? (M.minutes_per_day != null ? `${M.minutes_per_day} min a day` : (M.since ? `since ${esc(M.since)}` : '')) : `${M.change_pct > 0 ? '▲' : '▼'} ${Math.abs(M.change_pct)}% vs the ${S.mrange === 'week' ? 'week' : S.mrange === 'month' ? 'month' : 'year'} before`;
+  const maxA = Math.max(1, ...M.top_artists.map((a) => a.hours));
+  const artists = M.top_artists.map((a, i) => `<div style="display:flex;align-items:center;gap:10px;min-height:40px">
+      <span class="num muted" style="width:16px;font-size:14px">${i + 1}</span>
+      ${a.img ? `<img src="${esc(a.img)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;flex:none">` : `<div style="width:34px;height:34px;border-radius:50%;background:var(--card2);flex:none"></div>`}
+      <div style="flex:1;min-width:0"><div class="ellip" style="font-size:15px;font-weight:600">${esc(a.name)}</div>
+        <div style="height:5px;border-radius:3px;background:var(--card2);margin-top:4px"><div style="height:5px;border-radius:3px;width:${a.hours / maxA * 100}%;background:#1db954"></div></div></div>
+      <span class="num muted" style="font-size:13px;width:56px;text-align:right">${a.hours < 1 ? Math.round(a.hours * 60) + 'm' : a.hours + 'h'}</span></div>`).join('') || '<div class="muted">Nothing yet</div>';
+  const tracks = M.top_tracks.map((t, i) => `<div style="display:flex;align-items:center;gap:10px;min-height:40px">
+      <span class="num muted" style="width:16px;font-size:14px">${i + 1}</span>
+      ${t.img ? `<img src="${esc(t.img)}" alt="" style="width:34px;height:34px;border-radius:4px;object-fit:cover;flex:none">` : `<div style="width:34px;height:34px;border-radius:4px;background:var(--card2);flex:none"></div>`}
+      <div style="flex:1;min-width:0"><div class="ellip" style="font-size:15px;font-weight:600">${esc(t.name)}</div><div class="muted ellip" style="font-size:12px">${esc(t.artist)}</div></div>
+      <span class="num muted" style="font-size:13px">${t.plays}×</span></div>`).join('') || '<div class="muted">Nothing yet</div>';
+  const SR = M.series || [], maxM = Math.max(1, ...SR.map((p) => p.minutes));
+  const bars = SR.map((p) => `<div title="${esc(p.full)}: ${p.minutes} min" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0">
+      <div style="flex:1;width:100%;display:flex;align-items:flex-end"><div style="width:100%;height:${Math.max(p.minutes ? 3 : 0, p.minutes / maxM * 100)}%;background:#1db954;border-radius:3px 3px 0 0"></div></div>
+      <span class="muted" style="font-size:10px;white-space:nowrap;height:13px">${esc(p.label)}</span></div>`).join('');
+  box.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><span class="sub" style="font-size:14px">Listening ${S.mrange === 'all' ? 'all time' : 'over the last ' + S.mrange}${M.history_error ? ` <span style="color:var(--warn,#e0a030)">· History file: ${esc(M.history_error)}</span>` : ''}</span>${seg}</div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px">
+      ${tile('Listening time', M.hours < 1 ? Math.round(M.hours * 60) + ' min' : (M.hours >= 1000 ? Math.round(M.hours).toLocaleString() : M.hours) + ' h', chg)}
+      ${tile('Songs played', M.plays.toLocaleString(), `${M.tracks.toLocaleString()} different`)}
+      ${tile('Artists', M.artists.toLocaleString(), '')}
+      ${tile('Most active', M.peak ? esc(M.peak.split(' · ')[1]) : '–', M.peak ? esc(M.peak.split(' · ')[0]) : '')}</div>
+    <div style="flex:1;display:flex;gap:10px;min-height:0">
+      <section class="card" style="flex:1;padding:10px 14px;min-width:0;overflow:hidden"><div class="sub" style="font-size:13px;margin-bottom:2px">Top artists</div>${artists}</section>
+      <section class="card" style="flex:1;padding:10px 14px;min-width:0;overflow:hidden"><div class="sub" style="font-size:13px;margin-bottom:2px">Top songs</div>${tracks}</section>
+      <section class="card" style="width:250px;padding:10px 14px;display:flex;flex-direction:column"><div class="sub" style="font-size:13px">${M.series_unit === 'year' ? 'Minutes per year' : 'Minutes ' + (SR.length > 0 && S.mrange !== 'week' && S.mrange !== 'month' ? 'per month' : 'per day')}</div>
+        <div style="flex:1;display:flex;gap:2px;margin-top:8px;min-height:0" role="img" aria-label="Listening minutes over time">${bars}</div>
+        <div class="muted" style="font-size:11px;margin-top:4px">Busiest: ${SR.length ? esc(SR.reduce((a, b) => (b.minutes > a.minutes ? b : a)).full) : '–'}</div></section>
+    </div>`;
+}
+async function loadGoals() {
+  let G; try { G = await api('/api/trends/goals'); } catch (x) { return; }
+  const cards = G.goals.map((g) => `<article class="card" style="padding:14px 16px;display:flex;flex-direction:column;gap:8px;height:150px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><span style="font-size:15px;font-weight:600;white-space:nowrap">${esc(g.name)}</span><span class="muted ellip" style="font-size:12px;min-width:0">${esc(g.period)}</span></div>
+      <div style="display:flex;align-items:baseline;gap:6px"><span class="num" style="font-size:36px;font-weight:600;line-height:1">${esc(g.value)}</span><span class="muted" style="font-size:16px">/ ${esc(g.target)}</span></div>
+      <div style="height:10px;background:var(--card2);border-radius:5px;position:relative"><div style="height:10px;border-radius:5px;background:${g.ahead ? '#3987e5' : '#e09a00'};width:${g.pct}%"></div>
+        <div style="position:absolute;top:-3px;width:2px;height:16px;background:var(--muted);left:calc(${Math.min(99, g.pace)}% - 1px)"></div></div>
+      <div class="ellip" style="font-size:13px;margin-top:auto;color:${g.ahead ? 'var(--sub)' : 'var(--warn)'}">${esc(g.note)}</div></article>`).join('');
+  const edit = `<button onclick="S.setSub='goals';go('settings')" class="card" style="height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:16px;font-weight:600">Edit goals<span class="sub" style="font-size:13px;font-weight:400">Opens Settings</span></button>`;
+  $('p-goals').innerHTML = `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">${cards}${edit}</div>
+    <section class="card" style="flex:1;padding:14px 16px;display:flex;flex-direction:column;gap:8px"><span style="font-size:16px;font-weight:600">Streaks</span>
+      <div class="sub" style="display:flex;gap:28px;font-size:14px;flex-wrap:wrap">${G.streaks.map((s) => `<span>${esc(s.label)} <b style="color:var(--text);font-size:20px">${s.value}</b> ${esc(s.unit)}</span>`).join('')}</div>
+      <div class="muted" style="font-size:12px;margin-top:auto">The grey tick on each bar is where you'd need to be today to finish on time.</div></section>`;
+}
+
+
+// ---------- settings ----------
+const THEMES = [
+  ['midnight', 'Midnight', '#0d0e11', '#16181d', '#3987e5', '#f2f0eb'],
+  ['nord', 'Nord', '#2e3440', '#3b4252', '#88c0d0', '#eceff4'],
+  ['daylight', 'Daylight', '#f4f6f8', '#ffffff', '#2a78d6', '#10161d'],
+  ['forest', 'Forest', '#0b110d', '#141c17', '#4cb782', '#eef3ee'],
+  ['paper', 'Paper', '#f5f1e8', '#fffdf8', '#b5552f', '#2a2622'],
+  ['sage', 'Sage', '#eef2ec', '#fafcf8', '#5a7d3a', '#1d2a20'],
+  ['graphite', 'Graphite', '#121212', '#1c1c1c', '#a3d94a', '#f2f2f2'],
+  ['ember', 'Ember', '#140e0b', '#1e1612', '#f08a3c', '#f6ece2'],
+];
+const LIGHT_THEMES = ['daylight', 'paper', 'sage'];
+function applySettings(st) {
+  const prevFlip = S.settings && S.settings.flip;
+  S.settings = st;
+  document.documentElement.dataset.theme = st.theme || 'midnight';
+  if (prevFlip !== st.flip) fit();
+  if (S.data && S.data.pet) renderPet();
+  if (S.view === 'settings') renderSettings();
+}
+const saveTimers = {};
+function setVal(key, val) {
+  S.setAt = Date.now();
+  applySettings({ ...S.settings, [key]: val });
+  clearTimeout(saveTimers[key]);
+  saveTimers[key] = setTimeout(async () => {
+    try {
+      const res = await post('/api/settings', { [key]: S.settings[key] });
+      S.setAt = Date.now();
+      $('st-saved').textContent = 'Saved'; setTimeout(() => { $('st-saved').textContent = 'Changes save instantly'; }, 1500);
+      refresh();
+    } catch (e) { /* toast shown */ }
+  }, 500);
+}
+function hm2m(t) { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + m; }
+function m2hm(m) { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
+function clock12(t) { const m = hm2m(t), h = Math.floor(m / 60); return `${h % 12 || 12}:${String(m % 60).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`; }
+function stepRow(key, label, hint, step, min, max, fmt, kind) {
+  const st = S.settings, raw = st[key];
+  const v = kind === 'time' ? clock12(raw) : fmt(raw);
+  return `<div class="set-row"><div class="set-l"><div>${esc(label)}</div><div class="set-hint">${esc(hint)}</div></div>
+    <button class="step" aria-label="Decrease ${esc(label)}" onclick="stepVal('${key}',${-step},${min},${max},'${kind || ''}')">−</button>
+    <span class="step-v">${esc(v)}</span>
+    <button class="step" aria-label="Increase ${esc(label)}" onclick="stepVal('${key}',${step},${min},${max},'${kind || ''}')">+</button></div>`;
+}
+function stepVal(key, delta, min, max, kind) {
+  const st = S.settings;
+  if (kind === 'time') setVal(key, m2hm(Math.max(min, Math.min(max, hm2m(st[key]) + delta))));
+  else {
+    let v = Math.round((Number(st[key]) + delta) * 100) / 100;
+    v = Math.max(min, Math.min(max, v));
+    if (key === 'goal_strength_min_pct' && v > st.goal_strength_pct) v = st.goal_strength_pct;
+    if (key === 'goal_strength_pct' && v < st.goal_strength_min_pct) { setVal('goal_strength_min_pct', v); }
+    setVal(key, v);
+  }
+}
+function togRow(key, label, hint) {
+  const on = !!S.settings[key];
+  return `<div class="set-row" style="min-height:52px"><div class="set-l"><div>${esc(label)}</div><div class="set-hint">${esc(hint)}</div></div>
+    <button class="tog ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="${esc(label)}" onclick="setVal('${key}',${!on})"><span></span></button></div>`;
+}
+function segHtml(key, opts) {
+  return opts.map(([v, l]) => `<button class="${S.settings[key] === v ? 'on' : ''}" onclick="setVal('${key}',${typeof v === 'string' ? `'${v}'` : v})">${esc(l)}</button>`).join('');
+}
+function openSet(name) {
+  S.setSub = name;
+  document.querySelectorAll('#st-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === name));
+  document.querySelectorAll('#s-settings .pane').forEach((p) => p.classList.toggle('on', p.id === 'ps-' + name));
+  if (name === 'system') loadStatus(); else renderSettings();
+}
+function renderSettings() {
+  const st = S.settings; if (!st) return;
+  const dur = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
+  const n = (v) => Number(v).toLocaleString();
+  if (S.setSub === 'general') {
+    $('sg-schedule').innerHTML = [
+      stepRow('wake_time', 'Weekday alarm', 'Sets bedtime and when night mode ends', 15, 240, 660, null, 'time'),
+      stepRow('wake_time_weekend', 'Weekend alarm', 'Saturday and Sunday', 15, 240, 720, null, 'time'),
+      stepRow('sleep_goal_h', 'Sleep goal', 'Bedtime = alarm minus this', 0.25, 6, 10, dur),
+      stepRow('evening_start', 'Evening mode starts', 'Warm, dim wind-down screen', 15, 1080, 1380, null, 'time'),
+    ].join('');
+    $('sg-place').textContent = st.weather_place || 'Set location';
+    const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+    const days = st.brief_days || [];
+    $('sg-days').innerHTML = 'MTWTFSS'.split('').map((c, i) => `<button class="day ${days.includes(i) ? 'on' : ''}" aria-label="${names[i]}" aria-pressed="${days.includes(i)}" onclick="toggleDay(${i})">${c}</button>`).join('');
+    $('sg-brief').innerHTML = togRow('brief_quote', 'Read the daily Stoic quote', 'At the end of the brief');
+    const oz = Math.round(st.glass_ml / 29.5735);
+    $('sg-glass').innerHTML = [8, 12, 16, 20].map((o) => `<button class="${oz === o ? 'on' : ''}" onclick="setVal('glass_ml',${Math.round(o * 29.5735)})">${o} oz</button>`).join('');
+    $('sg-logging').innerHTML = stepRow('caffeine_mg', 'Caffeine per serving', 'One coffee is about 95 mg', 5, 30, 300, (v) => `${Math.round(v)} mg`);
+  } else if (S.setSub === 'goals') {
+    $('sa-goals').innerHTML = [
+      stepRow('goal_strength_pct', 'Strength days', 'Share of the month with a strength workout', 5, 10, 100, (v) => `${Math.round(v)}%`),
+      stepRow('goal_strength_min_pct', 'Strength minimum', 'Below this, the bar turns amber', 5, 10, 100, (v) => `${Math.round(v)}%`),
+      stepRow('goal_strength_week', 'Strength streak', 'Days per week (Sun–Sat) that keep the streak alive', 1, 1, 7, (v) => `${Math.round(v)} days`),
+      stepRow('goal_steps', 'Steps per day', 'Goals shows your monthly average', 500, 2000, 30000, n),
+      stepRow('water_goal_oz', 'Water minimum', 'Per day, synced with Garmin', 8, 32, 256, (v) => `${Math.round(v)} oz`),
+      stepRow('goal_intensity', 'Intensity minutes', 'Per week, vigorous counts double', 10, 30, 600, (v) => `${v} min`),
+    ].join('');
+    $('sa-alerts').innerHTML = [
+      togRow('alert_morning', 'Morning readiness', 'When your watch syncs after waking'),
+      togRow('alert_rpe', 'How did that workout feel?', 'After each Garmin activity'),
+      togRow('alert_evening', 'Anything to log tonight?', `Every evening at ${clock12(st.evening_prompt_time || '21:00')}`),
+      togRow('alert_water', 'Water pace', 'At 2 and 6 PM if you\'re behind'),
+      togRow('alert_steps', 'Steps pace', 'At 6 PM if you\'re behind on steps'),
+      togRow('alert_stale', 'Garmin data stopped', `No new data for ${st.stale_hours || 12} hours`),
+      `<div class="set-row"><div class="set-l"><div>Data alert after</div><div class="set-hint">Longer = fewer alerts when your phone syncs late</div></div><div class="seg">${segHtml('stale_hours', [[6, '6h'], [12, '12h'], [24, '24h']])}</div></div>`,
+      togRow('alert_backup', 'Backup problems', 'If the nightly backup fails'),
+      togRow('alert_system', 'System health', 'Storage, temperature, memory, apps down'),
+      togRow('alert_truck', 'Vehicle service', 'When maintenance is due soon or overdue'),
+      togRow('alert_weekly', 'Weekly health report', 'Sundays at 6:00 PM'),
+      togRow('alert_monthly', 'Monthly report', 'The 1st of each month, 9:00 AM'),
+      togRow('alert_bank', 'Bank sync problems', 'If a bank needs you to sign in again'),
+      togRow('alert_renewal', 'Subscription renewals', 'The evening before a charge'),
+      togRow('alert_overspend', 'Budget warnings', 'Over budget, or 90% early in the month'),
+    ].join('');
+  } else if (S.setSub === 'display') {
+    $('sd-themes').innerHTML = THEMES.map(([k, l, bg, card, acc, tx]) => {
+      const on = st.theme === k;
+      return `<button aria-pressed="${on}" onclick="setVal('theme','${k}')" style="border:2px solid ${on ? 'var(--accent)' : 'var(--line2)'};border-radius:14px;background:${bg};padding:8px;display:flex;flex-direction:column;gap:6px;text-align:left;color:${tx}">
+        <span style="height:50px;border-radius:8px;background:${card};display:flex;flex-direction:column;justify-content:flex-end;gap:4px;padding:6px;${LIGHT_THEMES.includes(k) ? 'box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)' : ''}"><span style="width:40%;height:5px;border-radius:3px;background:${tx};opacity:.5"></span><span style="width:65%;height:6px;border-radius:3px;background:${acc}"></span></span>
+        <span style="display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:600">${l}${on ? `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="${acc}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>` : ''}</span></button>`;
+    }).join('');
+    $('sd-layout').innerHTML = segHtml('home_layout', [['bed', 'Readable from bed'], ['detailed', 'Detailed']]);
+    $('sd-steppers').innerHTML = stepRow('idle_return_s', 'Return home after', 'Seconds without a touch', 15, 30, 600, (v) => `${v} s`) + `<div class="set-row"><div class="set-l"><div>Streak plant</div><div class="set-hint">Grows with your streaks</div></div>
+      <div style="display:flex;gap:6px">${Object.entries(PET_KINDS).map(([k, K]) => {
+        const on = petKind() === k;
+        return `<button aria-pressed="${on}" aria-label="${K.name}" onclick="setVal('pet_kind','${k}')" style="width:62px;border-radius:12px;padding:2px 0 4px;background:var(--card2);border:2px solid ${on ? 'var(--accent)' : 'transparent'};display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--sub)">${petSvg({ stage: 5, mood: 'happy' }, 48, k)}${K.name.split(' ')[0]}</button>`;
+      }).join('')}</div></div>`;
+    $('sd-night').innerHTML = segHtml('night_clock', [['off', 'Off'], ['dim', 'Dim'], ['medium', 'Medium']]);
+    $('sd-toggles').innerHTML = [
+      togRow('evening_screen', 'Warm evening screen', 'From evening start until bedtime'),
+      togRow('home_quote', 'Daily quote on the home screen', 'Marcus Aurelius, Seneca, Epictetus'),
+      togRow('flip', 'Turn the screen upside down', 'If your screen is mounted that way'),
+    ].join('');
+  }
+}
+function toggleDay(i) {
+  const d = new Set(S.settings.brief_days || []);
+  d.has(i) ? d.delete(i) : d.add(i);
+  setVal('brief_days', [...d].sort());
+}
+// location search with an on-screen keyboard
+let plText = '', plTimer;
+function openPlace() { plText = ''; drawKeys(); drawPlace(); $('pl-results').innerHTML = '<div class="muted" style="grid-column:1/-1;font-size:15px;padding:8px 2px">Type a city name. You can also change this from your phone at /hub.</div>'; $('place').classList.add('on'); }
+function closePlace() { $('place').classList.remove('on'); }
+function drawPlace() { $('pl-input').innerHTML = plText ? esc(plText) + '<span style="width:2px;height:24px;background:var(--accent);margin-left:2px"></span>' : '<span class="muted">City name</span>'; }
+function drawKeys() {
+  const rows = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+  $('pl-keys').innerHTML = rows.map((r, i) => `<div style="display:flex;gap:6px;padding:0 ${i * 26}px">${r.split('').map((c) => `<button class="key" onclick="plKey('${c}')">${c.toUpperCase()}</button>`).join('')}${i === 2 ? '<button class="key" style="flex:1.6" aria-label="Delete" onclick="plKey(\'back\')">⌫</button>' : ''}</div>`).join('')
+    + '<div style="display:flex;gap:6px"><button class="key" style="flex:1" onclick="plKey(\',\')">,</button><button class="key" style="flex:6" onclick="plKey(\' \')">space</button><button class="key" style="flex:1.6;background:var(--accent);color:var(--on-accent);font-weight:600" onclick="searchPlace()">Search</button></div>';
+}
+function plKey(c) {
+  plText = c === 'back' ? plText.slice(0, -1) : (plText + c).slice(0, 40);
+  drawPlace(); clearTimeout(plTimer); plTimer = setTimeout(searchPlace, 600);
+}
+async function searchPlace() {
+  if (plText.trim().length < 2) return;
+  try {
+    const j = await api('/api/geocode?q=' + encodeURIComponent(plText.split(',')[0].trim()));
+    if (j.error) throw new Error(j.error);
+    S.places = j.items || [];
+    $('pl-results').innerHTML = S.places.length ? S.places.map((g, i) => `<button onclick="pickPlace(${i})" style="height:54px;border-radius:12px;background:var(--card);text-align:left;padding:0 14px"><span class="ellip" style="display:block;font-size:16px;font-weight:600">${esc(g.name)}</span><span class="muted ellip" style="display:block;font-size:12px">${esc(g.region)}</span></button>`).join('')
+      : '<div class="muted" style="grid-column:1/-1;font-size:15px;padding:8px 2px">No places found. Check the spelling.</div>';
+  } catch (e) { $('pl-results').innerHTML = '<div class="muted" style="grid-column:1/-1;font-size:15px;padding:8px 2px">Couldn\'t search right now. Is the Pi online?</div>'; }
+}
+async function pickPlace(i) {
+  const g = S.places[i]; closePlace();
+  S.settings = { ...S.settings, weather_place: g.name, weather_lat: g.lat, weather_lon: g.lon }; S.setAt = Date.now(); renderSettings();
+  try { const res = await post('/api/settings', { weather_place: g.name, weather_lat: g.lat, weather_lon: g.lon }); applySettings(res.settings); toast(`Weather now for ${g.name}`); refresh(); } catch (e) { /* toast */ }
+}
+
+// ---------- loop ----------
+async function refresh() {
+  try {
+    S.data = await api('/api/hub');
+    if (S.data.settings && Date.now() - (S.setAt || 0) > 4000) applySettings(S.data.settings);
+    render(); S.fails = 0;
+  } catch (e) { /* keep last data */
+    // the Pi just booted and Homebase isn't ready yet: start over once it answers
+    if ((S.fails = (S.fails || 0) + 1) >= 3) location.reload();
+  }
+}
+function fit() {
+  const s = Math.min(innerWidth / 1024, innerHeight / 600), flip = S.settings && S.settings.flip;
+  $('app').style.transform = flip ? `translate(${1024 * s}px, ${600 * s}px) rotate(180deg) scale(${s})` : `scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+setInterval(renderClock, 1000);
+setInterval(tickProgress, 1000);
+setInterval(refresh, 30000);
+setInterval(() => pollSpotify(false), 5000);
+setInterval(() => { if (S.view === 'settings' && S.setSub === 'system') loadStatus(); }, 30000);
+go('home');
+refresh().then(() => { if (S.view === 'home') go(home()); });
+// right after boot the screen can come up blank until it repaints: reload once, 15 s in
+try { if (!sessionStorage.getItem('booted')) { sessionStorage.setItem('booted', '1'); setTimeout(() => location.reload(), 15000); } } catch (e) { /* no storage */ }
+</script>
+</body>
+</html>

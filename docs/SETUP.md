@@ -1,0 +1,143 @@
+# Homebase setup
+
+This guide assumes a Raspberry Pi with Raspberry Pi OS, Docker, and [Garmin-Grafana](https://github.com/arpanghosh8453/garmin-grafana) already running. Commands run on the Pi, over SSH or in its terminal. Replace `YOUR-PI` with your Pi's address: its local IP, or its Tailscale IP or name.
+
+## 1. Install
+
+```bash
+git clone https://github.com/ethan2917/Homebase ~/homebase
+cd ~/homebase
+cp .env.example .env
+nano .env
+```
+
+In `.env`, set at least:
+
+- `TZ`: your time zone, such as `America/Chicago`.
+- `INFLUX_*`: your Garmin-Grafana InfluxDB login. The defaults match Garmin-Grafana's own.
+- `GARMIN_NETWORK`: the Docker network Garmin-Grafana created. Check with `docker network ls`; it's usually `garmin-grafana_default`.
+- `NTFY_TOPIC`: a long, hard-to-guess topic name. Install the ntfy app on your phone and subscribe to the same topic.
+- `REPORT_URL`: the address your phone uses to reach the Pi, such as `http://100.x.y.z:8095`. Notification buttons open it.
+
+Then start it:
+
+```bash
+docker compose up -d
+docker logs -f homebase
+```
+
+The first start installs a few libraries, which takes about a minute. To check it can read your Garmin data:
+
+```bash
+docker exec homebase python /app/homebase.py --discover
+```
+
+Most settings in `.env` are only starting values. Change them on the touch screen (gear icon), where they save instantly to `data/settings.json`.
+
+## 2. Touch screen kiosk mode
+
+This opens Homebase full screen when the Pi starts, and waits for it to be ready so the screen never comes up blank after a power cut:
+
+```bash
+cat > ~/kiosk.sh <<'EOF'
+#!/bin/bash
+for i in $(seq 90); do curl -sf -o /dev/null http://localhost:8095/hub && break; sleep 2; done
+P=~/.config/chromium/Default/Preferences
+[ -f "$P" ] && sed -i 's/"exited_cleanly":false/"exited_cleanly":true/; s/"exit_type":"Crashed"/"exit_type":"Normal"/' "$P"
+sleep 10
+B=$(command -v chromium || command -v chromium-browser)
+exec "$B" --kiosk --noerrdialogs --disable-infobars --disable-session-crashed-bubble --touch-events=enabled --overscroll-history-navigation=0 --password-store=basic http://localhost:8095/hub
+EOF
+chmod +x ~/kiosk.sh
+mkdir -p ~/.config/labwc
+echo "bash ~/kiosk.sh &" >> ~/.config/labwc/autostart
+```
+
+Turn off screen blanking with `sudo raspi-config` → Display Options → Screen Blanking → No, then reboot.
+
+- **Touch not working:** many small HDMI screens need a second USB cable from the screen's touch port to the Pi.
+- **Exit kiosk mode:** plug in a keyboard and press Alt+F4.
+- **Make Docker apps restart after a power cut:** `docker update --restart unless-stopped $(docker ps -aq)`.
+
+## 3. Phone
+
+Open `http://YOUR-PI:8095/m` in Safari, then tap Share → Add to Home Screen. It has the same logging buttons, today's numbers and an "Edit today" list.
+
+**Shortcuts and Siri.** Create a shortcut with **Get Contents of URL**:
+- URL: `http://YOUR-PI:8095/api/log`
+- Method: POST
+- Request Body: JSON with `item` set to `caffeine`, `alcohol`, `late_meal`, `supplements` or `meditation`.
+
+For caffeine you can also send `drink` (`coffee`, `espresso`, `tea`, `energy_small`, `energy` or `preworkout`), or a custom `mg` as a Number. For water, POST an empty JSON body to `/api/water`. Name a shortcut "Log caffeine" and you can say "Hey Siri, log caffeine", or put it on the iPhone Action Button.
+
+**Night and morning modes.** Add a Sleep Focus automation: when it turns on, POST `{"mode": "night"}` to `/api/mode`; when it turns off, POST `{"mode": "auto"}`. In an alarm-stopped automation, POST `{"mode": "morning"}`.
+
+**Weight from Apple Health.** Make a shortcut that runs Find Health Samples (Weight, last 7 days), then Repeat with Each. Inside the loop, add Format Date (Start Date, ISO 8601), then POST to `/api/weight` with this JSON:
+- `date`: Formatted Date
+- `value`: Repeat Item's Value, as a Number
+- `unit`: `lb` or `kg`
+
+Run the shortcut daily with a Time of Day automation. If it refuses to share many samples, go to Settings → Apps → Shortcuts → Advanced and turn on Allow Sharing Large Amounts of Data.
+
+**Home-screen widget.** Install [Scriptable](https://scriptable.app) and paste in `widget/homebase-widget.js`. Set `FEED` at the top to your Pi's address. It works in small, medium, large and lock-screen sizes.
+
+## 4. Optional integrations
+
+Each integration is one script. Run it again any time to repair or update that integration.
+
+### Calendar
+Put one or more secret iCal addresses in `GCAL_ICS_URLS`. For Google Calendar, go to Settings → your calendar → Integrate calendar → Secret address in iCal format. Treat these like passwords.
+
+### Spotify (Music tab)
+1. Create an app at [developer.spotify.com/dashboard](https://developer.spotify.com/dashboard) with the Web API and the redirect URI `http://127.0.0.1:8095/spotify/callback`.
+2. Put the Client ID and secret in `.env`, then run `docker compose up -d`.
+3. On the touch screen, open Music → Sign in to Spotify. A keyboard helps for this one-time sign-in.
+
+Playback controls need Spotify Premium.
+
+### Garmin water sync
+This lets water logged in Homebase sync to Garmin Connect. Sign in to Garmin once:
+
+```bash
+docker exec -it homebase python /app/homebase.py --garmin-login
+```
+
+Only a login token is saved, in `data/garmin-tokens`.
+
+### Listening stats (Your Spotify)
+```bash
+bash ~/homebase/scripts/setup-yourspotify.sh
+```
+This reuses your Spotify app and asks you to add one redirect URI that it prints. For your full history, request **Extended streaming history** at spotify.com/account/privacy. When the zip arrives, copy it as-is to `~/homebase/data/spotify-history/`, and the Music tab reads it directly.
+
+Don't use Your Spotify's own Import. Since February 2026, Spotify blocks the bulk lookups it needs for personal apps. Log in to Your Spotify from a computer or a private browser tab, because some phone home-screen apps open the login twice.
+
+### Budget (Actual Budget + SimpleFIN)
+```bash
+bash ~/homebase/scripts/setup-actual.sh   # installs Actual Budget, served over Tailscale HTTPS
+bash ~/homebase/scripts/setup-money.sh    # connects the Money tab
+```
+Link your banks inside Actual with [SimpleFIN](https://beta-bridge.simplefin.org). Homebase then runs a bank sync every morning and alerts you if a bank needs you to sign in again. If you run [Wallos](https://github.com/ellite/Wallos) in `~/wallos`, your subscriptions appear on the Money tab too.
+
+### Vehicle (LubeLogger)
+```bash
+bash ~/homebase/scripts/setup-lubelogger.sh
+```
+Add your vehicle and service reminders in LubeLogger, at port 8085. Create an API key under Settings and put it in `data/truck.json` as `api_key`. The Today screen then shows the next service due, mileage and fuel economy.
+
+## 5. Keeping it running
+
+- **Backups:** `scripts/backup.sh` saves InfluxDB, Grafana, Homebase's data and the optional apps, then uploads them with rclone. Run it nightly with cron, for example: `30 3 * * * /home/YOU/homebase/scripts/backup.sh >> /home/YOU/homebase/backup.log 2>&1`
+- **Monthly app updates:** `sudo bash ~/homebase/scripts/update-apps.sh --install` updates your Docker apps on the first Sunday of each month. Use `--check` to see what would update.
+- **Handy commands:**
+  ```bash
+  docker exec homebase python /app/homebase.py --brief       # the spoken morning brief
+  docker exec homebase python /app/homebase.py --data-age    # how fresh the Garmin data is
+  docker exec homebase python /app/homebase.py --monthly-now 2026-11
+  ```
+
+## Troubleshooting
+
+- **White screen after boot:** press F5, or wait. The page reloads itself once Homebase answers. Make sure you used the `kiosk.sh` startup script.
+- **"Waiting for data":** Garmin-Grafana hasn't fetched today yet, or `INFLUX_*` is wrong. Run `--discover` to check.
+- **No notifications:** check `NTFY_TOPIC`, and that your phone is subscribed to the same topic.

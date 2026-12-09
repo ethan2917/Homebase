@@ -1,0 +1,24 @@
+# Homebase. Copy .env.example to .env, fill it in, then: docker compose up -d
+services:
+  homebase:
+    image: python:3.12-slim
+    container_name: homebase
+    restart: unless-stopped
+    # First start installs a few small libraries into app/.deps (needs internet, about a minute)
+    command: ["sh", "-c", "[ -f /app/.deps/.ok ] || (pip install --no-cache-dir -q --target /app/.deps -r /app/requirements.txt && touch /app/.deps/.ok); exec python -u /app/homebase.py"]
+    ports:
+      - "8095:8095"
+    volumes:
+      - ./app:/app
+      - ./data:/app/reports            # your settings, logs and reports live here
+      - /usr/share/zoneinfo:/usr/share/zoneinfo:ro
+    env_file: .env
+    environment:
+      PYTHONPATH: /app/.deps
+    networks:
+      - garmin
+
+networks:
+  garmin:
+    external: true
+    name: ${GARMIN_NETWORK:-garmin-grafana_default}   # the network Garmin-Grafana created

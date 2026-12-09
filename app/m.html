@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Homebase">
+<title>Homebase</title>
+<style>
+:root{--bg:#0d0e11;--card:#16181d;--card2:#1f2127;--text:#f2f0eb;--sub:#a9a69d;--muted:#8d8a82;--blue:#3987e5;--warn:#f5c46b}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 14px) 16px calc(env(safe-area-inset-bottom) + 90px)}
+button{font:inherit;color:inherit;border:0}
+button:active{transform:scale(.97)}
+h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:var(--card);border-radius:16px;padding:14px;min-height:84px;text-align:left;display:flex;flex-direction:column;justify-content:space-between}
+.btn.on{background:#1d2a3b}
+.btn .n{font-size:24px;font-weight:700}
+.row{display:flex;gap:8px}.row button{flex:1;height:48px;border-radius:12px;background:var(--card2);font-weight:600;font-size:17px}
+.row button.on{background:var(--blue)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{height:42px;padding:0 14px;border-radius:12px;background:var(--card2)}
+.chips button.on{background:#3b2a12;color:var(--warn)}
+.muted{color:var(--muted)}.sub{color:var(--sub)}
+#sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:5}#sheet.on{display:flex}
+#sheet .in{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)}
+#sheet .d{background:var(--card2);border-radius:14px;padding:12px;text-align:left;min-height:64px}
+.st{width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:22px}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#1d2a3b;border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px}
+#toast.on{display:flex}#toast button{height:40px;padding:0 16px;border-radius:10px;background:#2a3d55;font-weight:600}
+</style>
+</head>
+<body>
+<div class="card" style="display:flex;align-items:center;gap:16px">
+  <div style="font-size:54px;font-weight:700;letter-spacing:-2px" id="score">--</div>
+  <div><div class="muted" style="font-size:13px;font-weight:600;letter-spacing:.06em">READINESS</div><div id="verdict" style="font-size:19px;font-weight:600">Loading…</div>
+    <div class="sub" id="line" style="font-size:14px"></div></div>
+</div>
+<div id="rpe"></div>
+<h2 style="display:flex;justify-content:space-between;align-items:center">Log <button onclick="openEdit()" style="background:var(--card2);border-radius:10px;height:34px;padding:0 12px;font-size:14px;color:var(--text)">Edit today</button></h2>
+<div class="grid" id="grid"></div>
+<div class="card" id="caf" style="margin-top:10px"></div>
+<h2>Feeling off today?</h2>
+<div class="chips" id="off"></div>
+<h2>How was today?</h2>
+<div class="card" style="display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;align-items:center;gap:10px"><span style="width:60px;font-weight:600">Mood</span><div class="row" style="flex:1" id="mood"></div></div>
+  <div style="display:flex;align-items:center;gap:10px"><span style="width:60px;font-weight:600">Energy</span><div class="row" style="flex:1" id="energy"></div></div>
+</div>
+<div id="sheet" onclick="if(event.target===this)this.classList.remove('on')"><div class="in">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:18px">What did you have?</b><button onclick="$('sheet').classList.remove('on')" style="background:none;font-size:15px;color:var(--sub)">Cancel</button></div>
+  <div class="grid" id="drinks"></div>
+  <div style="display:flex;align-items:center;gap:8px;margin-top:14px"><span style="flex:1;font-weight:600">Custom</span>
+    <button class="st" onclick="cstep(-10)">−</button><span id="cval" style="width:72px;text-align:center;font-weight:700">120 mg</span><button class="st" onclick="cstep(10)">+</button>
+    <button onclick="logCaf(null)" style="height:44px;padding:0 18px;border-radius:12px;background:var(--blue);font-weight:600">Log</button></div>
+</div></div>
+<div id="esheet" onclick="if(event.target===this)closeEdit()" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:5">
+  <div style="background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:80vh;display:flex;flex-direction:column">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font-size:18px">Today's entries</b>
+      <button onclick="closeEdit()" style="height:36px;padding:0 14px;border-radius:10px;background:var(--blue);font-weight:600">Done</button></div>
+    <div id="elist" style="overflow-y:auto"></div>
+  </div></div>
+<div id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+<script>
+const $ = (id) => document.getElementById(id);
+let D = null;
+const rateId = new URLSearchParams(location.search).get('rate');
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+async function post(p, b) {
+  const r = await fetch(p, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) { toast(j.error || 'Something went wrong'); throw new Error(); } return j;
+}
+let tt;
+function toast(m, undo) { $('tmsg').textContent = m; $('tundo').style.display = undo ? '' : 'none'; $('tundo').onclick = () => { $('toast').classList.remove('on'); undo && undo(); };
+  $('toast').classList.add('on'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.remove('on'), 5000); }
+function render() {
+  const r = D.today && D.today.readiness, L = D.logs, items = D.items;
+  $('score').textContent = r ? r.score : '--'; $('verdict').textContent = r ? r.verdict : 'Waiting for data';
+  const sl = D.today && D.today.sleep; $('line').textContent = [sl && sl.label ? `Slept ${sl.label}` : '', D.bedtime && D.bedtime.label ? `Bed by ${D.bedtime.label}` : ''].filter(Boolean).join(' · ');
+  const pend = (D.rpe_pending || []).find((p) => !rateId || p.id === rateId) || null;
+  $('rpe').innerHTML = pend ? `<h2>How did ${esc(pend.name)} feel?</h2><div class="card"><div class="sub" style="font-size:14px;margin-bottom:10px">${esc(pend.when)} · ${esc(pend.duration)} · 1 is easy, 10 is all-out</div>
+    <div class="row" style="flex-wrap:wrap">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button style="flex:1 0 17%" onclick="rate('${pend.id}',${n})">${n}</button>`).join('')}</div></div>` : '';
+  let g = Object.keys(items).map((k) => `<button class="btn ${L.counts[k] ? 'on' : ''}" onclick="${k === 'caffeine' ? 'openCaf()' : `logItem('${k}')`}"><span class="n">${k === 'caffeine' && L.caffeine_mg_today ? `${L.caffeine_mg_today}<span class="muted" style="font-size:14px;font-weight:500"> mg</span>` : L.counts[k] || 0}</span><span style="font-weight:600">${esc(items[k])}</span></button>`).join('');
+  const w = D.water || {};
+  g += `<button class="btn" onclick="water()"><span class="n" style="font-size:19px">${w.connected ? esc(w.value_label) + (w.goal_label ? ` <span class="muted" style="font-size:14px;font-weight:500">/ ${esc(w.goal_label)}</span>` : '') : ''}</span><span style="font-weight:600">Water ${w.glass_label ? '+' + esc(w.glass_label) : ''}</span></button>`;
+  $('grid').innerHTML = g;
+  const c = D.caffeine || {};
+  $('caf').innerHTML = `<b>Caffeine:</b> ${c.now_mg ?? 0} mg now, ${c.bedtime_mg ?? 0} mg at bedtime. <span style="color:${c.past_cutoff ? 'var(--warn)' : 'var(--sub)'}">${c.past_cutoff ? 'Past your cutoff tonight.' : `Last cup by ${esc(c.cutoff)}.`}</span>`;
+  $('off').innerHTML = Object.keys(D.off_tags).map((k) => `<button class="${L.off.includes(k) ? 'on' : ''}" onclick="off('${k}')">${esc(D.off_tags[k])}</button>`).join('');
+  ['mood', 'energy'].forEach((s) => { $(s).innerHTML = [1, 2, 3, 4, 5].map((n) => `<button class="${L[s] === n ? 'on' : ''}" onclick="scale('${s}',${n})">${n}</button>`).join(''); });
+}
+function apply(res) { if (res.logs) D.logs = res.logs; render(); }
+async function logItem(k) { const res = await post('/api/log', { item: k }); apply(res); toast(res.toast, async () => apply(await post('/api/log', { item: k, undo: true }))); if (k === 'caffeine') load(); }
+let cmg = 120;
+function cstep(d) { cmg = Math.max(10, Math.min(600, cmg + d)); $('cval').textContent = `${cmg} mg`; }
+function openCaf() {
+  const drinks = (D.caffeine && D.caffeine.drinks) || [{ id: 'coffee', name: 'Coffee', mg: 95 }];
+  $('drinks').innerHTML = drinks.map((x) => `<button class="d" onclick="logCaf('${x.id}')"><div style="font-weight:600">${esc(x.name)}</div><div class="muted" style="font-size:14px">${x.mg} mg</div></button>`).join('');
+  $('cval').textContent = `${cmg} mg`; $('sheet').classList.add('on');
+}
+async function logCaf(drink) {
+  $('sheet').classList.remove('on');
+  const res = await post('/api/log', drink ? { item: 'caffeine', drink } : { item: 'caffeine', drink: 'custom', mg: cmg });
+  apply(res); toast(res.toast, async () => { apply(await post('/api/log', { item: 'caffeine', undo: true })); load(); }); load();
+}
+let E = [];
+async function openEdit() { $('esheet').style.display = 'flex'; $('elist').innerHTML = '<div class="muted">Loading…</div>';
+  try { E = (await (await fetch('/api/log/today', { cache: 'no-store' })).json()).entries; } catch (e) { E = []; } renderEdit(); }
+function closeEdit() { $('esheet').style.display = 'none'; load(); }
+function renderEdit() {
+  if (!E.length) { $('elist').innerHTML = '<div class="muted" style="padding:10px 0">Nothing logged yet today.</div>'; return; }
+  $('elist').innerHTML = E.map((r, i) => `<div style="padding:12px 0;border-top:${i ? '1px solid var(--card2)' : '0'}">
+    <div style="display:flex;justify-content:space-between;align-items:center"><div><b>${esc(r.name)}</b>${r.mg != null ? ' <span class="muted" style="font-size:13px">Caffeine</span>' : ''}</div>
+      <button onclick="edit(${i},{delete:true})" style="background:none;color:#ef8a6a;font-size:14px;font-weight:600">Delete</button></div>
+    <div style="display:flex;align-items:center;gap:6px;margin-top:8px">
+      <button class="st" style="width:52px;font-size:14px" onclick="edit(${i},{shift:-15})">−15m</button><span style="width:76px;text-align:center;font-weight:600">${esc(r.time)}</span><button class="st" style="width:52px;font-size:14px" onclick="edit(${i},{shift:15})">+15m</button>
+      ${r.mg != null ? `<span style="flex:1"></span><button class="st" onclick="edit(${i},{mg:Math.max(5,${r.mg}-5)})">−</button><span style="width:64px;text-align:center;font-weight:600">${r.mg} mg</span><button class="st" onclick="edit(${i},{mg:${r.mg}+5})">+</button>` : ''}</div></div>`).join('');
+}
+async function edit(i, change) {
+  const r = E[i];
+  const res = await post('/api/log/edit', { item: r.item, index: r.index, ...change });
+  E = res.entries; apply(res); renderEdit(); if (change.delete) toast(res.toast);
+}
+async function scale(s, n) { const res = await post('/api/rate', { scale: s, value: n }); apply(res); toast(res.toast); }
+async function off(t) { const res = await post('/api/off', { tag: t }); apply(res); toast(res.toast); }
+async function water() { const res = await post('/api/water', {}); D.water = res; render(); toast(res.toast, async () => { D.water = await post('/api/water', { ml: -res.glass_ml }); render(); }); }
+async function rate(id, n) { const res = await post('/api/rpe', { activity: id, rpe: n }); D.rpe_pending = D.rpe_pending.filter((p) => p.id !== id); render(); toast(res.toast); }
+async function load() { try { D = await (await fetch('/api/hub', { cache: 'no-store' })).json(); render(); } catch (e) { $('verdict').textContent = "Can't reach your Pi. Is Tailscale on?"; } }
+load(); setInterval(load, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+</script>
+</body>
+</html>
