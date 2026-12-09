@@ -9,6 +9,7 @@
 set -e
 HB="${HOMEBASE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"   # the Homebase folder (this script lives in its scripts/)
 HOMEBASE_DATA="$HB/data"
+HOST_TZ="$(cat /etc/timezone 2>/dev/null || timedatectl show -p Timezone --value 2>/dev/null || echo UTC)"
 NET="$(sed -n 's/^GARMIN_NETWORK=//p' "$HB/.env" 2>/dev/null | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//' | head -1)"
 NET="${NET:-garmin-grafana_default}"   # Garmin-Grafana's Docker network (GARMIN_NETWORK in .env)
 DIR="$HOME/your-spotify"
@@ -76,7 +77,7 @@ services:
       SPOTIFY_PUBLIC: \${SPOTIFY_PUBLIC}
       SPOTIFY_SECRET: \${SPOTIFY_SECRET}
       MONGO_ENDPOINT: mongodb://mongo:27017/your_spotify
-      TIMEZONE: America/Denver
+      TIMEZONE: $HOST_TZ
     mem_limit: 300m
   mongo:
     image: $MONGO

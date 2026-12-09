@@ -6,6 +6,7 @@
 set -e
 HB="${HOMEBASE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"   # the Homebase folder (this script lives in its scripts/)
 HOMEBASE_DATA="$HB/data"
+HOST_TZ="$(cat /etc/timezone 2>/dev/null || timedatectl show -p Timezone --value 2>/dev/null || echo UTC)"
 NET="$(sed -n 's/^GARMIN_NETWORK=//p' "$HB/.env" 2>/dev/null | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//' | head -1)"
 NET="${NET:-garmin-grafana_default}"   # Garmin-Grafana's Docker network (GARMIN_NETWORK in .env)
 DIR="$HOME/lubelogger"
@@ -22,7 +23,7 @@ services:
     environment:
       LC_ALL: en_US.UTF-8
       LANG: en_US.UTF-8
-      TZ: America/Denver
+      TZ: $HOST_TZ
     volumes:
       - ./data:/App/data
       - ./keys:/root/.aspnet/DataProtection-Keys

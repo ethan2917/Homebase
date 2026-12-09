@@ -32,8 +32,8 @@ CAFFEINE_LATE_HOUR = int(os.getenv("CAFFEINE_LATE_HOUR", "14"))
 PUBLIC_URL = os.getenv("REPORT_URL", "").rstrip("/")
 STATUS_URLS = os.getenv(
     "STATUS_URLS",
-    "InfluxDB=http://influxdb:8086/ping,Grafana=http://10.0.0.33:3000/api/health,"
-    "Portainer=https://10.0.0.33:9443,Uptime Kuma=http://10.0.0.33:3001,Homepage=http://10.0.0.33:3002")
+    # apps on the System screen: Name=URL, comma-separated (container names work on the Garmin network)
+    "InfluxDB=http://influxdb:8086/ping,Grafana=http://grafana:3000/api/health")
 
 ITEMS = {
     "caffeine": "Caffeine", "alcohol": "Alcohol", "late_meal": "Late meal",
