@@ -6,8 +6,9 @@
 set -e
 HB="${HOMEBASE_DIR:-$(cd "$(dirname "$0")/.." && pwd)}"   # the Homebase folder (this script lives in its scripts/)
 HOMEBASE_DATA="$HB/data"
+NET="$(sed -n 's/^GARMIN_NETWORK=//p' "$HB/.env" 2>/dev/null | sed 's/[[:space:]]*#.*//; s/[[:space:]]*$//' | head -1)"
+NET="${NET:-garmin-grafana_default}"   # Garmin-Grafana's Docker network (GARMIN_NETWORK in .env)
 ADIR="$HOME/actual"
-NET="garmin-grafana_default"   # the network Homebase already uses
 
 if [ ! -f "$ADIR/docker-compose.yml" ]; then
   echo "Actual Budget isn't set up yet. Run: bash ~/homebase/scripts/setup-actual.sh"
@@ -62,6 +63,7 @@ networks:
     external: true
     name: garmin-grafana_default
 YML
+sed -i "s/name: garmin-grafana_default/name: $NET/" "$ADIR/docker-compose.yml"
 (cd "$ADIR" && docker compose pull -q && docker compose up -d)
 
 echo "Saving the connection for Homebase..."

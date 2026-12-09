@@ -1,0 +1,62 @@
+name: Bug report
+description: Something isn't working the way it should
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! Before posting logs or screenshots, remove anything private:
+        your ntfy topic, Tailscale address, API keys, calendar links and tokens.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+      placeholder: I tapped Caffeine on the touch screen and the count didn't go up...
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part?
+      options:
+        - Touch screen (hub)
+        - Phone page
+        - Notifications
+        - Trends / reports
+        - Music / Spotify / listening stats
+        - Money (Actual Budget, Wallos)
+        - Vehicle (LubeLogger)
+        - Setup scripts / install
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Go to ...
+        2. Tap ...
+        3. See ...
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The last lines of `docker logs --tail 50 homebase`, if they look relevant.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Homebase version
+      description: Run `git -C ~/homebase log -1 --format=%h` (or the release you installed).
+  - type: input
+    id: hardware
+    attributes:
+      label: Hardware and screen
+      placeholder: Raspberry Pi 5 (8 GB), 7" 1024x600 HDMI touch screen
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot or photo
+      description: Drag an image in here if it helps.

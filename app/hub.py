@@ -954,7 +954,6 @@ def hub_payload():
         "idle_return_s": IDLE_RETURN_S,
         "settings": safe(lambda: __import__("settings").get(), {}),
         "truck": safe(lambda: __import__("truck").view(), None),
-        "packages": safe(lambda: __import__("packages").view(), None),
         "pet": safe(lambda: __import__("trends").cached("pet", 600, __import__("trends").pet_view), None),
         "curve": safe(lambda: cached("curve", 300, __import__("trends").today_curve)),
         "quote": safe(lambda: __import__("quotes").quote_for(now().date())),

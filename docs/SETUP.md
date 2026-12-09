@@ -32,7 +32,7 @@ The first start installs a few libraries, which takes about a minute. To check i
 docker exec homebase python /app/homebase.py --discover
 ```
 
-Most settings in `.env` are only starting values. Change them on the touch screen (gear icon), where they save instantly to `data/settings.json`.
+Weather is in °F by default. Set `TEMP_UNIT=C` in `.env`, or switch it in Settings → General. Most settings in `.env` are only starting values. Change them on the touch screen (gear icon), where they save instantly to `data/settings.json`.
 
 ## 2. Touch screen kiosk mode
 
@@ -83,7 +83,9 @@ Run the shortcut daily with a Time of Day automation. If it refuses to share man
 
 ## 4. Optional integrations
 
-Each integration is one script. Run it again any time to repair or update that integration.
+Each integration is one script. Run it again any time to repair or update that integration. The scripts join Garmin-Grafana's Docker network, using the `GARMIN_NETWORK` you set in `.env`.
+
+Actual Budget and Your Spotify need HTTPS addresses. The scripts set those up through [Tailscale](https://tailscale.com) automatically: turn on MagicDNS and HTTPS Certificates in the Tailscale admin's DNS page once. Without Tailscale, Actual still starts on port 5006, but browsers only allow it from the Pi itself. For Your Spotify, put ports 3010 and 3011 behind your own HTTPS reverse proxy and pass the addresses: `YS_WEB_URL=https://... YS_API_URL=https://... bash scripts/setup-yourspotify.sh`.
 
 ### Calendar
 Put one or more secret iCal addresses in `GCAL_ICS_URLS`. For Google Calendar, go to Settings → your calendar → Integrate calendar → Secret address in iCal format. Treat these like passwords.

@@ -1,0 +1,28 @@
+name: Feature request
+description: Suggest an idea or an integration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What would you like Homebase to do?
+      description: Describe what you're trying to do, not just the solution. "I want to see X when Y" is perfect.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How might it look?
+      description: Where it would show up (home screen, a tab, a notification, the phone page) and roughly how.
+  - type: textarea
+    id: apps
+    attributes:
+      label: Apps or devices involved
+      description: Another self-hosted app, a watch brand, a smart-home device... Link it if it's not well known.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Can you help?
+      options:
+        - label: I'd be happy to test it
+        - label: I'd like to try building it myself

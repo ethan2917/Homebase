@@ -15,7 +15,7 @@ _lock = threading.Lock()
 core = None  # set by homebase.wire_modules()
 
 THEMES = ["midnight", "nord", "daylight", "forest", "paper", "sage", "graphite", "ember"]
-ALERT_KINDS = ["morning", "rpe", "evening", "water", "steps", "stale", "backup", "weekly", "monthly", "bank", "renewal", "overspend", "system", "truck", "package"]
+ALERT_KINDS = ["morning", "rpe", "evening", "water", "steps", "stale", "backup", "weekly", "monthly", "bank", "renewal", "overspend", "system", "truck"]
 
 
 def _env_days():
@@ -35,6 +35,7 @@ def defaults():
         "weather_lat": float(e("WEATHER_LAT", "40.71")),
         "weather_lon": float(e("WEATHER_LON", "-74.01")),
         "weather_place": e("WEATHER_PLACE", "New York"),
+        "temp_unit": "C" if e("TEMP_UNIT", "F").strip().upper().startswith("C") else "F",
         "glass_ml": float(e("WATER_GLASS_ML", "237")),
         "caffeine_mg": float(e("CAFFEINE_MG_PER_SERVING", "95")),
         # Goals
@@ -59,7 +60,6 @@ def defaults():
         "alert_steps": True,
         "alert_system": True,
         "alert_truck": True,
-        "alert_package": True,
         "alert_renewal": True,
         "alert_overspend": True,
         # Display
@@ -85,7 +85,7 @@ RULES = {
     "goal_steps": ("int", 1000, 50000), "water_goal_oz": ("num", 16, 300),
     "goal_intensity": ("int", 30, 1000), "idle_return_s": ("int", 0, 3600),
     "stale_hours": ("num", 2, 48),
-    "theme": ("choice", THEMES), "pet_kind": ("choice", ["sprout", "bonsai", "cherry", "mushroom", "succulent"]), "home_layout": ("choice", ["bed", "detailed"]),
+    "theme": ("choice", THEMES), "temp_unit": ("choice", ["F", "C"]), "pet_kind": ("choice", ["sprout", "bonsai", "cherry", "mushroom", "succulent"]), "home_layout": ("choice", ["bed", "detailed"]),
     "night_clock": ("choice", ["off", "dim", "medium"]),
     "brief_days": ("days",),
     **{f"alert_{k}": ("bool",) for k in ALERT_KINDS},
@@ -201,6 +201,9 @@ def apply():
         core.WEATHER_LAT = str(s["weather_lat"])
         core.WEATHER_LON = str(s["weather_lon"])
         core.WEATHER_PLACE = s["weather_place"]
+        if core.TEMP_UNIT != s["temp_unit"]:
+            core.TEMP_UNIT = s["temp_unit"]
+            place_changed = True
         if place_changed:
             core._weather.update(t=0.0, data=None)
     garmin_water.GLASS_ML = s["glass_ml"]

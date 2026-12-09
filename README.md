@@ -13,7 +13,7 @@ A self-hosted bedside hub for a Raspberry Pi with a small touch screen. It bring
 - **Music.** Spotify now playing and controls, plus listening stats built from your full Spotify streaming history.
 - **Money.** Your Actual Budget month and categories, automatic daily bank sync through SimpleFIN, and Wallos subscriptions with renewal reminders.
 - **Vehicle.** Next service due, mileage and fuel economy from LubeLogger.
-- **Bedroom friendly.** A warm evening screen, a dim night clock from bedtime until your alarm, and eight themes (five dark, three light).
+- **Bedroom friendly.** A warm evening screen, a dim night clock from bedtime until your alarm, eight themes (five dark, three light), and °F or °C.
 - **Notifications** through [ntfy](https://ntfy.sh): a morning readiness brief, water and steps pace, evening log prompt, budget and renewal warnings, service reminders and Pi health alerts. Each can be turned off.
 - **Reports.** A weekly report every Sunday, a monthly report on the 1st and a year-in-review.
 
@@ -30,7 +30,7 @@ A self-hosted bedside hub for a Raspberry Pi with a small touch screen. It bring
 - A **Raspberry Pi 4 or 5** (4 GB or more recommended) running Raspberry Pi OS with Docker.
 - A **touch screen** (built for 1024×600, and it scales to other sizes). Optional: the phone page works on its own.
 - A **Garmin watch** and [Garmin-Grafana](https://github.com/arpanghosh8453/garmin-grafana) already running on the Pi. Homebase reads its InfluxDB.
-- Optional: [Tailscale](https://tailscale.com) to reach it from your phone away from home, an ntfy app for notifications, Spotify Premium, [Actual Budget](https://actualbudget.org), [Wallos](https://github.com/ellite/Wallos), [LubeLogger](https://lubelogger.com) and [Your Spotify](https://github.com/Yooooomi/your_spotify).
+- Optional: [Tailscale](https://tailscale.com) to reach it from your phone away from home (the Actual Budget and Your Spotify installers use it for HTTPS), an ntfy app for notifications, Spotify Premium, [Actual Budget](https://actualbudget.org), [Wallos](https://github.com/ellite/Wallos), [LubeLogger](https://lubelogger.com) and [Your Spotify](https://github.com/Yooooomi/your_spotify).
 
 ## Quick start
 

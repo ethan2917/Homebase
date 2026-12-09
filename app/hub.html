@@ -164,7 +164,6 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
           <span class="sub" style="font-size:14px">Today · Calendar</span><span id="d-evcount" class="muted" style="font-size:13px"></span></div>
         <div id="d-agenda" style="overflow:hidden"></div>
       </section>
-      <button id="d-pkg" class="card" onclick="openPkgs()" style="display:none;padding:10px 14px;align-items:center;gap:12px;text-align:left;flex:none"></button>
       <button id="d-truck" class="card" onclick="openTruck()" style="display:none;padding:10px 14px;align-items:center;gap:12px;text-align:left;flex:none"></button>
     </div>
   </div>
@@ -301,7 +300,8 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
       <div style="flex:1;display:flex;gap:12px;min-height:0">
         <section class="card set-card" style="flex:1"><div class="set-h">Sleep and schedule</div><div id="sg-schedule"></div>
           <div class="set-row"><div class="set-l"><div>Weather location</div><div class="set-hint">For the screen and the spoken brief</div></div>
-            <button class="set-btn ellip" id="sg-place" onclick="openPlace()" style="max-width:220px"></button></div></section>
+            <button class="set-btn ellip" id="sg-place" onclick="openPlace()" style="max-width:220px"></button></div>
+          <div class="set-row"><div class="set-l"><div>Temperature</div><div class="set-hint">For the weather</div></div><div class="seg" id="sg-temp"></div></div></section>
         <div class="col" style="width:440px">
           <section class="card set-card"><div class="set-h">Morning brief</div>
             <div class="set-row"><div class="set-l">Speak on</div><div id="sg-days" style="display:flex;gap:5px"></div></div>
@@ -433,14 +433,6 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
     </div>
   </div>
 </div>
-<div id="pkgbox" class="overlay" onclick="if(event.target===this)this.classList.remove('on')">
-  <div class="card" style="width:760px;max-height:520px;padding:18px 22px;display:flex;flex-direction:column;gap:10px">
-    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:22px;font-weight:600">Packages</span>
-      <button onclick="$('pkgbox').classList.remove('on')" aria-label="Close" style="width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:20px">✕</button></div>
-    <div id="pk-list" style="overflow-y:auto;min-height:0"></div>
-    <div class="muted" style="font-size:12px">Add a tracking number from your phone (Homebase page, or the Track package shortcut). Checked every 30 minutes; delivered packages clear after 3 days.</div>
-  </div>
-</div>
 <div id="truckbox" class="overlay" onclick="if(event.target===this)this.classList.remove('on')">
   <div class="card" style="width:760px;padding:18px 22px;display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;justify-content:space-between;align-items:center"><span id="tr-title" style="font-size:22px;font-weight:600"></span>
@@ -526,7 +518,7 @@ function home() {
   return st.home_layout === 'detailed' ? 'details' : 'home';
 }
 function go(v) {
-  ['petbox', 'cafpick', 'editlog', 'truckbox', 'pkgbox'].forEach((id) => { const e = document.getElementById(id); if (e) e.classList.remove('on'); });
+  ['petbox', 'cafpick', 'editlog', 'truckbox'].forEach((id) => { const e = document.getElementById(id); if (e) e.classList.remove('on'); });
   S.view = v; S.lastTouch = Date.now();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 's-' + v));
   const tabbed = ['details', 'music', 'log', 'trends', 'money', 'settings'].includes(v);
@@ -567,7 +559,6 @@ function render() {
   renderClock();
   renderPet();
   renderTruck();
-  renderPkgs();
   const r = readiness(), t = d.today || {};
   const score = r ? r.score : '--', verdict = r ? r.verdict : 'Waiting for data';
   const col = r ? (VCOL[r.verdict] || '#3987e5') : 'var(--faint)';
@@ -583,8 +574,7 @@ function render() {
   else $('h-next').style.display = 'none';
   const flags = t.flags || [];
   const stale = d.data_age_min != null && d.data_age_min > 360;
-  const pk = ((d.packages || {}).packages || []).filter((p) => ['OutForDelivery', 'AvailableForPickup', 'DeliveryFailure'].includes(p.status));
-  $('h-alert').textContent = stale ? 'Garmin data is out of date. Open Garmin Connect on your phone.' : (flags[0] || (pk.length ? `📦 ${pk[0].status_word}: ${pk[0].name}${pk.length > 1 ? ` (+${pk.length - 1} more)` : ''}` : ''));
+  $('h-alert').textContent = stale ? 'Garmin data is out of date. Open Garmin Connect on your phone.' : (flags[0] || '');
   // details
   const why = r ? (r.is_today ? 'Based on last night\'s sleep, HRV, resting HR and Body Battery.' : `Last score, from ${r.date}. Waiting for last night's sleep to sync.`) : 'Your readiness appears after your watch syncs in the morning.';
   $('d-why').textContent = why;
@@ -1056,35 +1046,6 @@ async function bankSync() {
   $('mo-sync').textContent = 'Syncing banks…';
   setTimeout(() => loadMoney(true), 25000); setTimeout(() => loadMoney(true), 60000);
 }
-// ---------- packages ----------
-const BOX_ICON = 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8';
-function pkColor(p) { return p.status === 'Delivered' ? 'var(--good)' : ['DeliveryFailure', 'Exception'].includes(p.status) ? 'var(--bad)' : p.rank >= 3 ? 'var(--warn)' : 'var(--sub)'; }
-function renderPkgs() {
-  const P = S.data && S.data.packages, el = $('d-pkg');
-  const list = (P && P.packages) || [];
-  if (!list.length) { el.style.display = 'none'; return; }
-  const live = list.filter((p) => p.status !== 'Delivered'), top = live[0] || list[0];
-  el.style.display = 'flex';
-  el.innerHTML = `${svg(BOX_ICON, 24, 'var(--icon)')}
-    <div style="flex:1;min-width:0"><div class="ellip" style="font-size:15px;font-weight:600">${esc(top.name)} <span style="font-weight:400;color:${pkColor(top)}">· ${esc(top.status_word)}${top.eta ? ' · ' + esc(top.eta) : ''}</span></div>
-      <div class="muted ellip" style="font-size:12px">${live.length ? `${live.length} on the way` : 'All delivered'}${list.length - live.length && live.length ? ` · ${list.length - live.length} delivered` : ''}${top.event && top.event.toLowerCase() !== top.status_word.toLowerCase() ? ' · ' + esc(top.event) : ''}</div></div>
-    ${svg('M9 6l6 6-6 6', 18, 'var(--muted)')}`;
-}
-function openPkgs() {
-  const list = ((S.data && S.data.packages) || {}).packages || [];
-  $('pk-list').innerHTML = list.map((p) => `<div style="display:flex;align-items:center;gap:12px;min-height:62px;border-bottom:1px solid var(--line)">
-      <span style="width:10px;height:10px;border-radius:5px;background:${pkColor(p)};flex:none"></span>
-      <div style="flex:1;min-width:0"><div class="ellip" style="font-size:16px;font-weight:600">${esc(p.name)} <span style="font-weight:400;font-size:14px;color:${pkColor(p)}">· ${esc(p.status_word)}${p.eta ? ' · expected ' + esc(p.eta) : ''}</span></div>
-        <div class="muted ellip" style="font-size:13px">${esc([p.event, p.location, p.when].filter(Boolean).join(' · ') || 'Waiting for the first update')}</div>
-        <div class="muted" style="font-size:11px">${esc(p.carrier ? p.carrier + ' · ' : '')}${esc(p.number)}</div></div>
-      <button class="step" aria-label="Stop tracking ${esc(p.name)}" onclick="removePkg('${esc(p.number)}')">${svg('M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14', 20, 'var(--muted)')}</button></div>`).join('')
-    || '<div class="muted" style="padding:10px 0">No packages being tracked.</div>';
-  $('pkgbox').classList.add('on');
-}
-async function removePkg(n) {
-  const res = await post('/api/packages/remove', { number: n });
-  S.data.packages = { ready: true, packages: res.packages }; renderPkgs(); openPkgs(); toast(res.toast);
-}
 // ---------- truck card ----------
 const TRUCK_ICON = 'M3 16V8h11v8M14 11h4l3 3v2h-7M6.5 18.5a1.5 1.5 0 1 0 0-.01M17.5 18.5a1.5 1.5 0 1 0 0-.01';
 function urgColor(u) { return u >= 3 ? 'var(--bad)' : u >= 1 ? 'var(--warn)' : 'var(--sub)'; }
@@ -1432,6 +1393,7 @@ function renderSettings() {
       stepRow('evening_start', 'Evening mode starts', 'Warm, dim wind-down screen', 15, 1080, 1380, null, 'time'),
     ].join('');
     $('sg-place').textContent = st.weather_place || 'Set location';
+    $('sg-temp').innerHTML = segHtml('temp_unit', [['F', '°F'], ['C', '°C']]);
     const names = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
     const days = st.brief_days || [];
     $('sg-days').innerHTML = 'MTWTFSS'.split('').map((c, i) => `<button class="day ${days.includes(i) ? 'on' : ''}" aria-label="${names[i]}" aria-pressed="${days.includes(i)}" onclick="toggleDay(${i})">${c}</button>`).join('');

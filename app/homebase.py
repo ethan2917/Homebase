@@ -58,6 +58,7 @@ BRIEF_DAYS = {int(x) for x in os.getenv("BRIEF_DAYS", "0,1,2,3,4").split(",") if
 WEATHER_LAT = os.getenv("WEATHER_LAT", "40.71")    # New York until you set yours in Settings
 WEATHER_LON = os.getenv("WEATHER_LON", "-74.01")
 WEATHER_PLACE = os.getenv("WEATHER_PLACE", "New York")
+TEMP_UNIT = "C" if os.getenv("TEMP_UNIT", "F").strip().upper().startswith("C") else "F"
 BRIEF_QUOTE = os.getenv("BRIEF_QUOTE", "on") != "off"
 QUIET_START = int(os.getenv("QUIET_START_HOUR", "22"))  # no stale alerts from 10pm...
 QUIET_END = int(os.getenv("QUIET_END_HOUR", "8"))       # ...until 8am
@@ -1181,7 +1182,7 @@ def weather_data():
         "latitude": WEATHER_LAT, "longitude": WEATHER_LON, "timezone": TZ_NAME,
         "daily": "temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code",
         "current": "temperature_2m,weather_code",
-        "temperature_unit": "fahrenheit", "forecast_days": 1})
+        "temperature_unit": "celsius" if TEMP_UNIT == "C" else "fahrenheit", "forecast_days": 1})
     last_err = None
     for _ in range(2):
         try:
@@ -1424,9 +1425,6 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 import settings
                 qs = urllib.parse.parse_qs(url.query or "")
                 return self._send(200, {"items": settings.geocode(qs.get("q", [""])[0])})
-            if path == "/api/packages":
-                import packages
-                return self._send(200, packages.view())
             if path == "/api/music/stats":
                 import ysp
                 qs = urllib.parse.parse_qs(url.query or "")
@@ -1475,15 +1473,6 @@ class QuietHandler(SimpleHTTPRequestHandler):
             if path == "/api/log":
                 res = hub.add_item(b.get("item", ""), undo=str(b.get("undo", "")).lower() in ("1", "true"),
                                    mg=b.get("mg"), drink=b.get("drink"))
-            elif path == "/api/packages":
-                import packages
-                res = packages.add(b.get("number", ""), b.get("name", ""))
-            elif path == "/api/packages/remove":
-                import packages
-                res = packages.remove(b.get("number", ""))
-            elif path == "/api/packages/rename":
-                import packages
-                res = packages.rename(b.get("number", ""), b.get("name", ""))
             elif path == "/api/money/sync":
                 import money
                 if not money.actual_ready():
@@ -1544,9 +1533,8 @@ def wire_modules():
     import settings
     import truck
     import weight
-    import packages
     import ysp
-    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, packages):
+    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp):
         m.core = me
     try:
         settings.apply()
@@ -1558,11 +1546,9 @@ def hub_jobs(state):
     import hub
     import money
     import monthly
-    import packages
     import truck
     for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check,
                money.bank_sync_check, money.renewal_check, money.overspend_check, truck.reminder_check,
-               packages.refresh,
                lambda: monthly.monthly_check(state)):
         try:
             fn()
