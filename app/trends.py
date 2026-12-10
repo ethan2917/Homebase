@@ -20,7 +20,7 @@ core = None  # set by homebase
 DATA_DIR = os.getenv("REPORT_DIR", "/app/reports")
 GOAL_STRENGTH_PCT = float(os.getenv("GOAL_STRENGTH_PCT", "80"))
 GOAL_STRENGTH_MIN_PCT = float(os.getenv("GOAL_STRENGTH_MIN_PCT", "75"))
-GOAL_STRENGTH_WEEK = int(float(os.getenv("GOAL_STRENGTH_WEEK", "5")))  # strength days per week (Sun-Sat) for the streak
+GOAL_STRENGTH_WEEK = int(float(os.getenv("GOAL_STRENGTH_WEEK", "5")))  # strength days per week (Mon-Sun) for the streak
 GOAL_STEPS = int(os.getenv("GOAL_STEPS", "10000"))
 GOAL_WATER_OZ = float(os.getenv("WATER_GOAL_OZ", "128"))
 GOAL_INTENSITY_WEEK = int(os.getenv("GOAL_INTENSITY_MINUTES_WEEK", "150"))
@@ -488,14 +488,14 @@ def _streak(ok_dates, today, include_today=True):
 # Personal records (all-time bests) and the streak pet
 # --------------------------------------------------------------------------
 def _week_start(d):
-    """The Sunday that starts d's week."""
-    return d - dt.timedelta(days=(d.weekday() + 1) % 7)
+    """The Monday that starts d's week."""
+    return d - dt.timedelta(days=d.weekday())
 
 
 def _strength_week_streak(sdays, today, goal):
     """Strength streak counted by week instead of by day.
 
-    Weeks run Sunday to Saturday. Every completed week with at least `goal`
+    Weeks run Monday to Sunday. Every completed week with at least `goal`
     strength days keeps the streak alive, in any order, so rest days never
     break it. The current week never breaks it while it's still going.
     Returns (strength days across the streak, days so far this week)."""

@@ -1405,7 +1405,7 @@ function renderSettings() {
     $('sa-goals').innerHTML = [
       stepRow('goal_strength_pct', 'Strength days', 'Share of the month with a strength workout', 5, 10, 100, (v) => `${Math.round(v)}%`),
       stepRow('goal_strength_min_pct', 'Strength minimum', 'Below this, the bar turns amber', 5, 10, 100, (v) => `${Math.round(v)}%`),
-      stepRow('goal_strength_week', 'Strength streak', 'Days per week (Sun–Sat) that keep the streak alive', 1, 1, 7, (v) => `${Math.round(v)} days`),
+      stepRow('goal_strength_week', 'Strength streak', 'Days per week (Mon–Sun) that keep the streak alive', 1, 1, 7, (v) => `${Math.round(v)} days`),
       stepRow('goal_steps', 'Steps per day', 'Goals shows your monthly average', 500, 2000, 30000, n),
       stepRow('water_goal_oz', 'Water minimum', 'Per day, synced with Garmin', 8, 32, 256, (v) => `${Math.round(v)} oz`),
       stepRow('goal_intensity', 'Intensity minutes', 'Per week, vigorous counts double', 10, 30, 600, (v) => `${v} min`),
