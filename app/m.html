@@ -213,6 +213,7 @@ function renderToday() {
   $('l-head').textContent = `Check in. ${goals.filter(Boolean).length} of 3 done.`;
 }
 async function loadMusic() {
+  if (!$('mu').innerHTML) $('mu').innerHTML = '<div class="card st2">Loading…</div>';
   let s = null, M = null;
   try { s = await getj('/api/spotify/state'); } catch (e) {}
   try { M = await getj('/api/music/stats?range=month'); } catch (e) {}
@@ -239,6 +240,10 @@ async function loadMusic() {
 }
 async function spc(a) { try { await post('/api/spotify/' + a, {}); } catch (e) {} setTimeout(loadMusic, 400); }
 async function loadTrends() {
+  if (!$('tr').innerHTML) $('tr').innerHTML = '<div class="card st2">Loading your trends…</div>';
+  try { await loadTrends2(); } catch (e) { $('tr').innerHTML = `<div class="card">Couldn't show trends: ${esc(e.message || e)}</div>`; }
+}
+async function loadTrends2() {
   let G = null, R = null, Sl = null;
   await Promise.all([getj('/api/trends/goals').then((x) => { G = x; }).catch(() => {}), getj('/api/trends/records').then((x) => { R = x; }).catch(() => {}), getj('/api/trends/sleep').then((x) => { Sl = x; }).catch(() => {})]);
   let h = '';
@@ -261,6 +266,7 @@ async function loadTrends() {
   $('tr').innerHTML = h || '<div class="card">Trends appear once your watch has synced a few days.</div>';
 }
 async function loadMoney() {
+  if (!$('mo').innerHTML) $('mo').innerHTML = '<div class="card st2">Loading your budget…</div>';
   let M; try { M = await getj('/api/money'); } catch (e) { return; }
   let h = '';
   const B = M.budget;

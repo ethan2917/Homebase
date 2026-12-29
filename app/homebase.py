@@ -820,7 +820,44 @@ def build_today(state):
         "steps": {"today": steps_today, "goal": _goal_steps()},
         "water": _water_today(),
         "money": _money_today(),
+        **_widget_extras(),
     }
+
+
+def _widget_extras():
+    """Small extras for the large widget: caffeine at bedtime, next event, streaks, vehicle."""
+    out = {}
+    try:
+        import hub
+        bed = hub.bedtime_info() or {}
+        c = hub.caffeine_info(bed.get("iso")) or {}
+        out["caffeine"] = {"now_mg": c.get("now_mg"), "bedtime_mg": c.get("bedtime_mg"),
+                           "limit_mg": hub.CAFFEINE_BED_LIMIT, "bedtime": bed.get("label")}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import gcal
+        nx = (gcal.agenda() or {}).get("next")
+        if nx:
+            out["next_event"] = {"title": nx.get("title"), "time": nx.get("time"), "day": nx.get("day")}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import trends
+        p = trends.cached("pet", 600, trends.pet_view) or {}
+        out["streaks"] = {"plant": p.get("stage_name"), "points": p.get("points"),
+                          "list": [{"label": x.get("label"), "value": x.get("value")} for x in (p.get("streaks") or [])][:4]}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import truck
+        t = truck.view() or {}
+        if t.get("ready") and t.get("next"):
+            out["vehicle"] = {"name": t.get("name"), "what": t["next"].get("what"), "when": t["next"].get("when"),
+                              "urgency": t["next"].get("urgency")}
+    except Exception:  # noqa: BLE001
+        pass
+    return out
 
 
 def _goal_steps():

@@ -206,29 +206,71 @@ function mediumWidget(w, d) {
   }
 }
 
-function largeWidget(w, d) {
-  mediumWidget(w, d);
-  w.addSpacer(14);
-  const g = w.addStack();
-  g.layoutVertically();
-  txt(g, "TODAY'S GOALS", 10, C.muted, "semibold");
-  g.addSpacer(6);
+function section(stack, title) {
+  txt(stack, title, 10, C.muted, "semibold");
+  stack.addSpacer(6);
+}
+
+function goalBars(g, d, size) {
   const goals = [];
   if (d.steps?.today != null && d.steps.goal) goals.push(["Steps", stepsVal(d), d.steps.today / d.steps.goal * 100, "#5eead4"]);
   if (d.water) goals.push(["Water", waterVal(d), d.water.pct, "#99f6e4"]);
-  if (d.money?.spent_pct != null) goals.push([`${d.money.month} spending`, `${d.money.spent_pct}% · month ${d.money.pace_pct}%`, d.money.spent_pct,
+  if (d.money?.spent_pct != null) goals.push([`${d.money.month} spending`, `${budgetVal(d)} · ${d.money.spent_pct}%`, d.money.spent_pct,
     d.money.spent_pct > d.money.pace_pct + 5 ? "#fbbf24" : "#a78bfa"]);
   for (const [label, val, pct, color] of goals) {
     const s = g.addStack();
     s.centerAlignContent();
-    txt(s, label, 12, C.sub);
+    txt(s, label, size, C.sub);
     s.addSpacer();
-    txt(s, val, 12, C.text, "semibold");
-    g.addSpacer(3);
+    txt(s, val, size, C.text, "semibold");
+    g.addSpacer(4);
     bar(g, pct, color);
     g.addSpacer(8);
   }
+}
+
+function infoCard(row, label, value, note, warn) {
+  const c = row.addStack();
+  c.layoutVertically();
+  c.backgroundColor = new Color("#ffffff", 0.07);
+  c.cornerRadius = 14;
+  c.setPadding(10, 12, 10, 12);
+  txt(c, label, 11, C.muted, "semibold");
+  c.addSpacer(3);
+  txt(c, value || "-", 15, warn ? new Color(C.warn) : C.text, "semibold");
+  if (note) { c.addSpacer(2); txt(c, note, 11, C.sub); }
+  c.addSpacer();
+  const h = c.addStack(); h.addSpacer();   // stretch to fill the row
+}
+
+function extraCards(w, d) {
+  const row = w.addStack();
+  row.spacing = 8;
+  const cf = d.caffeine;
+  if (cf && cf.bedtime_mg != null) infoCard(row, "Caffeine at bedtime", `${cf.bedtime_mg} mg`, cf.bedtime ? `Bed by ${cf.bedtime}` : null, cf.bedtime_mg > (cf.limit_mg || 50));
+  const ev = d.next_event;
+  infoCard(row, "Next up", ev ? ev.title : "Nothing scheduled", ev ? `${ev.day === "Tomorrow" ? "Tomorrow " : ""}${ev.time || ""}` : null);
+  const st = d.streaks, v = d.vehicle;
+  if (!st && !v) return;
+  w.addSpacer(8);
+  const row2 = w.addStack();
+  row2.spacing = 8;
+  if (st) {
+    const best = (st.list || []).filter((x) => x.value > 0).map((x) => `${x.label} ${x.value}`).slice(0, 2).join(" · ");
+    infoCard(row2, "Streak plant", `${st.plant || "Seed"} · ${st.points ?? 0} pts`, best || "Start a streak today");
+  }
+  if (v) infoCard(row2, v.name || "Vehicle", v.what, v.when, v.urgency >= 2);
+}
+
+function largeWidget(w, d) {
+  mediumWidget(w, d);
   w.addSpacer();
+  const g = w.addStack();
+  g.layoutVertically();
+  section(g, "TODAY'S GOALS");
+  goalBars(g, d, 12);
+  w.addSpacer();
+  extraCards(w, d);
 }
 
 function lockRect(w, d) {
@@ -275,7 +317,7 @@ async function build() {
   if (family === "small") smallWidget(w, d);
   else if (family === "accessoryRectangular") lockRect(w, d);
   else if (family === "accessoryCircular") lockCircle(w, d);
-  else if (family === "large") largeWidget(w, d);
+  else if (family === "large" || family === "extraLarge") largeWidget(w, d);
   else if (family === "accessoryInline") {
     w.addText(d.readiness ? `Ready ${d.readiness.score} · ${d.readiness.verdict}` : "Readiness --");
   } else mediumWidget(w, d);
