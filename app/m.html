@@ -28,8 +28,26 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 #sheet .in{background:var(--card);width:100%;border-radius:20px 20px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)}
 #sheet .d{background:var(--card2);border-radius:14px;padding:12px;text-align:left;min-height:64px}
 .st{width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:22px}
-#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#1d2a3b;border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px}
-#toast.on{display:flex}#toast button{height:40px;padding:0 16px;border-radius:10px;background:#2a3d55;font-weight:600}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:6;background:#1d2a3b;border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px}
+#toast.on{display:flex}
+.view{display:none}.view.on{display:block}
+.vh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:2px 0 12px}
+.vk{font-size:13px;color:var(--sub)}.vt{margin:2px 0 0;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.gear{width:42px;height:42px;flex:none;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text)}
+#tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:2px;padding:5px;border-radius:999px;background:rgba(22,24,29,.92);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:4;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+#tabs button{height:42px;padding:0 13px;border-radius:999px;background:transparent;font-size:14px;font-weight:500;color:var(--sub)}
+#tabs button.on{background:var(--blue);color:#fff;font-weight:600}
+[data-theme=aurora] #tabs{background:rgba(14,16,38,.78);border-color:rgba(255,255,255,.14)}
+[data-theme=aurora] #tabs button.on{color:#07081a}
+.st2{font-size:13px;color:var(--sub)}.big{font-size:26px;font-weight:700;letter-spacing:-.01em}
+.pbar{height:7px;border-radius:9px;background:var(--card2);margin-top:6px}.pbar>div{height:100%;border-radius:9px;background:var(--blue)}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.07)}
+.lrow:first-child{border-top:0}
+.ctl{width:52px;height:52px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center}
+.ctl.main{width:64px;height:64px;background:var(--blue);color:#fff}[data-theme=aurora] .ctl.main{color:#07081a}
+.seg2{display:flex;gap:4px;padding:3px;border-radius:999px;background:var(--card2)}.seg2 button{height:36px;padding:0 12px;border-radius:999px;background:transparent;color:var(--sub);font-size:14px}.seg2 button.on{background:var(--blue);color:#fff;font-weight:600}[data-theme=aurora] .seg2 button.on{color:#07081a}
+.tg{width:52px;height:32px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;flex:none}.tg span{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:left .15s}.tg.on{background:var(--blue)}.tg.on span{left:23px}
+#toast button{height:40px;padding:0 16px;border-radius:10px;background:#2a3d55;font-weight:600}
 [data-theme=aurora]{--bg:#07081a;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.1);--text:#f4f6ff;--sub:#c3c7dd;--muted:#a1a6c0;--blue:#5eead4;--warn:#fbbf24}
 #aurora{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;display:none}
 [data-theme=aurora] #aurora{display:block}
@@ -52,12 +70,19 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 <body>
 <script>try { if (localStorage.getItem('hb-theme') === 'aurora') document.documentElement.dataset.theme = 'aurora'; } catch (e) {}</script>
 <div id="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i></div>
+<section class="view on" id="v-today">
+<div class="vh"><div><div class="vk" id="t-date"></div><h1 class="vt" id="t-head">Today</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div>
 <div class="card" style="display:flex;align-items:center;gap:16px">
   <div style="font-size:54px;font-weight:700;letter-spacing:-2px" id="score">--</div>
   <div><div class="muted" style="font-size:13px;font-weight:600;letter-spacing:.06em">READINESS</div><div id="verdict" style="font-size:19px;font-weight:600">Loading…</div>
     <div class="sub" id="line" style="font-size:14px"></div></div>
 </div>
 <div id="rpe"></div>
+<div class="grid" id="tstats" style="margin-top:10px"></div>
+<div id="tnext"></div>
+</section>
+<section class="view" id="v-log">
+<div class="vh"><div><div class="vk">Log</div><h1 class="vt" id="l-head">Check in.</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div>
 <h2 style="display:flex;justify-content:space-between;align-items:center">Log <button onclick="openEdit()" style="background:var(--card2);border-radius:10px;height:34px;padding:0 12px;font-size:14px;color:var(--text)">Edit today</button></h2>
 <div class="grid" id="grid"></div>
 <div class="card" id="caf" style="margin-top:10px"></div>
@@ -68,6 +93,14 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
   <div style="display:flex;align-items:center;gap:10px"><span style="width:60px;font-weight:600">Mood</span><div class="row" style="flex:1" id="mood"></div></div>
   <div style="display:flex;align-items:center;gap:10px"><span style="width:60px;font-weight:600">Energy</span><div class="row" style="flex:1" id="energy"></div></div>
 </div>
+</section>
+<section class="view" id="v-music"><div class="vh"><div><div class="vk">Music</div><h1 class="vt" id="mu-head">Music</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div id="mu"></div></section>
+<section class="view" id="v-trends"><div class="vh"><div><div class="vk">Trends</div><h1 class="vt" id="tr-head">Trends</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div id="tr"></div></section>
+<section class="view" id="v-money"><div class="vh"><div><div class="vk">Money</div><h1 class="vt" id="mo-head">Money</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div id="mo"></div></section>
+<section class="view" id="v-settings"><div class="vh"><div><div class="vk">Settings</div><h1 class="vt">Your look and goals.</h1></div></div><div id="se"></div></section>
+<nav id="tabs" aria-label="Sections">
+  <button data-t="today" class="on" onclick="tab('today')">Today</button><button data-t="log" onclick="tab('log')">Log</button><button data-t="music" onclick="tab('music')">Music</button><button data-t="trends" onclick="tab('trends')">Trends</button><button data-t="money" onclick="tab('money')">Money</button>
+</nav>
 <div id="sheet" onclick="if(event.target===this)this.classList.remove('on')"><div class="in">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:18px">What did you have?</b><button onclick="$('sheet').classList.remove('on')" style="background:none;font-size:15px;color:var(--sub)">Cancel</button></div>
   <div class="grid" id="drinks"></div>
@@ -146,7 +179,134 @@ async function scale(s, n) { const res = await post('/api/rate', { scale: s, val
 async function off(t) { const res = await post('/api/off', { tag: t }); apply(res); toast(res.toast); }
 async function water() { const res = await post('/api/water', {}); D.water = res; render(); toast(res.toast, async () => { D.water = await post('/api/water', { ml: -res.glass_ml }); render(); }); }
 async function rate(id, n) { const res = await post('/api/rpe', { activity: id, rpe: n }); D.rpe_pending = D.rpe_pending.filter((p) => p.id !== id); render(); toast(res.toast); }
-async function load() { try { D = await (await fetch('/api/hub', { cache: 'no-store' })).json(); const th = (D.settings || {}).theme; if (th === 'aurora') document.documentElement.dataset.theme = 'aurora'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('hb-theme', th || ''); } catch (e) {} render(); } catch (e) { $('verdict').textContent = "Can't reach your Pi. Is Tailscale on?"; } }
+
+// ---------- tabs ----------
+let TAB = 'today';
+const LOADED = {};
+function tab(t) {
+  TAB = t; document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + t));
+  document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+  window.scrollTo(0, 0);
+  try { history.replaceState(null, '', '#' + t); } catch (e) {}
+  if (t === 'music') loadMusic(); if (t === 'trends') loadTrends(); if (t === 'money') loadMoney(); if (t === 'settings') renderSettings();
+}
+async function getj(p) { const r = await fetch(p, { cache: 'no-store' }); return r.json(); }
+const money = (v, d) => (v < 0 ? '-$' : '$') + Math.abs(v || 0).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+function renderToday() {
+  const t = D.today || {}, r = t.readiness, now = new Date();
+  $('t-date').textContent = now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  $('t-head').textContent = r ? (r.verdict + '.') : 'Good ' + (now.getHours() < 12 ? 'morning.' : now.getHours() < 18 ? 'afternoon.' : 'evening.');
+  const tile = (label, value, note) => `<div class="card"><div class="st2">${esc(label)}</div><div class="big">${value}</div><div class="st2">${note || ''}</div></div>`;
+  const sl = t.sleep || {}, hrv = t.hrv || {}, rhr = t.rhr || {}, bb = t.body_battery || {}, st = t.steps || {}, w = D.water || {};
+  const pct = (a, b) => b ? Math.min(100, Math.round(a / b * 100)) : 0;
+  $('tstats').innerHTML = [
+    tile('Sleep', esc(sl.label || '--'), sl.score ? `Score ${sl.score}` : ''),
+    tile('HRV', hrv.value != null ? `${hrv.value} <span class="st2">ms</span>` : '--', hrv.pct_vs_avg != null ? `${hrv.pct_vs_avg > 0 ? '▲' : hrv.pct_vs_avg < 0 ? '▼' : '→'} ${Math.abs(hrv.pct_vs_avg)}% vs avg` : ''),
+    tile('Resting HR', rhr.value != null ? `${rhr.value} <span class="st2">bpm</span>` : '--', rhr.vs_avg != null ? (rhr.vs_avg === 0 ? 'Right at avg' : `${Math.abs(rhr.vs_avg)} ${rhr.vs_avg < 0 ? 'below' : 'above'} avg`) : ''),
+    tile('Body Battery', bb.now != null ? bb.now : '--', bb.wake != null ? `Woke at ${bb.wake}` : ''),
+  ].join('') + `<div class="card" style="grid-column:1 / -1">
+      <div style="display:flex;justify-content:space-between"><span>Steps</span><b>${(st.today || 0).toLocaleString()} / ${(st.goal || 0).toLocaleString()}</b></div><div class="pbar"><div style="width:${pct(st.today, st.goal)}%"></div></div>
+      ${w.connected ? `<div style="display:flex;justify-content:space-between;margin-top:12px"><span>Water</span><b>${esc(w.value_label)}${w.goal_label ? ' / ' + esc(w.goal_label) : ''}</b></div><div class="pbar"><div style="width:${w.pct || 0}%;opacity:.75"></div></div>` : ''}</div>`;
+  const cal = D.calendar || {};
+  $('tnext').innerHTML = cal.next ? `<h2>Next up</h2><div class="card"><div class="st2">${cal.next.day === 'Tomorrow' ? 'Tomorrow ' : ''}${esc(cal.next.time)}</div><div style="font-weight:600;font-size:17px">${esc(cal.next.title)}</div></div>` : '';
+  const goals = [(st.today || 0) >= (st.goal || 1), !!(w.connected && w.pct >= 100), (D.logs && D.logs.counts && Object.values(D.logs.counts).some(Boolean))];
+  $('l-head').textContent = `Check in. ${goals.filter(Boolean).length} of 3 done.`;
+}
+async function loadMusic() {
+  let s = null, M = null;
+  try { s = await getj('/api/spotify/state'); } catch (e) {}
+  try { M = await getj('/api/music/stats?range=month'); } catch (e) {}
+  const sp = D.spotify || {};
+  const PLAY = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>', PAUSE = '<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>';
+  let np;
+  if (!sp.connected) np = `<div class="card"><b>Spotify isn't connected</b><div class="st2" style="margin-top:4px">Sign in once on the touch screen's Music tab.</div></div>`;
+  else if (!s || !s.active) np = `<div class="card"><b>Nothing playing</b><div class="st2" style="margin-top:4px">Start Spotify on any device and it shows up here.</div></div>`;
+  else np = `<div class="card"><div style="display:flex;gap:14px;align-items:center">
+      <div style="width:84px;height:84px;border-radius:14px;flex:none;background:var(--card2) center/cover;${s.art ? `background-image:url('${esc(s.art)}')` : ''}"></div>
+      <div style="min-width:0"><div style="font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(s.title)}</div><div class="st2">${esc(s.artist)}</div><div class="st2">${esc((s.device || {}).name || '')}</div></div></div>
+    <div style="display:flex;justify-content:center;gap:22px;margin-top:14px">
+      <button class="ctl" aria-label="Previous" onclick="spc('previous')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+      <button class="ctl main" aria-label="${s.playing ? 'Pause' : 'Play'}" onclick="spc('toggle')">${s.playing ? PAUSE : PLAY}</button>
+      <button class="ctl" aria-label="Next" onclick="spc('next')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div></div>`;
+  let stats = '';
+  if (M && M.ready && !M.installing && M.top_artists) {
+    $('mu-head').textContent = M.hours != null ? `${M.hours} hours this month.` : 'Music';
+    const maxA = Math.max(1, ...M.top_artists.map((a) => a.hours));
+    stats = `<h2>Top artists this month</h2><div class="card">${M.top_artists.map((a) => `<div class="lrow"><div style="flex:1;min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.name)}</div><div class="pbar" style="height:4px"><div style="width:${a.hours / maxA * 100}%"></div></div></div><span class="st2">${a.hours < 1 ? Math.round(a.hours * 60) + 'm' : a.hours + 'h'}</span></div>`).join('')}</div>`
+      + (M.top_tracks && M.top_tracks.length ? `<h2>Top songs</h2><div class="card">${M.top_tracks.map((t) => `<div class="lrow"><div style="min-width:0"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(t.name)}</div><div class="st2">${esc(t.artist)}</div></div><span class="st2">${t.plays} plays</span></div>`).join('')}</div>` : '');
+  } else $('mu-head').textContent = 'Music';
+  $('mu').innerHTML = np + stats;
+}
+async function spc(a) { try { await post('/api/spotify/' + a, {}); } catch (e) {} setTimeout(loadMusic, 400); }
+async function loadTrends() {
+  let G = null, R = null, Sl = null;
+  await Promise.all([getj('/api/trends/goals').then((x) => { G = x; }).catch(() => {}), getj('/api/trends/records').then((x) => { R = x; }).catch(() => {}), getj('/api/trends/sleep').then((x) => { Sl = x; }).catch(() => {})]);
+  let h = '';
+  if (G && G.goals) {
+    h += `<h2>Goals</h2><div class="card">${G.goals.map((g) => `<div style="padding:8px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span style="font-weight:600">${esc(g.name)}</span><span><b>${esc(g.value)}</b> <span class="st2">/ ${esc(g.target)}</span></span></div>
+      <div class="pbar"><div style="width:${Math.min(100, g.pct)}%;${g.ahead ? '' : 'background:var(--warn)'}"></div></div><div class="st2" style="margin-top:4px;${g.ahead ? '' : 'color:var(--warn)'}">${esc(g.note)}</div></div>`).join('')}</div>`;
+    if (G.streaks) h += `<h2>Streaks</h2><div class="grid">${G.streaks.map((s) => `<div class="card"><div class="st2">${esc(s.label)}</div><div class="big">${s.value}</div><div class="st2">${esc(s.unit)}</div></div>`).join('')}</div>`;
+  }
+  const N = (Sl && Sl.nights) || [];
+  if (N.length) {
+    const tot = N.map((n) => n.total || ['deep', 'light', 'rem'].reduce((a, k) => a + (n[k] || 0), 0)), goal = (Sl.goal_h || 8) * 3600, mx = Math.max(goal * 1.15, ...tot);
+    const avg = tot.reduce((a, b) => a + b, 0) / tot.length;
+    $('tr-head').textContent = `Averaging ${Math.floor(avg / 3600)}h ${String(Math.round(avg % 3600 / 60)).padStart(2, '0')}m of sleep.`;
+    h += `<h2>Sleep, last ${N.length} nights</h2><div class="card"><div style="position:relative;height:110px;display:flex;align-items:flex-end;gap:4px">
+      <div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:${goal / mx * 100}%;border-top:1px dashed var(--muted)"></div>
+      ${tot.map((v) => `<div style="flex:1;border-radius:4px;height:${Math.max(3, v / mx * 100)}%;background:${v >= goal ? 'var(--blue)' : 'rgba(255,255,255,.25)'}"></div>`).join('')}</div>
+      <div class="st2" style="margin-top:6px">Dashed line is your ${Sl.goal_h || 8}h goal</div></div>`;
+  }
+  if (R && R.records) h += `<h2>Personal records</h2><div class="card">${R.records.slice(0, 8).map((x) => `<div class="lrow"><div><div>${esc(x.label)}${x.new ? ' <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:var(--blue);color:var(--bg);font-weight:700">NEW</span>' : ''}</div><div class="st2">${esc(x.date_label || '')}</div></div><b>${esc(x.value)}${x.unit ? ' <span class="st2">' + esc(x.unit) + '</span>' : ''}</b></div>`).join('')}</div>`;
+  $('tr').innerHTML = h || '<div class="card">Trends appear once your watch has synced a few days.</div>';
+}
+async function loadMoney() {
+  let M; try { M = await getj('/api/money'); } catch (e) { return; }
+  let h = '';
+  const B = M.budget;
+  if (!M.actual) h += `<div class="card"><b>Budget not connected</b><div class="st2" style="margin-top:4px">Run setup-money.sh on the Pi to show Actual Budget here.</div></div>`;
+  else if (!B) h += `<div class="card"><b>Couldn't read your budget</b><div class="st2">${esc(M.budget_error || 'Is Actual running?')}</div></div>`;
+  else {
+    const left = (B.budgeted || 0) - (B.spent || 0), over = B.spent_pct != null && B.spent_pct > B.month_pct + 5;
+    $('mo-head').textContent = `${money(left)} left to spend.`;
+    h += `<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><span class="st2">${esc(B.month)}</span><span class="st2">${M.last_sync && M.last_sync.ok ? 'Synced ' + esc(M.last_sync.label) : ''}</span></div>
+      <div class="big" style="margin-top:2px">${money(B.spent)} <span class="st2">of ${money(B.budgeted)}</span></div>
+      <div class="pbar" style="height:9px;position:relative"><div style="width:${Math.min(100, B.spent_pct || 0)}%;${over ? 'background:var(--warn)' : ''}"></div><div style="position:absolute;top:-3px;width:2px;height:15px;background:var(--muted);left:calc(${Math.min(99, B.month_pct)}% - 1px)"></div></div>
+      <div class="st2" style="margin-top:6px">${over ? 'Spending is ahead of the month' : 'On pace for the month'}</div></div>
+      <h2>Categories</h2><div class="card">${(B.categories || []).map((c) => `<div style="padding:7px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span>${esc(c.name)}</span><span style="${c.left < 0 ? 'color:var(--warn)' : ''}">${c.left < 0 ? money(-c.left) + ' over' : money(c.left) + ' left'}</span></div><div class="pbar" style="height:5px"><div style="width:${Math.min(100, c.pct)}%;${c.left < 0 ? 'background:var(--warn)' : ''}"></div></div></div>`).join('') || '<div class="st2">No spending yet this month.</div>'}</div>`;
+  }
+  const W = M.subs;
+  if (W) {
+    const when = (s) => s.days == null ? '' : s.days === 0 ? 'Today' : s.days === 1 ? 'Tomorrow' : s.days < 7 ? `In ${s.days} days` : new Date(s.next + 'T12:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    h += `<h2>Subscriptions · ${money(W.monthly)} a month</h2><div class="card">${W.items.slice(0, 8).map((s) => `<div class="lrow"><div><div>${esc(s.name)}</div><div class="st2">${esc(when(s))}</div></div><span>${esc(s.symbol)}${s.price.toFixed(2)}<span class="st2"> /${esc(s.every)}</span></span></div>`).join('')}</div>`;
+  }
+  const T = D.truck;
+  if (T && T.ready && !T.empty && !T.error) {
+    const n = T.next;
+    h += `<h2>${esc(T.name || 'Vehicle')}</h2><div class="card">${n ? `<div style="font-weight:600">${esc(n.what)}</div><div class="st2" style="${n.urgency >= 2 ? 'color:var(--warn)' : ''}">${esc(n.when)}</div>` : '<div class="st2">No service due.</div>'}
+      ${T.mpg ? `<div class="st2" style="margin-top:6px">${T.mpg} mpg average${T.odometer ? ' · ' + T.odometer.toLocaleString() + ' mi' : ''}</div>` : ''}</div>`;
+  }
+  $('mo').innerHTML = h;
+}
+function renderSettings() {
+  const s = D.settings || {};
+  const seg = (k, opts) => `<div class="seg2">${opts.map(([v, l]) => `<button class="${s[k] === v ? 'on' : ''}" onclick="setS('${k}','${v}')">${l}</button>`).join('')}</div>`;
+  const tg = (k, label, hint) => `<div class="lrow"><div><div>${label}</div><div class="st2">${hint}</div></div><button class="tg ${s[k] ? 'on' : ''}" role="switch" aria-checked="${!!s[k]}" aria-label="${label}" onclick="setS('${k}',${!s[k]})"><span></span></button></div>`;
+  const step = (k, label, hint, d, unit) => `<div class="lrow"><div><div>${label}</div><div class="st2">${hint}</div></div><div style="display:flex;align-items:center;gap:8px"><button class="st" aria-label="Less" onclick="setS('${k}',${(s[k] || 0) - d})">−</button><b style="min-width:62px;text-align:center">${Number(s[k] || 0).toLocaleString()}${unit}</b><button class="st" aria-label="More" onclick="setS('${k}',${(s[k] || 0) + d})">+</button></div></div>`;
+  const aur = s.theme === 'aurora';
+  $('se').innerHTML = `<h2>Look</h2><div class="card"><div class="lrow"><div><div>Theme</div><div class="st2">Also changes the touch screen</div></div>${seg('theme', [['aurora', 'Aurora'], ['midnight', 'Classic']])}</div>
+    ${aur ? `<div class="lrow"><div><div>Motion</div><div class="st2">The drifting light</div></div>${seg('aurora_motion', [['off', 'Off'], ['gentle', 'Gentle'], ['lively', 'Lively']])}</div>${tg('aurora_tint', 'Tint follows readiness', 'Teal when ready, violet on rest days')}` : ''}</div>
+    <h2>Goals</h2><div class="card">${step('goal_steps', 'Daily steps', 'Shown on Today', 500, '')}${step('goal_strength_week', 'Strength streak', 'Days per week, Mon–Sun', 1, ' days')}</div>
+    <h2>Alerts on your phone</h2><div class="card">${tg('alert_morning', 'Morning brief', 'At your alarm')}${tg('alert_water', 'Water pace', 'Afternoon nudges')}${tg('alert_steps', 'Steps nudge', 'Early evening')}${tg('alert_overspend', 'Budget warnings', 'When a category runs over')}${tg('alert_system', 'System health', 'Disk, heat, apps down')}</div>
+    <div class="st2" style="margin:14px 2px">Everything else is in Settings on the touch screen.</div>`;
+}
+async function setS(k, v) {
+  D.settings = { ...(D.settings || {}), [k]: v };
+  if (k === 'theme') { if (v === 'aurora') document.documentElement.dataset.theme = 'aurora'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('hb-theme', v); } catch (e) {} }
+  renderSettings();
+  try { const res = await post('/api/settings', { [k]: v }); if (res.settings) { D.settings = res.settings; renderSettings(); } } catch (e) {}
+}
+async function load() { try { D = await (await fetch('/api/hub', { cache: 'no-store' })).json(); const th = (D.settings || {}).theme; if (th === 'aurora') document.documentElement.dataset.theme = 'aurora'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('hb-theme', th || ''); } catch (e) {} render(); renderToday(); if (LOADED.first !== 1) { LOADED.first = 1; const h = location.hash.slice(1); if (h && h !== 'today' && $('v-' + h)) tab(h); } } catch (e) { $('verdict').textContent = "Can't reach your Pi. Is Tailscale on?"; } }
 load(); setInterval(load, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
