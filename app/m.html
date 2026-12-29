@@ -30,9 +30,28 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 .st{width:44px;height:44px;border-radius:12px;background:var(--card2);font-size:22px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);background:#1d2a3b;border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px}
 #toast.on{display:flex}#toast button{height:40px;padding:0 16px;border-radius:10px;background:#2a3d55;font-weight:600}
+[data-theme=aurora]{--bg:#07081a;--card:rgba(255,255,255,.07);--card2:rgba(255,255,255,.1);--text:#f4f6ff;--sub:#c3c7dd;--muted:#a1a6c0;--blue:#5eead4;--warn:#fbbf24}
+#aurora{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;display:none}
+[data-theme=aurora] #aurora{display:block}
+#aurora i{position:absolute;border-radius:50%;will-change:transform}
+#aurora .a1{width:560px;height:560px;left:-220px;top:-240px;background:radial-gradient(circle,rgba(30,200,170,.42) 0%,rgba(30,200,170,0) 65%);animation:hb-d1 16s ease-in-out infinite alternate}
+#aurora .a2{width:620px;height:620px;right:-280px;bottom:-240px;background:radial-gradient(circle,rgba(140,90,250,.5) 0%,rgba(140,90,250,0) 62%);animation:hb-d2 21s ease-in-out infinite alternate}
+@keyframes hb-d1{to{transform:translate(50px,60px) scale(1.15)}}@keyframes hb-d2{to{transform:translate(-40px,-50px) scale(1.12)}}
+@keyframes hb-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+[data-theme=aurora] body{background:transparent}
+[data-theme=aurora] html,html[data-theme=aurora]{background:#07081a}
+[data-theme=aurora] .card,[data-theme=aurora] .btn{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 30px rgba(0,0,12,.35);border-radius:20px;animation:hb-rise .5s cubic-bezier(.2,.7,.2,1) both}
+[data-theme=aurora] .btn.on{background:rgba(94,234,212,.18);border-color:rgba(94,234,212,.4)}
+[data-theme=aurora] .row button.on{background:#5eead4;color:#07081a}
+[data-theme=aurora] .chips button.on{background:rgba(251,191,36,.18);color:#fbbf24}
+[data-theme=aurora] #sheet .in{background:linear-gradient(160deg,#1a1d3a,#10122a)}
+[data-theme=aurora] #toast{background:#173a3a}[data-theme=aurora] #toast button{background:#1f5a55}
+@media (prefers-reduced-motion: reduce){#aurora i,[data-theme=aurora] .card,[data-theme=aurora] .btn{animation:none}}
 </style>
 </head>
 <body>
+<script>try { if (localStorage.getItem('hb-theme') === 'aurora') document.documentElement.dataset.theme = 'aurora'; } catch (e) {}</script>
+<div id="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i></div>
 <div class="card" style="display:flex;align-items:center;gap:16px">
   <div style="font-size:54px;font-weight:700;letter-spacing:-2px" id="score">--</div>
   <div><div class="muted" style="font-size:13px;font-weight:600;letter-spacing:.06em">READINESS</div><div id="verdict" style="font-size:19px;font-weight:600">Loading…</div>
@@ -127,7 +146,7 @@ async function scale(s, n) { const res = await post('/api/rate', { scale: s, val
 async function off(t) { const res = await post('/api/off', { tag: t }); apply(res); toast(res.toast); }
 async function water() { const res = await post('/api/water', {}); D.water = res; render(); toast(res.toast, async () => { D.water = await post('/api/water', { ml: -res.glass_ml }); render(); }); }
 async function rate(id, n) { const res = await post('/api/rpe', { activity: id, rpe: n }); D.rpe_pending = D.rpe_pending.filter((p) => p.id !== id); render(); toast(res.toast); }
-async function load() { try { D = await (await fetch('/api/hub', { cache: 'no-store' })).json(); render(); } catch (e) { $('verdict').textContent = "Can't reach your Pi. Is Tailscale on?"; } }
+async function load() { try { D = await (await fetch('/api/hub', { cache: 'no-store' })).json(); const th = (D.settings || {}).theme; if (th === 'aurora') document.documentElement.dataset.theme = 'aurora'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('hb-theme', th || ''); } catch (e) {} render(); } catch (e) { $('verdict').textContent = "Can't reach your Pi. Is Tailscale on?"; } }
 load(); setInterval(load, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>

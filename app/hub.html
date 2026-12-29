@@ -31,6 +31,36 @@
 [data-theme=ember]{--bg:#140e0b;--card:#1e1612;--card2:#29201a;--line:#29201a;--line2:#3a2d24;--divider:#30251e;--text:#f6ece2;--sub:#c2b2a2;--muted:#a08f80;--faint:#574538;--hint:#84705f;--quote:#eadccd;--icon:#d8c6b4;--future:#18110d;
 --accent:#f08a3c;--accent-soft:#3a2414;--accent-mid:#55331b;--on-accent:#1a0f08;--warn-bg:#33270f;--grid:rgba(255,255,255,.06);--grid2:rgba(255,255,255,.12);--sun:#f5c46b;
 --r0:#3a2414;--r1:#6a3a1c;--r2:#a85a26;--r3:#f08a3c;--r4:#f8c08f;--good:#8ccf6a;--warn:#f5c46b;--bad:#ef6a5a}
+[data-theme=aurora]{--bg:#07081a;--card:rgba(255,255,255,.065);--card2:rgba(255,255,255,.09);--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--divider:rgba(255,255,255,.1);--text:#f4f6ff;--sub:#c3c7dd;--muted:#a1a6c0;--faint:#4b4f6e;--hint:#8a8fab;--quote:#dfe2f5;--icon:#d3d7ee;--future:rgba(255,255,255,.03);
+--accent:#5eead4;--accent-soft:rgba(94,234,212,.16);--accent-mid:rgba(94,234,212,.28);--on-accent:#07081a;--warn-bg:rgba(251,191,36,.16);--grid:rgba(255,255,255,.06);--grid2:rgba(255,255,255,.12);--sun:#fcd34d;
+--r0:#16304a;--r1:#145a5a;--r2:#14897c;--r3:#2cc3ad;--r4:#99f6e4;--good:#5eead4;--warn:#fbbf24;--bad:#fb7185;--a-teal:.42;--a-violet:.5;--a-speed:1}
+/* Aurora: moving light behind glass tiles */
+#aurora{position:absolute;inset:0;overflow:hidden;pointer-events:none;display:none;z-index:0}
+[data-theme=aurora] #aurora{display:block}
+#aurora i{position:absolute;border-radius:50%;will-change:transform;transition:opacity 4s}
+#aurora .a1{width:760px;height:760px;left:-220px;top:-380px;background:radial-gradient(circle,rgba(30,200,170,1) 0%,rgba(30,200,170,0) 65%);opacity:var(--a-teal);animation:hb-drift1 calc(16s / var(--a-speed)) ease-in-out infinite alternate}
+#aurora .a2{width:820px;height:820px;right:-300px;bottom:-460px;background:radial-gradient(circle,rgba(140,90,250,1) 0%,rgba(140,90,250,0) 62%);opacity:var(--a-violet);animation:hb-drift2 calc(21s / var(--a-speed)) ease-in-out infinite alternate}
+#aurora .a3{width:520px;height:520px;left:340px;top:140px;background:radial-gradient(circle,rgba(60,120,255,1) 0%,rgba(60,120,255,0) 65%);opacity:.22;animation:hb-drift1 calc(27s / var(--a-speed)) ease-in-out infinite alternate-reverse}
+@keyframes hb-drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,40px) scale(1.15)}}
+@keyframes hb-drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-60px,-40px) scale(1.12)}}
+@keyframes hb-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+[data-motion=off] #aurora i{animation:none}
+[data-theme=aurora] .screen{z-index:1}
+[data-theme=aurora] #s-evening,[data-theme=aurora] #s-night{z-index:2}
+[data-theme=aurora] .card,[data-theme=aurora] .tile{background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 18px 40px rgba(0,0,12,.35)}
+[data-theme=aurora] .card{border-radius:22px}
+[data-theme=aurora] .overlay>.card{background:linear-gradient(160deg,#1a1d3a,#10122a)}
+[data-theme=aurora] .screen.on .card{animation:hb-rise .55s cubic-bezier(.2,.7,.2,1) both}
+[data-theme=aurora] .screen.on .card:nth-of-type(2){animation-delay:.06s}[data-theme=aurora] .screen.on .card:nth-of-type(3){animation-delay:.12s}[data-theme=aurora] .screen.on .card:nth-of-type(4){animation-delay:.18s}[data-theme=aurora] .screen.on .card:nth-of-type(5){animation-delay:.24s}
+[data-motion=off] .screen.on .card{animation:none!important}
+[data-theme=aurora] nav{left:150px;right:150px;bottom:6px;height:50px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(14,16,38,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,12,.45);padding:4px;grid-template-columns:repeat(5,minmax(0,1fr)) 64px;gap:2px}
+[data-theme=aurora] nav button{border-top:0;border-radius:999px;font-size:16px}
+[data-theme=aurora] nav button.on{background:var(--accent);color:var(--on-accent)}
+[data-theme=aurora] .sub-tabs{border-radius:999px;border:1px solid rgba(255,255,255,.12)}
+[data-theme=aurora] .sub-tabs button{border-radius:999px}
+[data-theme=aurora] .sub-tabs button.on{background:var(--accent);color:var(--on-accent)}
+[data-theme=aurora] #mu-connect,[data-theme=aurora] #place{background:rgba(7,8,26,.96)!important}
+@media (prefers-reduced-motion: reduce){#aurora i,[data-theme=aurora] .screen.on .card{animation:none!important}}
 :root{--blue:#3987e5;--orange:#eb6834}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#000;overflow:hidden;user-select:none;cursor:none}
@@ -97,6 +127,7 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
 </head>
 <body>
 <div id="app">
+<div id="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i></div>
 
 <!-- HOME (daytime, readable from bed) -->
 <section class="screen" id="s-home" onclick="go('details')">
@@ -321,7 +352,7 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
     <div class="pane" id="ps-display">
       <div style="flex:1;display:flex;gap:12px;min-height:0">
         <section class="card set-card" style="flex:1"><div class="set-h">Theme</div>
-          <div id="sd-themes" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:10px 0 14px;border-top:1px solid var(--line)"></div>
+          <div id="sd-themes" style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px 0 12px;border-top:1px solid var(--line)"></div>
           <div class="set-row"><div class="set-l"><div>Home screen</div><div class="set-hint">What shows when nobody's touching it</div></div><div class="seg" id="sd-layout"></div></div>
           <div id="sd-steppers"></div></section>
         <section class="card set-card" style="width:440px"><div class="set-h">Night and evening</div>
@@ -560,6 +591,7 @@ function render() {
   renderPet();
   renderTruck();
   const r = readiness(), t = d.today || {};
+  auroraTint();
   const score = r ? r.score : '--', verdict = r ? r.verdict : 'Waiting for data';
   const col = r ? (VCOL[r.verdict] || '#3987e5') : 'var(--faint)';
   [['h', 'h'], ['d', 'd']].forEach(([p]) => { $(p + '-score').textContent = score; $(p + '-verdict').textContent = verdict; $(p + '-dot').style.background = col; });
@@ -1321,12 +1353,16 @@ const THEMES = [
   ['sage', 'Sage', '#eef2ec', '#fafcf8', '#5a7d3a', '#1d2a20'],
   ['graphite', 'Graphite', '#121212', '#1c1c1c', '#a3d94a', '#f2f2f2'],
   ['ember', 'Ember', '#140e0b', '#1e1612', '#f08a3c', '#f6ece2'],
+  ['aurora', 'Aurora', '#07081a', 'radial-gradient(90% 140% at 15% 0%,#0f766e,#1b1545 55%,#07081a)', '#5eead4', '#f4f6ff'],
 ];
 const LIGHT_THEMES = ['daylight', 'paper', 'sage'];
 function applySettings(st) {
   const prevFlip = S.settings && S.settings.flip;
   S.settings = st;
   document.documentElement.dataset.theme = st.theme || 'midnight';
+  document.documentElement.dataset.motion = st.aurora_motion || 'gentle';
+  $('app').style.setProperty('--a-speed', st.aurora_motion === 'lively' ? 2.2 : 1);
+  auroraTint();
   if (prevFlip !== st.flip) fit();
   if (S.data && S.data.pet) renderPet();
   if (S.view === 'settings') renderSettings();
@@ -1344,6 +1380,16 @@ function setVal(key, val) {
       refresh();
     } catch (e) { /* toast shown */ }
   }, 500);
+}
+// Aurora's light leans teal when you're ready to push and violet on rest days
+function auroraTint() {
+  const app = $('app'), st = S.settings || {}, r = S.data ? readiness() : null;
+  let teal = .42, violet = .5;
+  if (st.aurora_tint !== false && r && typeof r.score === 'number') {
+    const k = Math.max(0, Math.min(1, (r.score - 40) / 45));  // 40 or below = rest, 85+ = ready
+    teal = .2 + .4 * k; violet = .62 - .34 * k;
+  }
+  app.style.setProperty('--a-teal', teal.toFixed(2)); app.style.setProperty('--a-violet', violet.toFixed(2));
 }
 function hm2m(t) { const [h, m] = String(t || '0:0').split(':').map(Number); return h * 60 + m; }
 function m2hm(m) { m = ((m % 1440) + 1440) % 1440; return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; }
@@ -1445,7 +1491,8 @@ function renderSettings() {
       togRow('evening_screen', 'Warm evening screen', 'From evening start until bedtime'),
       togRow('home_quote', 'Daily quote on the home screen', 'Marcus Aurelius, Seneca, Epictetus'),
       togRow('flip', 'Turn the screen upside down', 'If your screen is mounted that way'),
-    ].join('');
+    ].join('') + (st.theme === 'aurora' ? `<div class="set-row"><div class="set-l"><div>Aurora motion</div><div class="set-hint">The light drifting behind the tiles</div></div><div class="seg">${segHtml('aurora_motion', [['off', 'Off'], ['gentle', 'Gentle'], ['lively', 'Lively']])}</div></div>`
+      + togRow('aurora_tint', 'Tint follows readiness', 'More teal when you\'re ready, more violet on rest days') : '');
   }
 }
 function toggleDay(i) {
