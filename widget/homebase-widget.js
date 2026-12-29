@@ -1,23 +1,71 @@
-// Homebase widget for Scriptable (iPhone)
+// Homebase widget for Scriptable (iPhone), in the Aurora look
 // Shows morning readiness, sleep, HRV, Body Battery, steps, water and budget left
 // from your Raspberry Pi. Tailscale must be connected on this iPhone.
-// Works as a small or medium home screen widget, or a lock screen widget.
+// Works as a small, medium or large home screen widget, or a lock screen widget.
 
-const FEED = "http://YOUR-PI-ADDRESS:8095/today.json"; // your Pi's Tailscale IP or name
-const TAP_URL = "http://YOUR-PI-ADDRESS:3000";         // opens Grafana when tapped
+const PI = "YOUR-PI-ADDRESS";                 // your Pi's Tailscale IP or name
+const FEED = `http://${PI}:8095/today.json`;
+const TAP_URL = `http://${PI}:8095/m`;        // opens the Homebase phone app when tapped
 
 const C = {
-  bg: Color.dynamic(new Color("#fcfcfb"), new Color("#1a1a19")),
-  text: Color.dynamic(new Color("#0b0b0b"), new Color("#f0efec")),
-  sub: Color.dynamic(new Color("#52514e"), new Color("#c3c2b7")),
-  muted: Color.dynamic(new Color("#7a7974"), new Color("#8f8e86")),
+  text: new Color("#f4f6ff"),
+  sub: new Color("#c3c7dd"),
+  muted: new Color("#a1a6c0"),
+  accent: "#5eead4",
+  warn: "#fbbf24",
 };
 const VERDICT_COLOR = {
-  "Go hard": "#0ca30c",
-  "Train as planned": "#3987e5",
-  "Keep it easy": "#e09a00",
-  "Recovery day": "#d03b3b",
+  "Go hard": "#5eead4",
+  "Train as planned": "#5eead4",
+  "Keep it easy": "#fbbf24",
+  "Recovery day": "#fb7185",
 };
+
+// near-black indigo with teal light top-left and violet bottom-right
+function auroraBackground(w) {
+  const g = new LinearGradient();
+  g.colors = [new Color("#0f4a45"), new Color("#0b0d26"), new Color("#07081a"), new Color("#2a1a5c")];
+  g.locations = [0, 0.38, 0.62, 1];
+  g.startPoint = new Point(0, 0);
+  g.endPoint = new Point(1, 1);
+  w.backgroundGradient = g;
+}
+
+// readiness ring with tick marks, like the touch screen
+function ring(score, px, color) {
+  const S = 120, ctx = new DrawContext();
+  ctx.size = new Size(S, S);
+  ctx.opaque = false;
+  ctx.respectScreenScale = true;
+  const cx = S / 2, cy = S / 2, frac = score == null ? 0 : Math.max(0, Math.min(1, score / 100));
+  for (let i = 0; i < 60; i++) {
+    const a = (i / 60) * Math.PI * 2 - Math.PI / 2, r1 = 52, r2 = i % 5 === 0 ? 58 : 56;
+    const p = new Path();
+    p.move(new Point(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1));
+    p.addLine(new Point(cx + Math.cos(a) * r2, cy + Math.sin(a) * r2));
+    ctx.addPath(p);
+    ctx.setStrokeColor(new Color("#ffffff", i / 60 < frac ? 0.85 : 0.2));
+    ctx.setLineWidth(1.6);
+    ctx.strokePath();
+  }
+  if (frac > 0) {
+    const p = new Path(), steps = Math.max(2, Math.round(frac * 90));
+    for (let i = 0; i <= steps; i++) {
+      const a = -Math.PI / 2 + (i / steps) * frac * Math.PI * 2, pt = new Point(cx + Math.cos(a) * 46, cy + Math.sin(a) * 46);
+      i === 0 ? p.move(pt) : p.addLine(pt);
+    }
+    ctx.addPath(p);
+    ctx.setStrokeColor(new Color(color));
+    ctx.setLineWidth(4);
+    ctx.strokePath();
+  }
+  ctx.setTextAlignedCenter();
+  ctx.setFont(Font.boldRoundedSystemFont(score == null ? 30 : 38));
+  ctx.setTextColor(C.text);
+  ctx.drawTextInRect(score == null ? "--" : String(score), new Rect(0, cy - 26, S, 46));
+  const img = ctx.getImage();
+  return [img, new Size(px, px)];
+}
 
 async function load() {
   const fm = FileManager.local();
@@ -58,20 +106,13 @@ function txt(stack, s, size, color, weight = "regular") {
 
 function readinessBlock(stack, d, big) {
   const r = d.readiness;
-  txt(stack, "READINESS", 10, C.muted, "semibold");
-  if (!r) {
-    txt(stack, "--", big, C.text, "bold");
-    txt(stack, "Waiting for data", 12, C.sub);
-    return;
-  }
-  txt(stack, String(r.score), big, C.text, "bold");
-  const v = stack.addStack();
-  v.centerAlignContent();
-  const dot = v.addText("● ");
-  dot.font = Font.systemFont(10);
-  dot.textColor = new Color(VERDICT_COLOR[r.verdict] || "#3987e5");
-  txt(v, r.verdict, 12, C.text, "semibold");
-  if (!r.is_today) txt(stack, "from " + r.date.slice(5).replace("-", "/"), 10, C.muted);
+  const color = r ? (VERDICT_COLOR[r.verdict] || C.accent) : C.accent;
+  const [img, size] = ring(r ? r.score : null, big, color);
+  const im = stack.addImage(img);
+  im.imageSize = size;
+  stack.addSpacer(4);
+  txt(stack, r ? r.verdict : "Waiting for data", 12, r ? C.text : C.sub, "semibold");
+  if (r && !r.is_today) txt(stack, "from " + r.date.slice(5).replace("-", "/"), 10, C.muted);
 }
 
 function row(stack, label, value, extra) {
@@ -111,7 +152,7 @@ function bar(stack, pct, color) {
   const track = new Path();
   track.addRoundedRect(new Rect(0, 0, 100, 4), 2, 2);
   ctx.addPath(track);
-  ctx.setFillColor(new Color("#8f8e86", 0.3));
+  ctx.setFillColor(new Color("#ffffff", 0.16));
   ctx.fillPath();
   const fill = new Path();
   fill.addRoundedRect(new Rect(0, 0, Math.max(4, Math.min(100, pct || 0)), 4), 2, 2);
@@ -128,7 +169,7 @@ function footer(stack, d) {
 }
 
 function smallWidget(w, d) {
-  readinessBlock(w, d, 38);
+  readinessBlock(w, d, 70);
   w.addSpacer();
   if (d.sleep?.label) txt(w, `Sleep ${d.sleep.label}`, 12, C.sub);
   if (stepsVal(d)) txt(w, `Steps ${stepsVal(d)}`, 12, C.sub);
@@ -141,8 +182,8 @@ function mediumWidget(w, d) {
   const main = w.addStack();
   const left = main.addStack();
   left.layoutVertically();
-  left.size = new Size(110, 0);
-  readinessBlock(left, d, 44);
+  left.size = new Size(104, 0);
+  readinessBlock(left, d, 84);
   left.addSpacer();
   footer(left, d);
 
@@ -173,10 +214,10 @@ function largeWidget(w, d) {
   txt(g, "TODAY'S GOALS", 10, C.muted, "semibold");
   g.addSpacer(6);
   const goals = [];
-  if (d.steps?.today != null && d.steps.goal) goals.push(["Steps", stepsVal(d), d.steps.today / d.steps.goal * 100, "#3987e5"]);
-  if (d.water) goals.push(["Water", waterVal(d), d.water.pct, "#7fb0ea"]);
+  if (d.steps?.today != null && d.steps.goal) goals.push(["Steps", stepsVal(d), d.steps.today / d.steps.goal * 100, "#5eead4"]);
+  if (d.water) goals.push(["Water", waterVal(d), d.water.pct, "#99f6e4"]);
   if (d.money?.spent_pct != null) goals.push([`${d.money.month} spending`, `${d.money.spent_pct}% · month ${d.money.pace_pct}%`, d.money.spent_pct,
-    d.money.spent_pct > d.money.pace_pct + 5 ? "#e09a00" : "#3987e5"]);
+    d.money.spent_pct > d.money.pace_pct + 5 ? "#fbbf24" : "#a78bfa"]);
   for (const [label, val, pct, color] of goals) {
     const s = g.addStack();
     s.centerAlignContent();
@@ -219,7 +260,7 @@ async function build() {
   const family = config.widgetFamily || "medium";
   const isLock = family.startsWith("accessory");
   if (!isLock) {
-    w.backgroundColor = C.bg;
+    auroraBackground(w);
     w.setPadding(14, 14, 12, 14);
   }
   w.url = TAP_URL;
