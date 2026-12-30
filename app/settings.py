@@ -43,6 +43,9 @@ def defaults():
         "goal_strength_pct": float(e("GOAL_STRENGTH_PCT", "80")),
         "goal_strength_week": float(e("GOAL_STRENGTH_WEEK", "5")),
         "goal_steps": int(e("GOAL_STEPS", "10000")),
+        "habit_supplements": 7, "habit_meditation": 4, "habit_water": 7, "habit_no_alcohol": 6,
+        "habit_steps": 5, "habit_bed": 6,
+        "year_strength": 150, "year_sleep": 200, "year_workouts": 250, "year_books": 12,
         "water_goal_oz": float(e("WATER_GOAL_OZ", "128")),
         "goal_intensity": int(e("GOAL_INTENSITY_MINUTES_WEEK", "150")),
         # Alerts (phone notifications)
@@ -90,6 +93,10 @@ RULES = {
     "goal_strength_min_pct": ("num", 0, 100), "goal_strength_pct": ("num", 0, 100),
     "goal_strength_week": ("num", 1, 7),
     "goal_steps": ("int", 1000, 50000), "water_goal_oz": ("num", 16, 300),
+    "habit_supplements": ("int", 0, 7), "habit_meditation": ("int", 0, 7), "habit_water": ("int", 0, 7),
+    "habit_no_alcohol": ("int", 0, 7), "habit_steps": ("int", 0, 7), "habit_bed": ("int", 0, 7),
+    "year_strength": ("int", 0, 366), "year_sleep": ("int", 0, 366), "year_workouts": ("int", 0, 1000),
+    "year_books": ("int", 0, 200),
     "goal_intensity": ("int", 30, 1000), "idle_return_s": ("int", 0, 3600),
     "stale_hours": ("num", 2, 48),
     "theme": ("choice", THEMES), "aurora_motion": ("choice", ["off", "gentle", "lively"]), "temp_unit": ("choice", ["F", "C"]), "pet_kind": ("choice", ["sprout", "bonsai", "cherry", "mushroom", "succulent"]), "home_layout": ("choice", ["bed", "detailed"]),
@@ -222,6 +229,12 @@ def apply():
     trends.GOAL_STEPS = s["goal_steps"]
     trends.GOAL_WATER_OZ = s["water_goal_oz"]
     trends.GOAL_INTENSITY_WEEK = s["goal_intensity"]
+    import life
+    life.HABITS.update(strength=int(s["goal_strength_week"]), supplements=s["habit_supplements"],
+                       meditation=s["habit_meditation"], water=s["habit_water"], no_alcohol=s["habit_no_alcohol"],
+                       steps=s["habit_steps"], bed=s["habit_bed"])
+    life.YEAR_GOALS.update(strength=s["year_strength"], sleep=s["year_sleep"], workouts=s["year_workouts"],
+                           books=s["year_books"])
     try:
         hub._cache.clear()
         trends._cache.clear()

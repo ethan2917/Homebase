@@ -58,6 +58,13 @@ def cached(key, seconds, fn):
 def drop_cache(*keys):
     for k in keys + (("forecast",) if "hub" in keys else ()):
         _cache.pop(k, None)
+    if "hub" in keys:  # logs changed: this week and year views depend on them too
+        try:
+            import trends
+            trends._cache.pop("life_week", None)
+            trends._cache.pop("life_year", None)
+        except Exception:  # noqa: BLE001
+            pass
 
 
 def now():
@@ -1009,6 +1016,7 @@ def hub_payload():
         "weather": safe(weather_nonblocking),
         "caffeine": safe(lambda: caffeine_info(bed.get("iso")), {}),
         "logs": safe(today_logs, {}),
+        "supps": safe(supp_state, {"items": [], "taken": {}, "done": 0}),
         "water": safe(garmin_water.today),
         "calendar": safe(gcal.agenda, {"configured": False}),
         "rpe_pending": safe(lambda: cached("rpe", 120, rpe_pending), []),
@@ -1126,3 +1134,95 @@ def forecast():
             "fall_asleep_h": FALL_ASLEEP_H, "wake_iso": wake.isoformat(), "bed_iso": bed.isoformat(),
             "slider_from": lo.isoformat(), "slider_to": hi.isoformat(), "notes": notes,
             "effort": {"label": label, "pct": pct, "minutes": round(mins_today), "usual": round(usual)}}
+
+
+# --------------------------------------------------------------------------
+# Supplements: your own list, ticked off one by one
+# --------------------------------------------------------------------------
+SUPP_SHAPES = ("capsule", "tablet", "oval", "softgel", "gummy", "powder", "drops")
+SUPP_FILE = None
+
+
+def _supp_path():
+    return os.path.join(core.REPORT_DIR, "supplements.json")
+
+
+def supp_list():
+    try:
+        with open(_supp_path()) as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return []
+
+
+def supp_save(items):
+    if not isinstance(items, list) or len(items) > 40:
+        raise ValueError("send a list of up to 40 supplements")
+    out, seen = [], set()
+    for i, s in enumerate(items):
+        name = str(s.get("name", "")).strip()[:40]
+        if not name:
+            continue
+        sid = str(s.get("id") or re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or f"s{i}")[:40]
+        while sid in seen:
+            sid += "x"
+        seen.add(sid)
+        out.append({"id": sid, "name": name, "dose": str(s.get("dose", "")).strip()[:30],
+                    "when": s.get("when") if s.get("when") in ("am", "pm", "any") else "any",
+                    "shape": s.get("shape") if s.get("shape") in SUPP_SHAPES else "capsule",
+                    "color": s.get("color") if re.fullmatch(r"#[0-9a-fA-F]{6}", str(s.get("color", ""))) else "#7cc4ff"})
+    os.makedirs(core.REPORT_DIR, exist_ok=True)
+    tmp = _supp_path() + ".tmp"
+    with open(tmp, "w") as f:
+        json.dump(out, f, indent=1)
+    os.replace(tmp, _supp_path())
+    drop_cache("hub")
+    return {"ok": True, "items": out, "toast": "Supplements saved"}
+
+
+def supps_done(e, items=None):
+    """True when every supplement on your list was taken that day (or, with no list, any was logged)."""
+    items = supp_list() if items is None else items
+    if not items:
+        return bool(e.get("items", {}).get("supplements"))
+    taken = e.get("supps", {})
+    return all(s["id"] in taken for s in items)
+
+
+def supp_state():
+    items = supp_list()
+    with _lock:
+        e = load_logs()["days"].get(log_day().isoformat(), {})
+    taken = e.get("supps", {})
+    return {"items": items, "taken": {k: hm(dt.datetime.fromisoformat(v)) for k, v in taken.items()},
+            "done": sum(1 for s in items if s["id"] in taken)}
+
+
+def supp_take(ids, undo=False):
+    items = {s["id"]: s for s in supp_list()}
+    ids = [i for i in ids if i in items]
+    if not ids:
+        raise ValueError("unknown supplement")
+    with _lock:
+        d = load_logs()
+        day = log_day()
+        e = day_entry(d, day)
+        taken = e.setdefault("supps", {})
+        for i in ids:
+            if undo:
+                taken.pop(i, None)
+            else:
+                taken.setdefault(i, now().isoformat())
+        # keep the plain "Supplements" count in step, so insights and habits keep working
+        if taken:
+            first = min(taken.values())
+            e["items"]["supplements"] = [first]
+        else:
+            e["items"].pop("supplements", None)
+        save_logs(d)
+    write_day_to_influx(day, e)
+    drop_cache("hub")
+    names = ", ".join(items[i]["name"] for i in ids[:3]) + (f" and {len(ids) - 3} more" if len(ids) > 3 else "")
+    st = supp_state()
+    return {"ok": True, "toast": f"{'Undid' if undo else 'Took'} {names} · {st['done']} of {len(st['items'])} today",
+            "supps": st, "logs": entry_summary(e)}

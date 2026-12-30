@@ -11,6 +11,9 @@ A self-hosted bedside hub for a Raspberry Pi with a small touch screen. It bring
 - **Trends.** A year heatmap, sleep and effort charts, monthly goals, habit insights that show how things like late caffeine relate to your sleep, weight from Apple Health, and a personal records wall.
 - **Fitness numbers.** VO2 max, training load (with a too-much / too-little read), race predictions, endurance score, SpO2 and breathing rate, whichever your watch records.
 - **Tomorrow forecast.** A guess at tomorrow's readiness from your recent scores, today's effort, alcohol and caffeine. Slide tonight's bedtime to see how it changes.
+- **This week and your year.** Habit dots with weekly targets (strength, supplements, meditation, water, no alcohol, steps, bed on time), your energy through the week, year-to-date numbers, the year's weeks colored by energy, and yearly goals.
+- **Supplements.** Add your own (name, dose, morning or evening, and a pill, capsule, softgel, gummy, powder or drops icon) and tick each one off.
+- **Monthly Wrapped.** Your month as swipeable cards: sleep, energy, training, steps, top artist and spending.
 - **Weekly recap.** Every Monday, a card of last week's sleep, steps, HRV, strength days, top artist and spending, which you can save or share as an image.
 - **A streak plant.** A little potted plant (sprout, bonsai, cherry blossom, mushroom or succulent) grows with your streaks and droops when they lapse. Strength training counts by the week, so rest days never break it.
 - **Music.** Spotify now playing and controls, plus listening stats built from your full Spotify streaming history.

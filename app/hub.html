@@ -299,7 +299,7 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
 <section class="screen tabbed" id="s-trends">
   <div class="body" style="flex-direction:column;gap:12px;padding-top:14px">
     <div class="sub-tabs" id="t-tabs">
-      <button data-s="year" onclick="openSub('year')">Year</button><button data-s="sleep" onclick="openSub('sleep')">Sleep</button><button data-s="effort" onclick="openSub('effort')">Effort</button><button data-s="goals" onclick="openSub('goals')">Goals</button><button data-s="habits" onclick="openSub('habits')">Habits</button><button data-s="weight" onclick="openSub('weight')">Weight</button><button data-s="records" onclick="openSub('records')">Records</button><button data-s="fitness" onclick="openSub('fitness')">Fitness</button><button data-s="week" onclick="openSub('week')">Week</button>
+      <button data-s="week" onclick="openSub('week')">Week</button><button data-s="life" onclick="openSub('life')">Year</button><button data-s="year" onclick="openSub('year')">Heatmap</button><button data-s="sleep" onclick="openSub('sleep')">Sleep</button><button data-s="effort" onclick="openSub('effort')">Effort</button><button data-s="goals" onclick="openSub('goals')">Goals</button><button data-s="habits" onclick="openSub('habits')">Habits</button><button data-s="weight" onclick="openSub('weight')">Weight</button><button data-s="records" onclick="openSub('records')">Records</button><button data-s="fitness" onclick="openSub('fitness')">Fitness</button>
     </div>
     <div class="pane" id="p-year">
       <div style="flex:1;display:flex;gap:16px;min-height:0">
@@ -320,6 +320,7 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
     <div class="pane" id="p-records"></div>
     <div class="pane" id="p-fitness"></div>
     <div class="pane" id="p-week"></div>
+    <div class="pane" id="p-life"></div>
     <div class="pane" id="p-habits">
       <div id="i-cards" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"></div>
       <div id="i-note" class="card" style="display:none;align-items:center;gap:12px;padding:14px 18px;font-size:16px"></div>
@@ -332,10 +333,11 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
   <div class="body" style="flex-direction:column;gap:12px;padding-top:14px">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <div class="sub-tabs" id="st-tabs">
-        <button data-s="general" onclick="openSet('general')">General</button><button data-s="goals" onclick="openSet('goals')">Goals &amp; alerts</button><button data-s="display" onclick="openSet('display')">Display</button><button data-s="system" onclick="openSet('system')">System</button>
+        <button data-s="general" onclick="openSet('general')">General</button><button data-s="goals" onclick="openSet('goals')">Goals &amp; alerts</button><button data-s="display" onclick="openSet('display')">Display</button><button data-s="supps" onclick="openSet('supps')">Supplements</button><button data-s="system" onclick="openSet('system')">System</button>
       </div>
       <span id="st-saved" class="muted" style="font-size:13px">Changes save instantly</span>
     </div>
+    <div class="pane" id="ps-supps"><section class="card set-card" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="set-h">Your supplements</div><div id="ps-supps-in" style="flex:1;min-height:0"></div></section></div>
     <div class="pane" id="ps-general">
       <div style="flex:1;display:flex;gap:12px;min-height:0">
         <section class="card set-card" style="flex:1"><div class="set-h">Sleep and schedule</div><div id="sg-schedule"></div>
@@ -440,6 +442,17 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
   <button data-v="settings" aria-label="Settings" onclick="go('settings')" style="display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </nav>
 <div id="toast"><span id="toast-msg"></span><button id="toast-undo">Undo</button></div>
+<div id="suppbox" class="overlay" onclick="if(event.target===this)this.classList.remove('on')" style="z-index:40;background:rgba(4,5,16,.8)">
+  <div class="card" style="width:780px;max-height:520px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;background:var(--bg)">
+    <div style="display:flex;align-items:center;gap:12px"><b id="sp-head" style="font-size:22px;flex:1">Supplements</b>
+      <button id="sp-all" onclick="takeAll()" style="height:42px;padding:0 16px;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:15px"></button>
+      <button onclick="$('suppbox').classList.remove('on')" aria-label="Close" style="width:42px;height:42px;border-radius:50%;background:var(--card2);font-size:16px">✕</button></div>
+    <div class="seg" id="sp-filter" style="align-self:flex-start"></div>
+    <div id="sp-list" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;overflow:auto"></div>
+    <div class="muted" style="font-size:12px">Tap one to mark it taken today, tap again to undo. Edit your list in Settings → Supplements.</div>
+  </div></div>
+<div id="wrapbox" class="overlay" onclick="if(event.target===this)closeWrapped()" style="background:rgba(4,5,16,.88);z-index:40"></div>
+<div id="recapbox" class="overlay" onclick="if(event.target===this)this.classList.remove('on')" style="z-index:40;background:rgba(4,5,16,.88)"><div id="recapin" style="width:900px;height:480px;display:flex"></div></div>
 <div id="cafpick" class="overlay" onclick="if(event.target===this)this.classList.remove('on')">
   <div class="card" style="width:680px;padding:18px 20px;display:flex;flex-direction:column;gap:14px">
     <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:20px;font-weight:600">What did you have?</span>
@@ -590,7 +603,7 @@ function go(v) {
   const tabbed = ['details', 'music', 'log', 'trends', 'money', 'settings'].includes(v);
   $('nav').classList.toggle('on', tabbed);
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
-  if (v === 'trends') openSub(S.sub || 'year');
+  if (v === 'trends') openSub(S.sub || 'week');
   if (v === 'money') loadMoney();
   if (v === 'music' && S.musicSub === 'stats') loadMusicStats();
   if (v === 'settings') openSet(S.setSub || 'general');
@@ -732,8 +745,15 @@ function renderLog() {
   const d = S.data, L = d.logs || { counts: {}, last: {}, off: [] }, items = d.items || {};
   const sub = { caffeine: L.last.caffeine ? `${L.caffeine_mg_today || 0} mg · last at ${L.last.caffeine}` : 'Tap to pick a drink', alcohol: L.last.alcohol ? `Last at ${L.last.alcohol}` : 'None today',
     late_meal: 'Within 3 hours of bed', supplements: L.last.supplements ? `Taken at ${L.last.supplements}` : 'Not yet', meditation: 'Breathing or stretching' };
+  const SP = d.supps || { items: [], taken: {} };
   let html = Object.keys(items).map((k) => {
     const n = L.counts[k] || 0;
+    if (k === 'supplements' && SP.items.length && window.HBC) {
+      const all = SP.done >= SP.items.length;
+      return `<button onclick="openSupps()" style="height:100px;border-radius:18px;background:${SP.done ? 'var(--accent-soft)' : 'var(--card)'};padding:12px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+        <div style="display:flex;justify-content:space-between;align-items:center;width:100%"><span style="display:flex">${HBC.tileIcons(SP, 5)}</span><span class="num" style="font-size:24px;font-weight:600;color:${SP.done ? 'var(--text)' : 'var(--faint)'}">${SP.done}/${SP.items.length}</span></div>
+        <div><div style="font-size:19px;font-weight:600">${esc(items[k])}</div><div class="muted ellip" style="font-size:13px;margin-top:2px">${esc(HBC.suppLeft(SP))}</div></div></button>`;
+    }
     return `<button onclick="${k === 'caffeine' ? 'openCaf()' : `logItem('${k}')`}" style="height:100px;border-radius:18px;background:${n ? 'var(--accent-soft)' : 'var(--card)'};padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
       <div style="display:flex;justify-content:space-between;width:100%">${svg(ICON[k], 32, 'var(--icon)')}<span class="num" style="font-size:28px;font-weight:600;color:${n ? 'var(--text)' : 'var(--faint)'}">${n}</span></div>
       <div><div style="font-size:19px;font-weight:600">${esc(items[k])}</div><div class="muted ellip" style="font-size:13px;margin-top:2px">${esc(sub[k] || '')}</div></div></button>`;
@@ -944,7 +964,7 @@ function openSub(name) {
   S.sub = name;
   document.querySelectorAll('#t-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === name));
   document.querySelectorAll('#s-trends .pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + name));
-  ({ year: () => loadYear(), sleep: loadSleep, effort: loadEffort, goals: loadGoals, habits: loadInsights, weight: () => loadWeight(), records: loadRecords, fitness: loadFitness, week: loadWeek })[name]();
+  ({ year: () => loadYear(), sleep: loadSleep, effort: loadEffort, goals: loadGoals, habits: loadInsights, weight: () => loadWeight(), records: loadRecords, fitness: loadFitness, week: loadWeekView, life: loadLife })[name]();
 }
 async function loadYear(metric) {
   S.ymetric = metric || S.ymetric || 'readiness';
@@ -1399,8 +1419,8 @@ async function loadFitness() {
     <div style="flex:1.2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0">${cards}</div>
     <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-height:0">${races}${charts}</div></div>`;
 }
-async function loadWeek() {
-  const el = $('p-week');
+async function loadWeek(target) {
+  const el = target || $('p-week');
   if (!el.innerHTML) el.innerHTML = '<div class="card sub" style="flex:1;display:flex;align-items:center;justify-content:center">Loading…</div>';
   let R; try { R = await api('/api/recap'); } catch (x) { return; }
   if (!R || R.empty) { el.innerHTML = '<div class="card sub" style="flex:1;display:flex;align-items:center;justify-content:center">Not enough data for last week yet.</div>'; return; }
@@ -1411,6 +1431,136 @@ async function loadWeek() {
     ${R.tiles.slice(0, 6).map((t) => `<div style="background:rgba(255,255,255,.06);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;min-width:0">
       <span class="muted" style="font-size:13px">${esc(t.label)}</span><span class="num ellip" style="font-size:28px;font-weight:700">${esc(t.value)}</span><span class="muted" style="font-size:12px;line-height:1.3">${esc(t.note)}</span></div>`).join('')}</div>
     <div class="muted" style="font-size:12px">Save it as an image from Trends on your phone.</div></section>`;
+}
+
+
+// ---------- supplements ----------
+function suppWhenNow() { return new Date().getHours() < 15 ? 'am' : 'pm'; }
+function openSupps() { S.spFilter = S.spFilter || 'all'; $('suppbox').classList.add('on'); drawSupps(); }
+function drawSupps() {
+  const SP = S.data.supps || { items: [], taken: {} }, w = suppWhenNow();
+  $('sp-head').textContent = `Supplements · ${SP.done} of ${SP.items.length} taken`;
+  const leftNow = SP.items.filter((x) => !(x.id in SP.taken) && (x.when === w || x.when === 'any'));
+  $('sp-all').textContent = `Take all ${w === 'am' ? 'morning' : 'evening'} ones`;
+  $('sp-all').style.display = leftNow.length ? '' : 'none';
+  $('sp-filter').innerHTML = [['all', 'All'], ['am', 'Morning'], ['pm', 'Evening']].map(([k, l]) => `<button class="${S.spFilter === k ? 'on' : ''}" onclick="S.spFilter='${k}';drawSupps()">${l}</button>`).join('');
+  $('sp-list').innerHTML = HBC.suppList(SP, S.spFilter);
+}
+if (window.HBC) HBC.onTake = async (ids, undo) => {
+  const res = await post('/api/supplements/take', { ids, undo });
+  S.data.supps = res.supps; applyLogs(res); drawSupps(); toast(res.toast);
+};
+async function takeAll() {
+  const res = await post('/api/supplements/take', { when: suppWhenNow() });
+  S.data.supps = res.supps; applyLogs(res); drawSupps();
+  toast(res.toast, async () => { const ids = res.supps.items.filter((x) => x.when === suppWhenNow() || x.when === 'any').map((x) => x.id); const r = await post('/api/supplements/take', { ids, undo: true }); S.data.supps = r.supps; applyLogs(r); drawSupps(); });
+}
+function renderSuppSettings() {
+  HBC.manager($('ps-supps-in'), (S.data.supps || {}).items || [], async (items) => {
+    const res = await post('/api/supplements/save', { items });
+    S.data.supps = { ...(S.data.supps || {}), items: res.items }; HBC._m.items = res.items.map((x) => ({ ...x })); HBC._draw(); renderLog();
+    $('st-saved').textContent = 'Saved'; setTimeout(() => { $('st-saved').textContent = 'Changes save instantly'; }, 1500);
+  });
+}
+// ---------- Week: habit dots, energy this week ----------
+function ecol(v) {
+  const st = [[0, [124, 100, 214]], [30, [240, 160, 128]], [58, [255, 217, 138]], [100, [94, 234, 212]]];
+  for (let i = 1; i < st.length; i++) if (v <= st[i][0]) { const [a, ca] = st[i - 1], [b, cb] = st[i], t = (v - a) / (b - a); return `rgb(${ca.map((c, j) => Math.round(c + (cb[j] - c) * t)).join(',')})`; }
+  return 'rgb(94,234,212)';
+}
+function habitDots(h, today, sz) {
+  return `<div style="display:flex;gap:6px">${h.dots.map((d, i) => `<span title="${'MTWTFSS'[i]}" style="width:${sz}px;height:${sz}px;border-radius:50%;box-sizing:border-box;${d === 1 ? 'background:var(--accent)' : d === 0 ? 'background:var(--card2)' : 'border:1.5px dashed var(--line)'};${i === today ? 'box-shadow:0 0 0 2px var(--accent-soft)' : ''}"></span>`).join('')}</div>`;
+}
+function energyBars(E, h) {
+  const L = 'MTWTFSS', w = 30;
+  return `<div style="width:100%;display:flex;justify-content:space-between;align-items:flex-end;height:${h + 40}px">${E.days.map((v, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:5px;justify-content:flex-end;height:100%">
+    <span class="muted" style="font-size:12px">${v ?? ''}</span>
+    ${v != null ? `<div style="width:${w}px;height:${Math.max(6, v / 100 * h)}px;border-radius:10px 10px 6px 6px;background:linear-gradient(180deg,${ecol(v)},rgba(255,255,255,.06))"></div>` : `<div style="width:${w}px;height:${h * 0.12}px;border-radius:8px;border:1.5px dashed var(--line)"></div>`}
+    <span class="muted" style="font-size:12px">${L[i]}</span></div>`).join('')}</div>`;
+}
+async function loadWeekView() {
+  const el = $('p-week');
+  if (!el.dataset.v) el.innerHTML = '<div class="card sub" style="flex:1;display:flex;align-items:center;justify-content:center">Loading…</div>';
+  let W; try { W = await api('/api/week'); } catch (x) { return; }
+  el.dataset.v = '1';
+  const E = W.energy, delta = E.avg != null && E.last_week != null ? E.avg - E.last_week : null;
+  const rows = W.habits.map((r) => `<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)">
+      <div style="flex:1;min-width:0"><div style="font-size:15px;font-weight:600">${esc(r.name)}</div><div class="muted" style="font-size:11px">${esc(r.every)}</div></div>
+      ${habitDots(r, W.today, 14)}<span class="num" style="width:40px;text-align:right;font-size:14px;font-weight:600;color:${r.met ? 'var(--accent)' : 'var(--text)'}">${r.done}/${r.target}</span></div>`).join('');
+  const banners = (W.wrapped ? `<button onclick="openWrapped('${W.wrapped.month}')" class="card" style="display:flex;align-items:center;gap:14px;padding:12px 16px;text-align:left;background:linear-gradient(135deg,rgba(15,59,58,.9),rgba(28,31,82,.9) 60%,rgba(58,31,94,.9))">
+      <span style="width:42px;height:42px;border-radius:12px;background:rgba(94,234,212,.18);display:flex;align-items:center;justify-content:center;font-size:20px">✦</span>
+      <span style="flex:1"><b style="font-size:16px">${esc(W.wrapped.name)} Wrapped is ready</b><div class="muted" style="font-size:13px">Your month in a few cards · tap to open</div></span><span class="muted" style="font-size:22px">›</span></button>` : '')
+    + `<div style="display:flex;gap:10px"><button onclick="openRecap()" class="card" style="flex:1;display:flex;align-items:center;gap:12px;padding:10px 16px;text-align:left"><span style="flex:1"><b style="font-size:15px">Last week's recap</b><div class="muted" style="font-size:12px">Sleep, steps, strength</div></span><span class="muted" style="font-size:20px">›</span></button>`
+    + (W.wrapped ? '' : `<button onclick="openWrapped()" class="card" style="flex:1;display:flex;align-items:center;gap:12px;padding:10px 16px;text-align:left"><span style="flex:1"><b style="font-size:15px">Last month's Wrapped</b><div class="muted" style="font-size:12px">Your month in cards</div></span><span class="muted" style="font-size:20px">›</span></button>`) + '</div>';
+  el.innerHTML = `<div style="flex:1;display:flex;gap:12px;min-height:0">
+    <section class="card" style="flex:1.2;padding:12px 16px;display:flex;flex-direction:column;min-height:0;overflow:hidden">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="label">HABITS THIS WEEK</span><span class="muted" style="font-size:12px">${esc(W.label)}</span></div>
+      <div style="display:flex;justify-content:flex-end;gap:6px;font-size:10px;margin:4px 50px 2px 0" class="muted">${[...'MTWTFSS'].map((d) => `<span style="width:14px;text-align:center">${d}</span>`).join('')}</div>
+      ${rows || '<div class="muted" style="padding:10px 0">Set weekly targets in Settings → Goals.</div>'}</section>
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-width:0">
+      <section class="card" style="flex:1;padding:12px 16px;display:flex;flex-direction:column;min-height:0">
+        <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="label">ENERGY THIS WEEK</span><span class="muted" style="font-size:12px">from your check-ins</span></div>
+        ${E.avg != null ? `<div style="margin-top:4px"><span class="num" style="font-size:38px;font-weight:700">${E.avg}</span> <span class="sub" style="font-size:14px">average${delta != null ? ` · ${delta >= 0 ? '▲' : '▼'} ${Math.abs(delta)} vs last week` : ''}</span></div>
+          <div style="flex:1;display:flex;align-items:flex-end;min-height:0">${energyBars(E, 110)}</div>
+          ${E.best ? `<div class="muted" style="font-size:12px">Best day ${esc(E.best.day)}${E.best.sleep ? `, after ${esc(E.best.sleep)} of sleep` : ''}</div>` : ''}`
+          : '<div class="muted" style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px">Log your energy on the Log tab to see your week here.</div>'}
+      </section>${banners}</div></div>`;
+}
+function openRecap() { $('recapbox').classList.add('on'); $('recapin').innerHTML = ''; loadWeek($('recapin')); }
+// ---------- Year: numbers, weeks by energy, yearly goals ----------
+async function loadLife() {
+  const el = $('p-life');
+  if (!el.dataset.v) el.innerHTML = '<div class="card sub" style="flex:1;display:flex;align-items:center;justify-content:center">Loading…</div>';
+  let Y; try { Y = await api('/api/year'); } catch (x) { return; }
+  el.dataset.v = '1';
+  const nums = Y.numbers.map((n) => `<div style="background:var(--accent-soft);border-radius:14px;padding:9px 12px;min-width:0"><div class="num" style="font-size:24px;font-weight:700">${esc(n.value)}</div><div class="sub ellip" style="font-size:12px">${esc(n.label)}</div></div>`).join('');
+  const cols = Math.ceil(Y.weeks.length / 4), cell = 14, gap = 3;
+  const sq = Y.weeks.map((w, i) => { const x = (i % cols) * (cell + gap), y = Math.floor(i / cols) * (cell + gap);
+    return `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="3.5" fill="${w.energy != null ? ecol(w.energy) : 'rgba(140,140,160,.16)'}" opacity="${w.future ? .35 : .92}"><title>Week of ${w.start}${w.energy != null ? ': energy ' + w.energy : ''}</title></rect>${w.now ? `<rect x="${x + .75}" y="${y + .75}" width="${cell - 1.5}" height="${cell - 1.5}" rx="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/>` : ''}`; }).join('');
+  const W = cols * (cell + gap) - gap, H = 4 * (cell + gap) - gap;
+  const goals = Y.goals.map((g) => `<div style="padding:6px 0"><div style="display:flex;justify-content:space-between;align-items:center;font-size:14px;gap:8px"><span style="font-weight:600">${esc(g.name)}</span>
+      <span style="display:flex;align-items:center;gap:8px"><span class="sub">${g.value} of ${g.target}</span>${g.can_add ? `<button onclick="addBook()" style="height:30px;padding:0 10px;border-radius:9px;background:var(--card2);font-size:13px;font-weight:600">+1</button>` : ''}</span></div>
+      <div class="bar" style="height:7px;margin-top:6px"><div style="height:7px;width:${g.pct}%;background:${g.on_track ? 'var(--accent)' : 'var(--warn)'}"></div></div>
+      <div style="font-size:12px;margin-top:3px;color:${g.on_track ? 'var(--sub)' : 'var(--warn)'}">${esc(g.note)}</div></div>`).join('');
+  el.innerHTML = `<div style="flex:1;display:flex;gap:12px;min-height:0">
+    <div style="flex:1.25;display:flex;flex-direction:column;gap:10px;min-width:0">
+      <section class="card" style="padding:12px 16px"><div style="display:flex;justify-content:space-between"><span class="label">${Y.year} IN NUMBERS</span><span class="muted" style="font-size:12px">${esc(Y.left)}</span></div>
+        <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:8px">${nums}</div></section>
+      <section class="card" style="flex:1;padding:12px 16px;display:flex;flex-direction:column;min-height:0"><div style="display:flex;justify-content:space-between"><span class="label">YOUR YEAR IN WEEKS</span><span class="muted" style="font-size:12px">colored by energy check-ins</span></div>
+        <div style="flex:1;display:flex;align-items:center;min-height:0;margin-top:6px"><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-height:100%" aria-label="Weeks of the year colored by average energy">${sq}</svg></div>
+        <div class="muted" style="display:flex;align-items:center;gap:8px;font-size:11px;margin-top:6px"><span>Drained</span><span style="width:120px;height:6px;border-radius:99px;background:linear-gradient(90deg,${ecol(0)},${ecol(30)},${ecol(58)},${ecol(100)})"></span><span>Great</span><span style="margin-left:auto">Each square is a week · outline is this week</span></div></section>
+    </div>
+    <section class="card" style="flex:.85;padding:12px 16px;display:flex;flex-direction:column;min-width:0;overflow:hidden"><div style="display:flex;justify-content:space-between"><span class="label">GOALS OF THE YEAR</span><span class="muted" style="font-size:12px">edit in Settings → Goals</span></div>
+      <div style="margin-top:4px">${goals || '<div class="muted">Set yearly goals in Settings → Goals.</div>'}</div></section></div>`;
+}
+async function addBook() { const r = await post('/api/books', { delta: 1 }); toast(r.toast, async () => { await post('/api/books', { delta: -1 }); loadLife(); }); loadLife(); }
+// ---------- Wrapped ----------
+async function openWrapped(month) {
+  const box = $('wrapbox'); box.classList.add('on');
+  box.innerHTML = '<div class="sub">Loading…</div>';
+  let R; try { R = await api('/api/wrapped' + (month ? '?month=' + month : '')); } catch (x) { box.classList.remove('on'); return; }
+  S.wrap = { R, i: 0 }; drawWrapped();
+}
+function closeWrapped() { $('wrapbox').classList.remove('on'); S.wrap = null; }
+function wrapGo(d) { if (!S.wrap) return; S.wrap.i = Math.max(0, Math.min(S.wrap.R.cards.length - 1, S.wrap.i + d)); drawWrapped(); }
+function drawWrapped() {
+  const { R, i } = S.wrap, box = $('wrapbox');
+  if (R.empty) { box.innerHTML = `<div class="card" style="padding:24px">Not enough data for ${esc(R.name)} yet.</div>`; return; }
+  const BG = ['linear-gradient(160deg,#0f3b3a,#1c1f52 55%,#3a1f5e)', 'linear-gradient(160deg,#3a1f5e,#1c1f52 55%,#0f3b3a)', 'linear-gradient(160deg,#2a2a10,#1c1f52 60%,#0f3b3a)'];
+  const card = (c, k, act) => `<div onclick="${act ? '' : `wrapGo(${k < i ? -1 : 1})`}" style="flex:none;width:${act ? 300 : 220}px;height:${act ? 430 : 330}px;border-radius:28px;background:${BG[k % 3]};border:1px solid rgba(255,255,255,.15);padding:${act ? 24 : 18}px;box-sizing:border-box;display:flex;flex-direction:column;color:#fff;${act ? '' : 'opacity:.45'};box-shadow:0 20px 60px rgba(0,0,0,.45);transition:all .3s">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.1em;color:#5eead4">${k === 0 ? esc(R.name.toUpperCase()) + ' WRAPPED · ' : ''}${esc(c.kicker)}</div>
+      <div style="font-size:${act ? 44 : 32}px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:14px">${esc(c.big)}</div>
+      <div style="font-size:${act ? 15 : 13}px;opacity:.8;margin-top:10px;line-height:1.4">${esc(c.sub)}</div><div style="flex:1"></div>
+      ${c.foot ? `<div style="font-size:13px;opacity:.7">${esc(c.foot)}</div>` : ''}</div>`;
+  const prev = i > 0 ? card(R.cards[i - 1], i - 1, false) : '<div style="width:220px"></div>';
+  const next = i < R.cards.length - 1 ? card(R.cards[i + 1], i + 1, false) : '<div style="width:220px"></div>';
+  box.innerHTML = `<div style="position:absolute;top:18px;left:50%;transform:translateX(-50%);width:300px;display:flex;gap:4px">${R.cards.map((_, k) => `<span style="flex:1;height:3px;border-radius:2px;background:${k <= i ? '#fff' : 'rgba(255,255,255,.25)'}"></span>`).join('')}</div>
+    <button onclick="closeWrapped()" aria-label="Close" style="position:absolute;top:16px;right:20px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;font-size:18px">✕</button>
+    <div data-noswipe style="display:flex;align-items:center;gap:22px">${prev}${card(R.cards[i], i, true)}${next}</div>
+    <div style="position:absolute;bottom:20px;left:0;right:0;text-align:center;font-size:13px;color:rgba(255,255,255,.6)">Tap the side cards or swipe · save it as an image from Trends on your phone</div>`;
+  let x0 = null; const row = box.querySelector('[data-noswipe]');
+  row.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
+  row.ontouchend = (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) wrapGo(dx < 0 ? 1 : -1); x0 = null; };
 }
 // ---------- Your Spotify stats ----------
 function openMusic(name) {
@@ -1559,7 +1709,7 @@ function openSet(name) {
   S.setSub = name;
   document.querySelectorAll('#st-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === name));
   document.querySelectorAll('#s-settings .pane').forEach((p) => p.classList.toggle('on', p.id === 'ps-' + name));
-  if (name === 'system') loadStatus(); else renderSettings();
+  if (name === 'system') loadStatus(); else if (name === 'supps') renderSuppSettings(); else renderSettings();
 }
 function renderSettings() {
   const st = S.settings; if (!st) return;
@@ -1589,6 +1739,14 @@ function renderSettings() {
       stepRow('goal_steps', 'Steps per day', 'Goals shows your monthly average', 500, 2000, 30000, n),
       stepRow('water_goal_oz', 'Water minimum', 'Per day, synced with Garmin', 8, 32, 256, (v) => `${Math.round(v)} oz`),
       stepRow('goal_intensity', 'Intensity minutes', 'Per week, vigorous counts double', 10, 30, 600, (v) => `${v} min`),
+      '<div class="label" style="margin:14px 0 4px">HABITS THIS WEEK · days per week, 0 hides it</div>',
+      ...[['habit_supplements', 'Supplements'], ['habit_meditation', 'Meditation'], ['habit_water', 'Water goal'], ['habit_no_alcohol', 'No alcohol'], ['habit_steps', 'Steps goal'], ['habit_bed', 'Bed on time']]
+        .map(([k, l]) => stepRow(k, l, 'Target days, Monday to Sunday', 1, 0, 7, (v) => (v >= 7 ? 'Every day' : v ? `${v} days` : 'Hidden'))),
+      '<div class="label" style="margin:14px 0 4px">GOALS OF THE YEAR · 0 hides it</div>',
+      stepRow('year_strength', 'Strength days', 'This calendar year', 10, 0, 366, n),
+      stepRow('year_workouts', 'Workouts', 'Any activity your watch records', 10, 0, 1000, n),
+      stepRow('year_sleep', 'Nights at sleep goal', 'Within a few minutes of your goal', 10, 0, 366, n),
+      stepRow('year_books', 'Books', 'Add one with +1 on Trends → Year', 1, 0, 200, n),
     ].join('');
     $('sa-alerts').innerHTML = [
       togRow('alert_morning', 'Morning readiness', 'When your watch syncs after waking'),

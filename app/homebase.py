@@ -1487,6 +1487,17 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 with open(os.path.join(APP_DIR, name), "rb") as f:
                     extra = {"Service-Worker-Allowed": "/"} if name == "sw.js" else None
                     return self._send(200, f.read(), ctype, extra)
+            if path in ("/api/week", "/api/year", "/api/wrapped"):
+                import life
+                import trends
+                if path == "/api/week":
+                    return self._send(200, trends.cached("life_week", 300, life.week_view))
+                if path == "/api/year":
+                    return self._send(200, trends.cached("life_year", 900, life.year_view))
+                ym = (urllib.parse.parse_qs(url.query or "").get("month") or [""])[0]
+                return self._send(200, trends.cached(f"wrapped_{ym}", 3600, lambda: life.wrapped_view(ym or None)))
+            if path == "/api/supplements":
+                return self._send(200, hub.supp_state())
             if path == "/api/forecast":
                 return self._send(200, hub.cached("forecast", 120, hub.forecast))
             if path == "/api/push":
@@ -1582,7 +1593,17 @@ class QuietHandler(SimpleHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path.rstrip("/")
         try:
             b = self._json_body()
-            if path == "/api/push/subscribe":
+            if path == "/api/supplements/take":
+                ids = b.get("ids") or ([b["id"]] if b.get("id") else [])
+                if b.get("when"):
+                    ids = [s["id"] for s in hub.supp_list() if s["when"] in (b["when"], "any")]
+                res = hub.supp_take(ids, undo=bool(b.get("undo")))
+            elif path == "/api/supplements/save":
+                res = hub.supp_save(b.get("items"))
+            elif path == "/api/books":
+                import life
+                res = life.add_book(int(b.get("delta", 1)))
+            elif path == "/api/push/subscribe":
                 import webpush
                 res = webpush.subscribe(b.get("sub"), b.get("device", ""))
             elif path == "/api/push/unsubscribe":
@@ -1655,10 +1676,11 @@ def wire_modules():
     import monthly
     import settings
     import truck
+    import life
     import webpush
     import weight
     import ysp
-    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush):
+    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life):
         m.core = me
     try:
         settings.apply()

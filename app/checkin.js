@@ -191,6 +191,76 @@
       <path d="M0 224 Q100 208 200 224 T400 218 V260 H0Z" fill="#11143a"/></svg>`;
   };
 
+
+  // ---------- supplements ----------
+  HB.SHAPES = ['capsule', 'tablet', 'oval', 'softgel', 'gummy', 'powder', 'drops'];
+  HB.COLORS = ['#f4f4f8', '#ffcf5a', '#f2a33a', '#ff8f8f', '#c99bff', '#7cc4ff', '#5eead4', '#8a5a3c'];
+  HB.pill = function (kind, col, s) {
+    s = s || 40; col = col || '#7cc4ff';
+    const g = {
+      capsule: `<g transform="rotate(-35 32 32)"><rect x="12" y="22" width="40" height="20" rx="10" fill="#f4f4f8"/><path d="M32 22 h10 a10 10 0 0 1 0 20 h-10z" fill="${col}"/><rect x="16" y="25" width="12" height="4" rx="2" fill="#fff" opacity=".7"/></g>`,
+      tablet: `<circle cx="32" cy="32" r="18" fill="${col}"/><circle cx="32" cy="32" r="18" fill="none" stroke="#000" stroke-opacity=".12" stroke-width="2"/><line x1="20" y1="32" x2="44" y2="32" stroke="#000" stroke-opacity=".22" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="26" cy="25" rx="6" ry="3" fill="#fff" opacity=".45"/>`,
+      softgel: `<ellipse cx="32" cy="32" rx="20" ry="13" transform="rotate(-30 32 32)" fill="${col}" opacity=".92"/><ellipse cx="26" cy="27" rx="7" ry="3" transform="rotate(-30 26 27)" fill="#fff" opacity=".55"/>`,
+      oval: `<rect x="14" y="22" width="36" height="20" rx="10" transform="rotate(-20 32 32)" fill="${col}"/><line x1="32" y1="22" x2="32" y2="42" transform="rotate(-20 32 32)" stroke="#000" stroke-opacity=".2" stroke-width="2"/>`,
+      gummy: `<path d="M22 46 c-6 0-7-8-4-12 c-4-4-2-12 4-12 c0-6 6-8 10-5 c4-3 10-1 10 5 c6 0 8 8 4 12 c3 4 2 12-4 12z" fill="${col}"/><circle cx="27" cy="28" r="2" fill="#000" opacity=".35"/><circle cx="37" cy="28" r="2" fill="#000" opacity=".35"/>`,
+      powder: `<path d="M16 30 h26 a2 2 0 0 1 2 2 v2 a12 12 0 0 1-12 12 h-4 a12 12 0 0 1-12-12 v-2 a2 2 0 0 1 2-2z" fill="#d8dbe6"/><path d="M18 30 q12-10 24 0z" fill="${col}"/><rect x="42" y="31" width="14" height="5" rx="2.5" fill="#d8dbe6"/>`,
+      drops: `<path d="M32 12 c8 12 14 19 14 26 a14 14 0 0 1-28 0 c0-7 6-14 14-26z" fill="${col}"/><ellipse cx="27" cy="37" rx="3" ry="6" fill="#fff" opacity=".45"/>`,
+    }[kind] || '';
+    return `<svg width="${s}" height="${s}" viewBox="0 0 64 64" aria-hidden="true" style="flex:none">${g}</svg>`;
+  };
+  const WHEN = { am: 'Morning', pm: 'Evening', any: 'Any time' };
+  // the tick-off list. st = {items, taken:{id: time}}; onTake(ids, undo)
+  HB.suppList = function (st, filter) {
+    const items = st.items.filter((x) => !filter || filter === 'all' || x.when === filter || x.when === 'any');
+    return items.map((x) => { const on = x.id in st.taken;
+      return `<button class="hbs-item ${on ? 'on' : ''}" onclick="HBC._take('${x.id}',${on})" aria-pressed="${on}">${HB.pill(x.shape, x.color, 40)}
+        <span class="hbs-txt"><b>${esc(x.name)}</b><span>${esc([x.dose, on ? 'taken ' + st.taken[x.id] : WHEN[x.when]].filter(Boolean).join(' · '))}</span></span>
+        <span class="hbs-check">${on ? '✓' : ''}</span></button>`; }).join('');
+  };
+  HB.onTake = null;
+  HB._take = (id, on) => { if (HB.onTake) HB.onTake([id], on); };
+  HB.tileIcons = function (st, n) {
+    return st.items.slice(0, n || 5).map((x) => `<span class="hbs-dot" style="${x.id in st.taken ? '' : 'opacity:.35'}">${HB.pill(x.shape, x.color, 24)}</span>`).join('');
+  };
+  HB.suppLeft = function (st) {
+    const left = st.items.filter((x) => !(x.id in st.taken));
+    if (!st.items.length) return 'Add yours in Settings';
+    if (!left.length) return 'All done today';
+    const names = left.slice(0, 2).map((x) => x.name.split(' ')[0]);
+    return `${names.join(' and ')}${left.length > 2 ? ` and ${left.length - 2} more` : ''} left`;
+  };
+  // ---------- supplement manager (settings) ----------
+  // HB.manager(el, items, onSave(items)) - list with edit/delete/reorder plus an add/edit form
+  HB.manager = function (el, items, onSave) {
+    const M = { el, items: items.map((x) => ({ ...x })), onSave, edit: null };
+    HB._m = M; draw();
+  };
+  function draw() {
+    const M = HB._m, f = M.edit;
+    const list = M.items.map((x, i) => `<div class="hbm-row">${HB.pill(x.shape, x.color, 34)}
+      <div class="hbs-txt" style="flex:1"><b>${esc(x.name)}</b><span>${esc([x.dose, WHEN[x.when]].filter(Boolean).join(' · '))}</span></div>
+      <button class="hbm-b" aria-label="Move up" onclick="HBC._mv(${i},-1)" ${i ? '' : 'disabled'}>↑</button><button class="hbm-b" aria-label="Move down" onclick="HBC._mv(${i},1)" ${i < M.items.length - 1 ? '' : 'disabled'}>↓</button>
+      <button class="hbm-b" onclick="HBC._ed(${i})">Edit</button></div>`).join('') || '<div class="hbm-empty">No supplements yet. Add your first one.</div>';
+    const form = f ? `<div class="hbm-form">
+      <b style="font-size:17px">${f.i == null ? 'Add a supplement' : 'Edit supplement'}</b>
+      <label>Name<input id="hbm-name" maxlength="40" value="${esc(f.name)}" placeholder="Vitamin D3" oninput="HBC._m.edit.name=this.value"></label>
+      <div style="display:flex;gap:10px;align-items:flex-end"><label style="flex:1;min-width:0">Dose<input maxlength="30" value="${esc(f.dose)}" placeholder="2,000 IU" oninput="HBC._m.edit.dose=this.value"></label>
+        <div style="flex:1.1;min-width:0;display:flex;flex-direction:column;gap:5px">When<div class="hbm-seg">${['am', 'pm', 'any'].map((w) => `<button class="${f.when === w ? 'on' : ''}" onclick="HBC._set('when','${w}')">${{ am: 'AM', pm: 'PM', any: 'Any' }[w]}</button>`).join('')}</div></div></div>
+      <div>Looks like<div class="hbm-shapes">${HB.SHAPES.map((k) => `<button class="${f.shape === k ? 'on' : ''}" onclick="HBC._set('shape','${k}')" aria-label="${k}">${HB.pill(k, f.color, 34)}<span>${k[0].toUpperCase() + k.slice(1)}</span></button>`).join('')}</div></div>
+      <div class="hbm-colors">${HB.COLORS.map((c) => `<button class="${f.color === c ? 'on' : ''}" style="background:${c}" onclick="HBC._set('color','${c}')" aria-label="Color ${c}"></button>`).join('')}</div>
+      <div style="display:flex;gap:8px;margin-top:auto">${f.i != null ? '<button class="hbm-btn danger" onclick="HBC._del()">Delete</button>' : ''}<button class="hbm-btn" onclick="HBC._m.edit=null;HBC._draw()">Cancel</button><button class="hbm-btn primary" onclick="HBC._ok()">Save</button></div></div>`
+      : `<button class="hbm-btn primary" style="align-self:flex-start;flex:none" onclick="HBC._ed(null)">+ Add a supplement</button>`;
+    M.el.innerHTML = `<div class="hbm"><div class="hbm-list">${list}</div>${form}</div>`;
+  }
+  HB._draw = draw;
+  HB._ed = (i) => { const M = HB._m; M.edit = i == null ? { i: null, name: '', dose: '', when: 'am', shape: 'capsule', color: '#7cc4ff' } : { i, ...M.items[i] }; draw(); const n = document.getElementById('hbm-name'); if (n && i == null) n.focus(); };
+  HB._set = (k, v) => { HB._m.edit[k] = v; draw(); };
+  HB._mv = (i, d) => { const a = HB._m.items, j = i + d; [a[i], a[j]] = [a[j], a[i]]; HB._m.onSave(a); draw(); };
+  HB._del = () => { const M = HB._m; M.items.splice(M.edit.i, 1); M.edit = null; M.onSave(M.items); draw(); };
+  HB._ok = () => { const M = HB._m, f = M.edit; if (!f.name.trim()) return;
+    const x = { id: f.id, name: f.name.trim(), dose: f.dose.trim(), when: f.when, shape: f.shape, color: f.color };
+    if (f.i == null) M.items.push(x); else M.items[f.i] = x; M.edit = null; M.onSave(M.items); draw(); };
+
   // Render into el only when something changed and nobody is dragging, so refreshes don't reset a slider
   HB.dragging = false;
   addEventListener('pointerdown', (e) => { if (e.target.closest && e.target.closest('.hbc,.hbf')) HB.dragging = true; }, true);
@@ -234,6 +304,25 @@
   .hbf-bar{height:8px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:8px;overflow:hidden}.hbf-bar div{height:100%;border-radius:99px;background:linear-gradient(90deg,rgba(150,120,240,.3),rgba(150,120,240,.95))}
   .hbf.compact .hbf-n{font-size:36px}
   .hbf-empty{font-size:14px;opacity:.7;padding:14px}
+
+  .hbs-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:16px;background:rgba(140,140,160,.1);border:1px solid rgba(140,140,160,.2);color:inherit;text-align:left;width:100%;font:inherit;min-height:60px}
+  .hbs-item.on{background:rgba(94,234,212,.16);border-color:rgba(94,234,212,.45)}
+  .hbs-txt{display:flex;flex-direction:column;min-width:0;flex:1}.hbs-txt b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.hbs-txt span{font-size:12px;opacity:.65}
+  .hbs-check{width:28px;height:28px;border-radius:50%;flex:none;border:2px solid rgba(140,140,160,.4);display:flex;align-items:center;justify-content:center;font-weight:700}
+  .hbs-item.on .hbs-check{background:#5eead4;border-color:#5eead4;color:#07081a}
+  .hbs-dot{width:32px;height:32px;margin-right:-9px;border-radius:50%;background:rgba(20,22,50,.9);border:2px solid rgba(255,255,255,.08);display:inline-flex;align-items:center;justify-content:center}
+  .hbm{display:flex;gap:14px;height:100%;min-height:0}.hbm-list{flex:1;overflow:auto;min-width:0}
+  .hbm-row{display:flex;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid rgba(140,140,160,.18)}
+  .hbm-b{height:34px;min-width:34px;padding:0 10px;border-radius:10px;background:rgba(140,140,160,.15);color:inherit;font:inherit;font-size:13px;border:0}.hbm-b:disabled{opacity:.3}
+  .hbm-empty{opacity:.6;padding:12px 2px}
+  .hbm-form{width:340px;flex:none;display:flex;flex-direction:column;gap:10px;font-size:12px;opacity:1}
+  .hbm-form label{display:flex;flex-direction:column;gap:5px;opacity:.95}
+  .hbm-form input{height:42px;border-radius:12px;border:1px solid rgba(140,140,160,.3);background:rgba(140,140,160,.1);color:inherit;font:inherit;font-size:15px;padding:0 12px}
+  .hbm-seg{display:flex;padding:3px;border-radius:12px;background:rgba(140,140,160,.12)}.hbm-seg button{flex:1;height:36px;border-radius:9px;border:0;background:none;color:inherit;font:inherit;font-size:13px}.hbm-seg button.on{background:#5eead4;color:#07081a;font-weight:600}
+  .hbm-shapes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:5px}.hbm-shapes button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:12px;border:1.5px solid transparent;background:rgba(140,140,160,.1);color:inherit;font:inherit;font-size:11px}.hbm-shapes button.on{border-color:#5eead4;background:rgba(94,234,212,.14)}
+  .hbm-colors{display:flex;gap:9px;flex-wrap:wrap}.hbm-colors button{width:30px;height:30px;border-radius:50%;border:0}.hbm-colors button.on{box-shadow:0 0 0 3px rgba(0,0,0,.4),0 0 0 5px #fff}
+  .hbm-btn{flex:1;height:44px;padding:0 16px;border-radius:12px;border:0;background:rgba(140,140,160,.15);color:inherit;font:inherit;font-size:15px}.hbm-btn.primary{background:#5eead4;color:#07081a;font-weight:600}.hbm-btn.danger{color:#ff8f8f}
+  @media (max-width:600px){.hbm{flex-direction:column}.hbm-form{width:auto}.hbm-list{overflow:visible}}
   @media (prefers-reduced-motion: reduce){.hbf-star{animation:none}}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 })();

@@ -136,6 +136,14 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
       <button onclick="closeEdit()" style="height:36px;padding:0 14px;border-radius:10px;background:var(--blue);font-weight:600">Done</button></div>
     <div id="elist" style="overflow-y:auto"></div>
   </div></div>
+<div id="spsheet" onclick="if(event.target===this)this.classList.remove('on')" style="position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:30" data-noswipe>
+  <div style="background:#12142e;width:100%;border-radius:22px 22px 0 0;padding:12px 16px calc(env(safe-area-inset-bottom) + 16px);max-height:85vh;display:flex;flex-direction:column;gap:10px;border-top:1px solid rgba(255,255,255,.12)">
+    <div style="width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.25);align-self:center"></div>
+    <div style="display:flex;align-items:center"><b style="font-size:19px;flex:1">Supplements</b><span class="st2" id="sp-count"></span></div>
+    <button id="sp-all" onclick="takeAll()" style="height:46px;border-radius:14px;background:var(--acc, var(--blue));color:#07081a;font-weight:600"></button>
+    <div id="sp-list" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto"></div>
+    <div class="st2" style="text-align:center;font-size:12px">Manage your list in Settings (the gear)</div>
+  </div></div>
 <div id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
 <script>
 const $ = (id) => document.getElementById(id);
@@ -160,6 +168,13 @@ function render() {
   const w = D.water || {};
   g += `<button class="btn" onclick="water()"><span class="n" style="font-size:19px">${w.connected ? esc(w.value_label) + (w.goal_label ? ` <span class="muted" style="font-size:14px;font-weight:500">/ ${esc(w.goal_label)}</span>` : '') : ''}</span><span style="font-weight:600">Water ${w.glass_label ? '+' + esc(w.glass_label) : ''}</span></button>`;
   $('grid').innerHTML = g;
+  const SP = D.supps || { items: [] };
+  if (SP.items.length && window.HBC) {
+    const b = [...$('grid').children].find((x) => (x.getAttribute('onclick') || '').includes("'supplements'"));
+    if (b) { b.setAttribute('onclick', 'openSupps()'); b.classList.toggle('on', SP.done > 0);
+      b.innerHTML = `<span class="n" style="display:flex;justify-content:space-between;align-items:center;width:100%"><span style="display:flex">${HBC.tileIcons(SP, 4)}</span><span>${SP.done}/${SP.items.length}</span></span><span style="font-weight:600">Supplements</span>`; }
+  }
+  if ($('spsheet') && $('spsheet').classList.contains('on')) drawSupps();
   const c = D.caffeine || {};
   $('caf').innerHTML = `<b>Caffeine:</b> ${c.now_mg ?? 0} mg now, ${c.bedtime_mg ?? 0} mg at bedtime. <span style="color:${c.past_cutoff ? 'var(--warn)' : 'var(--sub)'}">${c.past_cutoff ? 'Past your cutoff tonight.' : `Last cup by ${esc(c.cutoff)}.`}</span>`;
   $('off').innerHTML = Object.keys(D.off_tags).map((k) => `<button class="${L.off.includes(k) ? 'on' : ''}" onclick="off('${k}')">${esc(D.off_tags[k])}</button>`).join('');
@@ -271,9 +286,11 @@ async function loadTrends() {
   try { await loadTrends2(); } catch (e) { $('tr').innerHTML = `<div class="card">Couldn't show trends: ${esc(e.message || e)}</div>`; }
 }
 async function loadTrends2() {
-  let G = null, R = null, Sl = null, F = null;
-  await Promise.all([getj('/api/trends/fitness').then((x) => { F = x; }).catch(() => {}), getj('/api/trends/goals').then((x) => { G = x; }).catch(() => {}), getj('/api/trends/records').then((x) => { R = x; }).catch(() => {}), getj('/api/trends/sleep').then((x) => { Sl = x; }).catch(() => {})]);
+  let G = null, R = null, Sl = null, F = null, W = null, Y = null;
+  await Promise.all([getj('/api/week').then((x) => { W = x; }).catch(() => {}), getj('/api/year').then((x) => { Y = x; }).catch(() => {}), getj('/api/trends/fitness').then((x) => { F = x; }).catch(() => {}), getj('/api/trends/goals').then((x) => { G = x; }).catch(() => {}), getj('/api/trends/records').then((x) => { R = x; }).catch(() => {}), getj('/api/trends/sleep').then((x) => { Sl = x; }).catch(() => {})]);
   let h = '';
+  if (W) h += weekHtml(W);
+  if (Y) h += yearHtml(Y);
   if (G && G.goals) {
     h += `<h2>Goals</h2><div class="card">${G.goals.map((g) => `<div style="padding:8px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span style="font-weight:600">${esc(g.name)}</span><span><b>${esc(g.value)}</b> <span class="st2">/ ${esc(g.target)}</span></span></div>
       <div class="pbar"><div style="width:${Math.min(100, g.pct)}%;${g.ahead ? '' : 'background:var(--warn)'}"></div></div><div class="st2" style="margin-top:4px;${g.ahead ? '' : 'color:var(--warn)'}">${esc(g.note)}</div></div>`).join('')}</div>`;
@@ -320,6 +337,87 @@ async function loadForecast(force) {
   let f; try { f = await getj('/api/forecast'); } catch (e) { return; }
   HBC.mount($('tfc'), JSON.stringify([f.score, f.bed_iso, f.other, f.effort && f.effort.label]), HBC.forecast(f, true), HBC.initForecasts);
   const fc = $('tfc').querySelector('.hbf'); if (fc) fc.style.flex = '1';
+}
+// ---------- supplements ----------
+function suppWhenNow() { return new Date().getHours() < 15 ? 'am' : 'pm'; }
+function openSupps() { const s = $('spsheet'); s.classList.add('on'); s.style.display = 'flex'; drawSupps(); }
+function drawSupps() {
+  const SP = D.supps || { items: [], taken: {} }, w = suppWhenNow();
+  $('sp-count').textContent = `${SP.done} of ${SP.items.length} today`;
+  const left = SP.items.filter((x) => !(x.id in SP.taken) && (x.when === w || x.when === 'any'));
+  $('sp-all').textContent = `Take all ${w === 'am' ? 'morning' : 'evening'} ones`; $('sp-all').style.display = left.length ? '' : 'none';
+  $('sp-list').innerHTML = HBC.suppList(SP, 'all');
+}
+document.addEventListener('click', (e) => { const s = $('spsheet'); if (s && e.target === s) { s.classList.remove('on'); s.style.display = 'none'; } });
+if (window.HBC) HBC.onTake = async (ids, undo) => { const res = await post('/api/supplements/take', { ids, undo }); D.supps = res.supps; apply(res); drawSupps(); toast(res.toast); };
+async function takeAll() {
+  const res = await post('/api/supplements/take', { when: suppWhenNow() }); D.supps = res.supps; apply(res); drawSupps();
+  toast(res.toast, async () => { const ids = D.supps.items.filter((x) => x.when === suppWhenNow() || x.when === 'any').map((x) => x.id); const r = await post('/api/supplements/take', { ids, undo: true }); D.supps = r.supps; apply(r); drawSupps(); });
+}
+// ---------- week, year, Wrapped ----------
+function ecol(v) {
+  const st = [[0, [124, 100, 214]], [30, [240, 160, 128]], [58, [255, 217, 138]], [100, [94, 234, 212]]];
+  for (let i = 1; i < st.length; i++) if (v <= st[i][0]) { const [a, ca] = st[i - 1], [b, cb] = st[i], t = (v - a) / (b - a); return `rgb(${ca.map((c, j) => Math.round(c + (cb[j] - c) * t)).join(',')})`; }
+  return 'rgb(94,234,212)';
+}
+function weekHtml(W) {
+  const E = W.energy, d = E.avg != null && E.last_week != null ? E.avg - E.last_week : null, L = 'MTWTFSS';
+  let h = '';
+  if (W.wrapped) h += `<button onclick="openWrapped('${W.wrapped.month}')" class="card" style="width:100%;display:flex;align-items:center;gap:12px;text-align:left;margin-bottom:10px;background:linear-gradient(135deg,#0f3b3a,#1c1f52 60%,#3a1f5e)"><span style="width:40px;height:40px;border-radius:12px;background:rgba(94,234,212,.18);display:flex;align-items:center;justify-content:center">✦</span><span style="flex:1"><b>${esc(W.wrapped.name)} Wrapped is ready</b><div class="st2">Tap to open</div></span><span class="st2">›</span></button>`;
+  h += `<h2>Energy this week${E.avg != null ? ` · ${E.avg} avg${d != null ? ` ${d >= 0 ? '▲' : '▼'}${Math.abs(d)}` : ''}` : ''}</h2><div class="card">${E.avg == null ? '<div class="st2">Log your energy on the Log tab to see your week.</div>' :
+    `<div style="display:flex;justify-content:space-between;align-items:flex-end;height:120px">${E.days.map((v, i) => `<div style="display:flex;flex-direction:column;align-items:center;gap:4px;justify-content:flex-end;height:100%"><span class="st2" style="font-size:11px">${v ?? ''}</span>${v != null ? `<div style="width:26px;height:${Math.max(5, v * 0.8)}px;border-radius:9px 9px 5px 5px;background:linear-gradient(180deg,${ecol(v)},rgba(255,255,255,.06))"></div>` : '<div style="width:26px;height:10px;border-radius:7px;border:1.5px dashed rgba(255,255,255,.2)"></div>'}<span class="st2" style="font-size:11px">${L[i]}</span></div>`).join('')}</div>`}</div>`;
+  h += `<h2>Habits · ${W.on_track} of ${W.habits.length} on track</h2><div class="card">${W.habits.map((r) => `<div class="lrow" style="gap:8px"><div style="min-width:0;flex:1"><div style="font-weight:600">${esc(r.name)}</div><div class="st2" style="font-size:11px">${esc(r.every)}</div></div>
+    <div style="display:flex;gap:5px">${r.dots.map((x, i) => `<span style="width:13px;height:13px;border-radius:50%;box-sizing:border-box;${x === 1 ? 'background:var(--acc, var(--blue))' : x === 0 ? 'background:rgba(255,255,255,.12)' : 'border:1.5px dashed rgba(255,255,255,.22)'};${i === W.today ? 'box-shadow:0 0 0 2px rgba(94,234,212,.35)' : ''}"></span>`).join('')}</div>
+    <b style="width:36px;text-align:right;${r.met ? 'color:var(--acc, var(--blue))' : ''}">${r.done}/${r.target}</b></div>`).join('') || '<div class="st2">Set weekly targets in Settings on the touch screen.</div>'}</div>`;
+  return h;
+}
+function yearHtml(Y) {
+  const cols = Math.ceil(Y.weeks.length / 4), c = 14, g = 3;
+  const sq = Y.weeks.map((w, i) => { const x = (i % cols) * (c + g), y = Math.floor(i / cols) * (c + g);
+    return `<rect x="${x}" y="${y}" width="${c}" height="${c}" rx="3.5" fill="${w.energy != null ? ecol(w.energy) : 'rgba(255,255,255,.1)'}" opacity="${w.future ? .35 : .92}"/>${w.now ? `<rect x="${x + .75}" y="${y + .75}" width="${c - 1.5}" height="${c - 1.5}" rx="3.5" fill="none" stroke="#fff" stroke-width="1.5"/>` : ''}`; }).join('');
+  return `<h2>${Y.year} in numbers · ${esc(Y.left)}</h2><div class="grid">${Y.numbers.map((n) => `<div class="card" style="background:linear-gradient(160deg,rgba(94,234,212,.14),rgba(94,234,212,.04))"><div class="big">${esc(n.value)}</div><div class="st2">${esc(n.label)}</div></div>`).join('')}</div>
+    <h2>Your year in weeks</h2><div class="card"><svg viewBox="0 0 ${cols * (c + g) - g} ${4 * (c + g) - g}" style="width:100%;display:block" aria-label="Weeks of the year colored by energy">${sq}</svg><div class="st2" style="font-size:12px;margin-top:8px">Colored by your energy check-ins · outline is this week</div></div>
+    <button class="rbtn" style="margin-top:10px;width:100%" onclick="openWrapped()">Open last month's Wrapped</button>
+    <h2>Goals of the year</h2><div class="card">${Y.goals.map((x) => `<div style="padding:7px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span style="font-weight:600">${esc(x.name)}</span><span style="display:flex;align-items:center;gap:8px"><span class="st2">${x.value} of ${x.target}</span>${x.can_add ? '<button onclick="addBook()" style="height:30px;padding:0 10px;border-radius:9px;background:var(--card2);font-weight:600">+1</button>' : ''}</span></div>
+      <div class="pbar"><div style="width:${x.pct}%;${x.on_track ? '' : 'background:var(--warn)'}"></div></div><div class="st2" style="margin-top:3px;${x.on_track ? '' : 'color:var(--warn)'}">${esc(x.note)}</div></div>`).join('')}</div>`;
+}
+async function addBook() { const r = await post('/api/books', { delta: 1 }); toast(r.toast, async () => { await post('/api/books', { delta: -1 }); loadTrends(); }); loadTrends(); }
+let WRAP = null;
+async function openWrapped(month) {
+  try { WRAP = { R: await getj('/api/wrapped' + (month ? '?month=' + month : '')), i: 0 }; } catch (e) { return; }
+  let box = $('wrapbox');
+  if (!box) { box = document.createElement('div'); box.id = 'wrapbox'; box.setAttribute('data-noswipe', ''); box.style.cssText = 'position:fixed;inset:0;z-index:20;background:rgba(4,5,16,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px'; document.body.appendChild(box); }
+  box.style.display = 'flex'; drawWrapped();
+  let x0 = null; box.ontouchstart = (e) => { x0 = e.touches[0].clientX; };
+  box.ontouchend = (e) => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) { WRAP.i = Math.max(0, Math.min(WRAP.R.cards.length - 1, WRAP.i + (dx < 0 ? 1 : -1))); drawWrapped(); } x0 = null; };
+}
+const WBG = [['#0f3b3a', '#1c1f52', '#3a1f5e'], ['#3a1f5e', '#1c1f52', '#0f3b3a'], ['#2a2a10', '#1c1f52', '#0f3b3a']];
+function drawWrapped() {
+  const { R, i } = WRAP, box = $('wrapbox');
+  if (R.empty) { box.innerHTML = `<div class="card">Not enough data for ${esc(R.name)} yet.</div><button class="rbtn" style="margin-top:12px" onclick="$('wrapbox').style.display='none'">Close</button>`; return; }
+  const c = R.cards[i], g = WBG[i % 3];
+  box.innerHTML = `<div style="position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:20px;right:20px;display:flex;gap:4px">${R.cards.map((_, k) => `<span style="flex:1;height:3px;border-radius:2px;background:${k <= i ? '#fff' : 'rgba(255,255,255,.25)'}"></span>`).join('')}</div>
+    <button onclick="$('wrapbox').style.display='none'" aria-label="Close" style="position:absolute;top:calc(env(safe-area-inset-top) + 28px);right:18px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.1);font-size:16px">✕</button>
+    <div onclick="WRAP.i=(WRAP.i+1)%WRAP.R.cards.length;drawWrapped()" style="width:100%;max-width:340px;height:480px;border-radius:28px;background:linear-gradient(160deg,${g[0]},${g[1]} 55%,${g[2]});border:1px solid rgba(255,255,255,.15);padding:26px;box-sizing:border-box;display:flex;flex-direction:column">
+      <div style="font-size:12px;font-weight:700;letter-spacing:.1em;color:#5eead4">${esc(R.name.toUpperCase())} WRAPPED · ${esc(c.kicker)}</div>
+      <div style="font-size:46px;font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:16px">${esc(c.big)}</div>
+      <div style="font-size:16px;opacity:.82;margin-top:12px;line-height:1.4">${esc(c.sub)}</div><div style="flex:1"></div>${c.foot ? `<div class="st2">${esc(c.foot)}</div>` : ''}</div>
+    <div style="display:flex;gap:8px;margin-top:16px"><button class="rbtn" onclick="shareWrapped()">Save or share image</button></div>
+    <div class="st2" style="margin-top:10px;font-size:12px">Tap the card or swipe for the next one</div>`;
+}
+async function shareWrapped() {
+  const { R, i } = WRAP, c = R.cards[i], g = WBG[i % 3], W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'), gr = x.createLinearGradient(0, 0, W, H); gr.addColorStop(0, g[0]); gr.addColorStop(.55, g[1]); gr.addColorStop(1, g[2]); x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  const F = '-apple-system, BlinkMacSystemFont, Inter, system-ui, sans-serif';
+  x.fillStyle = '#5eead4'; x.font = `700 36px ${F}`; x.fillText(`${R.name.toUpperCase()} WRAPPED · ${c.kicker}`, 90, 160);
+  x.fillStyle = '#fff'; x.font = `800 120px ${F}`;
+  const wrap = (t, size, y0, lh, maxW) => { const ws = String(t).split(' '); let line = '', y = y0; for (const w of ws) { if (x.measureText(line + w).width > maxW && line) { x.fillText(line.trim(), 90, y); line = ''; y += lh; } line += w + ' '; } x.fillText(line.trim(), 90, y); return y; };
+  let y = wrap(c.big, 120, 330, 130, W - 180);
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.font = `500 44px ${F}`; y = wrap(c.sub, 44, y + 110, 60, W - 180);
+  x.fillStyle = 'rgba(255,255,255,.5)'; x.font = `600 32px ${F}`; x.fillText('Homebase', 90, H - 80);
+  const blob = await new Promise((r) => cv.toBlob(r, 'image/png')), file = new File([blob], `wrapped-${R.month}-${c.kind}.png`, { type: 'image/png' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
 }
 // ---------- weekly recap ----------
 let RECAP = null;
@@ -403,11 +501,15 @@ function renderSettings() {
     ${aur ? `<div class="lrow"><div><div>Motion</div><div class="st2">The drifting light</div></div>${seg('aurora_motion', [['off', 'Off'], ['gentle', 'Gentle'], ['lively', 'Lively']])}</div>${tg('aurora_tint', 'Tint follows readiness', 'Teal when ready, violet on rest days')}` : ''}</div>
     <h2>Goals</h2><div class="card">${step('goal_steps', 'Daily steps', 'Shown on Today', 500, '')}${step('goal_strength_week', 'Strength streak', 'Days per week, Mon–Sun', 1, ' days')}</div>
     <h2>Alerts on your phone</h2><div class="card">${tg('alert_morning', 'Morning brief', 'At your alarm')}${tg('alert_water', 'Water pace', 'Afternoon nudges')}${tg('alert_steps', 'Steps nudge', 'Early evening')}${tg('alert_overspend', 'Budget warnings', 'When a category runs over')}${tg('alert_system', 'System health', 'Disk, heat, apps down')}</div>
+    <h2>Supplements</h2><div class="card" id="se-supps"></div>
     <h2>Notifications from the app</h2><div class="card" id="pushbox"><div class="st2">Checking…</div></div>
     <h2>Mornings</h2><div class="card">${tg('sunrise', 'Sunrise before your alarm', 'The night clock warms up over 20 minutes')}
       <div class="lrow"><div><div>Wake-up music</div><div class="st2">${s.wake_music && s.wake_playlist_name ? esc(s.wake_playlist_name) : 'Off'}</div></div><span class="st2">Pick on the touch screen</span></div></div>
     <div class="st2" style="margin:14px 2px">Everything else is in Settings on the touch screen.</div>`;
   pushBox();
+  if (window.HBC) HBC.manager($('se-supps'), (D.supps || {}).items || [], async (items) => {
+    const res = await post('/api/supplements/save', { items }); D.supps = { ...(D.supps || {}), items: res.items };
+    HBC._m.items = res.items.map((x) => ({ ...x })); HBC._draw(); render(); toast('Supplements saved'); });
 }
 // ---------- Web Push ----------
 function b64u(s) { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); }
