@@ -64,6 +64,11 @@ def defaults():
         "alert_overspend": True,
         # Display
         "theme": e("THEME", "midnight"),
+        "alerts_via": e("ALERTS_VIA", "both"),
+        "sunrise": e("SUNRISE", "on").lower() not in ("0", "off", "false", "no"),
+        "wake_music": e("WAKE_MUSIC", "off").lower() in ("1", "on", "true", "yes"),
+        "wake_playlist": e("WAKE_PLAYLIST", ""),
+        "wake_playlist_name": "",
         "aurora_motion": e("AURORA_MOTION", "gentle"),
         "aurora_tint": e("AURORA_TINT", "on").lower() not in ("0", "off", "false", "no"),
         "pet_kind": e("PET_KIND", "sprout"),
@@ -91,7 +96,8 @@ RULES = {
     "night_clock": ("choice", ["off", "dim", "medium"]),
     "brief_days": ("days",),
     **{f"alert_{k}": ("bool",) for k in ALERT_KINDS},
-    "brief_quote": ("bool",), "evening_screen": ("bool",), "home_quote": ("bool",), "flip": ("bool",), "aurora_tint": ("bool",),
+    "brief_quote": ("bool",), "evening_screen": ("bool",), "home_quote": ("bool",), "flip": ("bool",), "aurora_tint": ("bool",), "alerts_via": ("choice", ("both", "app", "ntfy")), "sunrise": ("bool",), "wake_music": ("bool",),
+    "wake_playlist": ("str", 120), "wake_playlist_name": ("str", 80),
 }
 
 

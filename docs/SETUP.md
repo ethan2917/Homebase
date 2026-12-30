@@ -61,7 +61,18 @@ Turn off screen blanking with `sudo raspi-config` → Display Options → Screen
 
 ## 3. Phone
 
-Open `http://YOUR-PI:8095/m` in Safari, then tap Share → Add to Home Screen. It has the same logging buttons, today's numbers and an "Edit today" list.
+Open `http://YOUR-PI:8095/m` in Safari, then tap Share → Add to Home Screen. It has tabs for Today, Log, Music, Trends and Money. Swipe left and right to move between them, and pull down to refresh. If the Pi can't be reached, it shows the last numbers it saved.
+
+**Notifications from the app (optional).** iPhone only allows web notifications from a Home Screen app opened over HTTPS. Tailscale can give the Pi an HTTPS address:
+
+1. In the Tailscale admin console, open DNS and turn on MagicDNS and HTTPS Certificates.
+2. On the Pi, run `sudo tailscale serve --bg 8095`. It prints an address like `https://homebase.your-tailnet.ts.net`.
+3. On your phone, open that address followed by `/m` in Safari and add it to your Home Screen (remove the old icon first).
+4. Open the new icon, go to Settings (the gear), and turn on **This phone** under Notifications from the app. Tap Test to check it.
+
+Under **Send alerts through** you can choose the app, ntfy or both. Set `REPORT_URL` in `.env` to the https address so notification links open in the app. Buttons on notifications (such as "+250 ml") work on Android and desktop. On iPhone, tapping a notification opens the app.
+
+**Quick-log links.** Opening `/m?do=water` or `/m?do=coffee` logs it and shows the Log tab. `/m#trends` or `/m#music` opens that tab. On Android and desktop these are also in the app icon's long-press menu. iPhone doesn't support that menu for web apps, so use them in a Shortcuts "Open URL" action or on the Action Button instead.
 
 **Shortcuts and Siri.** Create a shortcut with **Get Contents of URL**:
 - URL: `http://YOUR-PI:8095/api/log`
@@ -69,6 +80,8 @@ Open `http://YOUR-PI:8095/m` in Safari, then tap Share → Add to Home Screen. I
 - Request Body: JSON with `item` set to `caffeine`, `alcohol`, `late_meal`, `supplements` or `meditation`.
 
 For caffeine you can also send `drink` (`coffee`, `espresso`, `tea`, `energy_small`, `energy` or `preworkout`), or a custom `mg` as a Number. For water, POST an empty JSON body to `/api/water`. Name a shortcut "Log caffeine" and you can say "Hey Siri, log caffeine", or put it on the iPhone Action Button.
+
+**Sunrise and wake-up music.** For the 20 minutes before your alarm, the night clock warms from red to teal. Turn it off under Settings → Display. In the same place, **Wake-up music** picks a Spotify playlist that starts quietly at your alarm and fades up over two minutes, on whichever device Spotify last used.
 
 **Night and morning modes.** Add a Sleep Focus automation: when it turns on, POST `{"mode": "night"}` to `/api/mode`; when it turns off, POST `{"mode": "auto"}`. In an alarm-stopped automation, POST `{"mode": "morning"}`.
 

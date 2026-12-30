@@ -9,12 +9,15 @@ A self-hosted bedside hub for a Raspberry Pi with a small touch screen. It bring
 - **Readiness at a glance.** A big, readable-from-bed score built from your sleep, HRV, resting heart rate and Body Battery, with a plain-language call such as "Train as planned". Tap for the detail: sleep, HRV trend, the last 24 hours of Body Battery and stress, and your calendar.
 - **Quick logging.** One tap for caffeine (with a drink picker), alcohol, late meals, supplements, meditation and water, plus mood and energy. A caffeine model shows how much will still be in your system at bedtime. Log from the screen, the phone page, Siri or the iPhone Action Button.
 - **Trends.** A year heatmap, sleep and effort charts, monthly goals, habit insights that show how things like late caffeine relate to your sleep, weight from Apple Health, and a personal records wall.
+- **Fitness numbers.** VO2 max, training load (with a too-much / too-little read), race predictions, endurance score, SpO2 and breathing rate, whichever your watch records.
+- **Weekly recap.** Every Monday, a card of last week's sleep, steps, HRV, strength days, top artist and spending, which you can save or share as an image.
 - **A streak plant.** A little potted plant (sprout, bonsai, cherry blossom, mushroom or succulent) grows with your streaks and droops when they lapse. Strength training counts by the week, so rest days never break it.
 - **Music.** Spotify now playing and controls, plus listening stats built from your full Spotify streaming history.
 - **Money.** Your Actual Budget month and categories, automatic daily bank sync through SimpleFIN, and Wallos subscriptions with renewal reminders.
 - **Vehicle.** Next service due, mileage and fuel economy from LubeLogger.
-- **Bedroom friendly.** A warm evening screen, a dim night clock from bedtime until your alarm, eight themes (five dark, three light), and °F or °C.
-- **Notifications** through [ntfy](https://ntfy.sh): a morning readiness brief, water and steps pace, evening log prompt, budget and renewal warnings, service reminders and Pi health alerts. Each can be turned off.
+- **Bedroom friendly.** A warm evening screen, a dim night clock from bedtime until your alarm that turns into a 20-minute sunrise before it goes off, an optional Spotify wake-up playlist that fades in, eight themes (five dark, three light), and °F or °C.
+- **A phone app.** Add the phone page to your Home Screen for tabs you can swipe between, pull to refresh, an offline copy when the Pi is unreachable, and quick-log links.
+- **Notifications** straight from Homebase to the phone app (Web Push), through [ntfy](https://ntfy.sh), or both: a morning readiness brief, water and steps pace, evening log prompt, budget and renewal warnings, service reminders and Pi health alerts. Each can be turned off.
 - **Reports.** A weekly report every Sunday, a monthly report on the 1st and a year-in-review.
 
 | | |
@@ -53,8 +56,10 @@ Homebase has **no login**. Anyone who can reach port 8095 can see your data and 
 ## Updating
 
 ```bash
-cd ~/homebase && git pull && docker compose up -d --force-recreate
+cd ~/homebase && git pull && rm -f app/.deps/.ok && docker compose up -d --force-recreate
 ```
+
+Removing `app/.deps/.ok` makes Homebase reinstall its Python packages, which you need whenever `requirements.txt` changes.
 
 ## Contributing
 

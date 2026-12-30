@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Homebase">
+<meta name="theme-color" content="#07081a">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Homebase</title>
 <style>
 :root{--bg:#0d0e11;--card:#16181d;--card2:#1f2127;--text:#f2f0eb;--sub:#a9a69d;--muted:#8d8a82;--blue:#3987e5;--warn:#f5c46b}
@@ -31,6 +34,22 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 #toast{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 70px);z-index:6;background:#1d2a3b;border-radius:14px;padding:10px 10px 10px 16px;display:none;align-items:center;justify-content:space-between;gap:10px}
 #toast.on{display:flex}
 .view{display:none}.view.on{display:block}
+.view.in-l{animation:m-in-l .26s ease-out}.view.in-r{animation:m-in-r .26s ease-out}
+@keyframes m-in-l{from{opacity:.3;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes m-in-r{from{opacity:.3;transform:translateX(-36px)}to{opacity:1;transform:none}}
+#ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 6px);transform:translate(-50%,-60px);z-index:7;width:38px;height:38px;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.4);transition:transform .2s}
+#ptr svg{transition:transform .1s}#ptr.spin svg{animation:m-spin .8s linear infinite}
+@keyframes m-spin{to{transform:rotate(360deg)}}
+#offl{display:none;margin:-4px 0 12px;padding:8px 12px;border-radius:12px;background:rgba(245,196,107,.14);color:var(--warn);font-size:13px}
+#offl.on{display:block}
+.recap{position:relative;overflow:hidden;border-radius:20px;padding:18px;background:linear-gradient(150deg,#0f2f3a 0%,#141634 55%,#2a1a4a 100%);border:1px solid rgba(255,255,255,.1)}
+.recap .rk{font-size:12px;font-weight:700;letter-spacing:.08em;color:#5eead4}
+.recap .rh{font-size:24px;font-weight:700;margin:4px 0 12px}
+.recap .rg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.recap .rt{background:rgba(255,255,255,.06);border-radius:14px;padding:10px 12px;min-width:0}
+.recap .rv{font-size:20px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.recap .rn{font-size:12px;color:var(--sub)}
+.rbtn{height:40px;padding:0 14px;border-radius:12px;background:var(--card2);font-size:14px;font-weight:600;color:var(--text)}
 .vh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin:2px 0 12px}
 .vk{font-size:13px;color:var(--sub)}.vt{margin:2px 0 0;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
 .gear{width:42px;height:42px;flex:none;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text)}
@@ -70,6 +89,8 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 <body>
 <script>try { if (localStorage.getItem('hb-theme') === 'aurora') document.documentElement.dataset.theme = 'aurora'; } catch (e) {}</script>
 <div id="aurora" aria-hidden="true"><i class="a1"></i><i class="a2"></i></div>
+<div id="ptr" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></div>
+<div id="offl"></div>
 <section class="view on" id="v-today">
 <div class="vh"><div><div class="vk" id="t-date"></div><h1 class="vt" id="t-head">Today</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div>
 <div class="card" style="display:flex;align-items:center;gap:16px">
@@ -80,6 +101,7 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 <div id="rpe"></div>
 <div class="grid" id="tstats" style="margin-top:10px"></div>
 <div id="tnext"></div>
+<div id="trecap"></div>
 </section>
 <section class="view" id="v-log">
 <div class="vh"><div><div class="vk">Log</div><h1 class="vt" id="l-head">Check in.</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div>
@@ -183,14 +205,15 @@ async function rate(id, n) { const res = await post('/api/rpe', { activity: id, 
 // ---------- tabs ----------
 let TAB = 'today';
 const LOADED = {};
-function tab(t) {
-  TAB = t; document.querySelectorAll('.view').forEach((v) => v.classList.toggle('on', v.id === 'v-' + t));
+function tab(t, dir) {
+  TAB = t; document.querySelectorAll('.view').forEach((v) => { v.classList.toggle('on', v.id === 'v-' + t); v.classList.remove('in-l', 'in-r'); });
+  if (dir) { const v = $('v-' + t); void v.offsetWidth; v.classList.add(dir > 0 ? 'in-l' : 'in-r'); }
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + t); } catch (e) {}
   if (t === 'music') loadMusic(); if (t === 'trends') loadTrends(); if (t === 'money') loadMoney(); if (t === 'settings') renderSettings();
 }
-async function getj(p) { const r = await fetch(p, { cache: 'no-store' }); return r.json(); }
+async function getj(p) { const r = await fetch(p, { cache: 'no-store' }); offline(r); return r.json(); }
 const money = (v, d) => (v < 0 ? '-$' : '$') + Math.abs(v || 0).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
 function renderToday() {
   const t = D.today || {}, r = t.readiness, now = new Date();
@@ -209,6 +232,7 @@ function renderToday() {
       ${w.connected ? `<div style="display:flex;justify-content:space-between;margin-top:12px"><span>Water</span><b>${esc(w.value_label)}${w.goal_label ? ' / ' + esc(w.goal_label) : ''}</b></div><div class="pbar"><div style="width:${w.pct || 0}%;opacity:.75"></div></div>` : ''}</div>`;
   const cal = D.calendar || {};
   $('tnext').innerHTML = cal.next ? `<h2>Next up</h2><div class="card"><div class="st2">${cal.next.day === 'Tomorrow' ? 'Tomorrow ' : ''}${esc(cal.next.time)}</div><div style="font-weight:600;font-size:17px">${esc(cal.next.title)}</div></div>` : '';
+  if ([1, 2].includes(now.getDay())) loadRecap('trecap'); else $('trecap').innerHTML = '';
   const goals = [(st.today || 0) >= (st.goal || 1), !!(w.connected && w.pct >= 100), (D.logs && D.logs.counts && Object.values(D.logs.counts).some(Boolean))];
   $('l-head').textContent = `Check in. ${goals.filter(Boolean).length} of 3 done.`;
 }
@@ -244,8 +268,8 @@ async function loadTrends() {
   try { await loadTrends2(); } catch (e) { $('tr').innerHTML = `<div class="card">Couldn't show trends: ${esc(e.message || e)}</div>`; }
 }
 async function loadTrends2() {
-  let G = null, R = null, Sl = null;
-  await Promise.all([getj('/api/trends/goals').then((x) => { G = x; }).catch(() => {}), getj('/api/trends/records').then((x) => { R = x; }).catch(() => {}), getj('/api/trends/sleep').then((x) => { Sl = x; }).catch(() => {})]);
+  let G = null, R = null, Sl = null, F = null;
+  await Promise.all([getj('/api/trends/fitness').then((x) => { F = x; }).catch(() => {}), getj('/api/trends/goals').then((x) => { G = x; }).catch(() => {}), getj('/api/trends/records').then((x) => { R = x; }).catch(() => {}), getj('/api/trends/sleep').then((x) => { Sl = x; }).catch(() => {})]);
   let h = '';
   if (G && G.goals) {
     h += `<h2>Goals</h2><div class="card">${G.goals.map((g) => `<div style="padding:8px 0"><div style="display:flex;justify-content:space-between;gap:10px"><span style="font-weight:600">${esc(g.name)}</span><span><b>${esc(g.value)}</b> <span class="st2">/ ${esc(g.target)}</span></span></div>
@@ -262,8 +286,71 @@ async function loadTrends2() {
       ${tot.map((v) => `<div style="flex:1;border-radius:4px;height:${Math.max(3, v / mx * 100)}%;background:${v >= goal ? 'var(--blue)' : 'rgba(255,255,255,.25)'}"></div>`).join('')}</div>
       <div class="st2" style="margin-top:6px">Dashed line is your ${Sl.goal_h || 8}h goal</div></div>`;
   }
+  if (F && !F.empty) h += fitnessHtml(F);
+  h += `<h2>Last week</h2><div id="tr-recap"><div class="card st2">Loading…</div></div>`;
   if (R && R.records) h += `<h2>Personal records</h2><div class="card">${R.records.slice(0, 8).map((x) => `<div class="lrow"><div><div>${esc(x.label)}${x.new ? ' <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:var(--blue);color:var(--bg);font-weight:700">NEW</span>' : ''}</div><div class="st2">${esc(x.date_label || '')}</div></div><b>${esc(x.value)}${x.unit ? ' <span class="st2">' + esc(x.unit) + '</span>' : ''}</b></div>`).join('')}</div>`;
   $('tr').innerHTML = h || '<div class="card">Trends appear once your watch has synced a few days.</div>';
+  if ($('tr-recap')) loadRecap('tr-recap', true);
+}
+function spark(pts, line) {
+  if (!pts || pts.length < 2) return '';
+  const vs = pts.map((p) => Array.isArray(p) ? p[1] : p), ls = Array.isArray(line) ? line : null;
+  const all = vs.concat(ls || (line != null ? [line] : [])), lo = Math.min(...all), hi = Math.max(...all), W = 300, H = 46, r = hi - lo || 1;
+  const y = (v) => (H - 4 - (v - lo) / r * (H - 8)).toFixed(1);
+  const poly = (arr) => arr.map((v, i) => `${(i / (arr.length - 1) * W).toFixed(1)},${y(v)}`).join(' ');
+  const ref = ls && ls.length > 1 ? `<polyline fill="none" stroke="var(--muted)" stroke-dasharray="3 4" stroke-width="1.5" points="${poly(ls)}"/>`
+    : line != null && !ls ? `<line x1="0" x2="${W}" y1="${y(line)}" y2="${y(line)}" stroke="var(--muted)" stroke-dasharray="3 4" stroke-width="1"/>` : '';
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" style="width:100%;height:46px;display:block;margin-top:6px" aria-hidden="true">${ref}
+    <polyline fill="none" stroke="var(--acc, var(--blue))" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke" points="${poly(vs)}"/></svg>`;
+}
+function fitnessHtml(F) {
+  let h = `<h2>Fitness</h2><div class="grid">${F.cards.map((c) => `<div class="card"><div class="st2">${esc(c.label)}</div><div class="big">${esc(c.value)}${c.unit ? ` <span class="st2">${esc(c.unit)}</span>` : ''}</div><div class="st2">${esc(c.note || '')}</div></div>`).join('')}</div>`;
+  if ((F.races || []).length) h += `<h2>Race predictions</h2><div class="card">${F.races.map((r) => `<div class="lrow"><span>${esc(r.label)}</span><span><b>${esc(r.time)}</b>${r.change_label ? ` <span class="st2">${esc(r.change_label)}</span>` : ''}</span></div>`).join('')}</div>`;
+  (F.charts || []).forEach((c) => { h += `<div class="card" style="margin-top:10px"><div class="st2">${esc(c.label)}${c.line != null ? ' · dashed is your usual' : ''}</div>${spark(c.points, c.line)}</div>`; });
+  return h;
+}
+// ---------- weekly recap ----------
+let RECAP = null;
+async function loadRecap(el, always) {
+  try { if (!RECAP) RECAP = await getj('/api/recap'); } catch (e) { if (always) $(el).innerHTML = '<div class="card st2">Couldn\'t load last week.</div>'; return; }
+  const R = RECAP; if (!$(el)) return;
+  if (R.empty) { $(el).innerHTML = always ? '<div class="card st2">Not enough data for last week yet.</div>' : ''; return; }
+  $(el).innerHTML = `${always ? '' : '<h2>Last week</h2>'}<div class="recap"><div class="rk">WEEK OF ${esc(R.label.toUpperCase())}</div><div class="rh">${esc(R.headline)}</div>
+    <div class="rg">${R.tiles.map((t) => `<div class="rt"><div class="rn">${esc(t.label)}</div><div class="rv">${esc(t.value)}</div><div class="rn">${esc(t.note)}</div></div>`).join('')}</div></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button class="rbtn" onclick="shareRecap()">Save or share image</button></div>`;
+}
+function recapCanvas() {
+  const R = RECAP, W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0f2f3a'); g.addColorStop(.55, '#141634'); g.addColorStop(1, '#2a1a4a');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const glow = (cx, cy, r, col) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H); };
+  glow(220, 160, 620, 'rgba(94,234,212,.22)'); glow(900, 1200, 700, 'rgba(139,92,246,.25)');
+  const F = '-apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif';
+  x.fillStyle = '#5eead4'; x.font = `700 34px ${F}`; x.fillText(`WEEK OF ${R.label.toUpperCase()}`, 80, 140);
+  x.fillStyle = '#f5f7ff'; x.font = `800 80px ${F}`; x.fillText(R.headline, 80, 240);
+  const tiles = R.tiles.slice(0, 6), cw = (W - 160 - 30) / 2, ch = 270;
+  tiles.forEach((t, i) => {
+    const tx = 80 + (i % 2) * (cw + 30), ty = 320 + Math.floor(i / 2) * (ch + 30);
+    x.fillStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.roundRect(tx, ty, cw, ch, 36); x.fill();
+    x.fillStyle = '#a9b0c8'; x.font = `600 32px ${F}`; x.fillText(t.label, tx + 36, ty + 70);
+    x.fillStyle = '#f5f7ff'; x.font = `800 64px ${F}`;
+    let v = t.value; while (x.measureText(v).width > cw - 72 && v.length > 3) v = v.slice(0, -2) + '…';
+    x.fillText(v, tx + 36, ty + 150);
+    x.fillStyle = '#a9b0c8'; x.font = `500 28px ${F}`;
+    const words = String(t.note || '').split(' '); let line = '', ly = ty + 205;
+    for (const w of words) { if (x.measureText(line + w).width > cw - 72) { x.fillText(line, tx + 36, ly); line = ''; ly += 36; if (ly > ty + ch - 10) break; } line += w + ' '; }
+    if (ly <= ty + ch - 10) x.fillText(line, tx + 36, ly);
+  });
+  x.fillStyle = 'rgba(255,255,255,.45)'; x.font = `600 30px ${F}`; x.fillText('Homebase', 80, H - 70);
+  return c;
+}
+async function shareRecap() {
+  if (!RECAP) return;
+  const blob = await new Promise((res) => recapCanvas().toBlob(res, 'image/png'));
+  const file = new File([blob], `homebase-week-${RECAP.start}.png`, { type: 'image/png' });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'My week' }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
 }
 async function loadMoney() {
   if (!$('mo').innerHTML) $('mo').innerHTML = '<div class="card st2">Loading your budget…</div>';
@@ -304,16 +391,119 @@ function renderSettings() {
     ${aur ? `<div class="lrow"><div><div>Motion</div><div class="st2">The drifting light</div></div>${seg('aurora_motion', [['off', 'Off'], ['gentle', 'Gentle'], ['lively', 'Lively']])}</div>${tg('aurora_tint', 'Tint follows readiness', 'Teal when ready, violet on rest days')}` : ''}</div>
     <h2>Goals</h2><div class="card">${step('goal_steps', 'Daily steps', 'Shown on Today', 500, '')}${step('goal_strength_week', 'Strength streak', 'Days per week, Mon–Sun', 1, ' days')}</div>
     <h2>Alerts on your phone</h2><div class="card">${tg('alert_morning', 'Morning brief', 'At your alarm')}${tg('alert_water', 'Water pace', 'Afternoon nudges')}${tg('alert_steps', 'Steps nudge', 'Early evening')}${tg('alert_overspend', 'Budget warnings', 'When a category runs over')}${tg('alert_system', 'System health', 'Disk, heat, apps down')}</div>
+    <h2>Notifications from the app</h2><div class="card" id="pushbox"><div class="st2">Checking…</div></div>
+    <h2>Mornings</h2><div class="card">${tg('sunrise', 'Sunrise before your alarm', 'The night clock warms up over 20 minutes')}
+      <div class="lrow"><div><div>Wake-up music</div><div class="st2">${s.wake_music && s.wake_playlist_name ? esc(s.wake_playlist_name) : 'Off'}</div></div><span class="st2">Pick on the touch screen</span></div></div>
     <div class="st2" style="margin:14px 2px">Everything else is in Settings on the touch screen.</div>`;
+  pushBox();
 }
+// ---------- Web Push ----------
+function b64u(s) { const p = '='.repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, '+').replace(/_/g, '/')); return Uint8Array.from(b, (c) => c.charCodeAt(0)); }
+async function pushBox() {
+  const box = $('pushbox'); if (!box) return;
+  const s = D.settings || {};
+  const via = `<div class="lrow"><div><div>Send alerts through</div><div class="st2">ntfy still works as a backup</div></div><div class="seg2">${[['both', 'Both'], ['app', 'App'], ['ntfy', 'ntfy']].map(([v, l]) => `<button class="${(s.alerts_via || 'both') === v ? 'on' : ''}" onclick="setS('alerts_via','${v}')">${l}</button>`).join('')}</div></div>`;
+  if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+    box.innerHTML = `<div style="font-weight:600">Needs the secure address</div><div class="st2" style="margin-top:4px">Open Homebase from its https://…ts.net address (tailscale serve) and add that to your Home Screen. Then this turns on.</div>`; return;
+  }
+  if (!('PushManager' in window)) {
+    box.innerHTML = `<div style="font-weight:600">Add Homebase to your Home Screen first</div><div class="st2" style="margin-top:4px">On iPhone, notifications only work from the Home Screen app. Share → Add to Home Screen, then open it from there.</div>`; return;
+  }
+  let st = {}; try { st = await getj('/api/push'); } catch (e) {}
+  if (!st.available) { box.innerHTML = `<div style="font-weight:600">The Pi is missing one package</div><div class="st2" style="margin-top:4px">Install "cryptography" on the Pi (see the update steps) and restart Homebase.</div>`; return; }
+  const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+  const on = !!sub && Notification.permission === 'granted';
+  box.innerHTML = `<div class="lrow"><div><div>This phone</div><div class="st2">${on ? 'Getting alerts straight from the Pi' : Notification.permission === 'denied' ? 'Blocked. Allow it in iPhone Settings → Notifications → Homebase' : 'Off'}</div></div>
+    <button class="tg ${on ? 'on' : ''}" role="switch" aria-checked="${on}" aria-label="Notifications on this phone" onclick="${on ? 'pushOff()' : 'pushOn()'}"><span></span></button></div>
+    ${on ? `<div class="lrow"><div><div>Send a test</div><div class="st2">${st.devices} device${st.devices === 1 ? '' : 's'} signed up</div></div><button class="rbtn" onclick="pushTest()">Test</button></div>` : ''}${via}`;
+}
+async function pushOn() {
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') { toast('Notifications weren\'t allowed'); return pushBox(); }
+    const { key } = await getj('/api/push'), reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(key) });
+    await post('/api/push/subscribe', { sub: sub.toJSON(), device: /iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : 'Browser' });
+    toast('Notifications on'); pushBox();
+  } catch (e) { toast('Couldn\'t turn on notifications: ' + (e.message || e)); }
+}
+async function pushOff() {
+  const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+  if (sub) { try { await post('/api/push/unsubscribe', { endpoint: sub.endpoint }); } catch (e) {} await sub.unsubscribe(); }
+  toast('Notifications off on this phone'); pushBox();
+}
+async function pushTest() { try { const r = await post('/api/push/test', {}); toast(r.toast); } catch (e) {} }
 async function setS(k, v) {
   D.settings = { ...(D.settings || {}), [k]: v };
   if (k === 'theme') { if (v === 'aurora') document.documentElement.dataset.theme = 'aurora'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('hb-theme', v); } catch (e) {} }
   renderSettings();
   try { const res = await post('/api/settings', { [k]: v }); if (res.settings) { D.settings = res.settings; renderSettings(); } } catch (e) {}
 }
-async function load() { try { D = await (await fetch('/api/hub', { cache: 'no-store' })).json(); const th = (D.settings || {}).theme; if (th === 'aurora') document.documentElement.dataset.theme = 'aurora'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('hb-theme', th || ''); } catch (e) {} render(); renderToday(); if (LOADED.first !== 1) { LOADED.first = 1; const h = location.hash.slice(1); if (h && h !== 'today' && $('v-' + h)) tab(h); } } catch (e) { $('verdict').textContent = "Can't reach your Pi. Is Tailscale on?"; } }
-load(); setInterval(load, 60000);
+async function load() { try { const rr = await fetch('/api/hub', { cache: 'no-store' }); offline(rr); D = await rr.json(); const th = (D.settings || {}).theme; if (th === 'aurora') document.documentElement.dataset.theme = 'aurora'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('hb-theme', th || ''); } catch (e) {} render(); renderToday(); if (LOADED.first !== 1) { LOADED.first = 1; const h = location.hash.slice(1); if (h && h !== 'today' && $('v-' + h)) tab(h); } } catch (e) { $('verdict').textContent = "Can't reach your Pi. Is Tailscale on?"; } }
+// ---------- offline, pull to refresh, swipe, shortcuts ----------
+function offline(r) {
+  const off = r && r.headers && r.headers.get('X-Homebase-Offline');
+  const b = $('offl'); if (!b) return;
+  if (off) {
+    const saved = Number(r.headers.get('X-Homebase-Saved') || 0);
+    const ago = saved ? Math.max(1, Math.round((Date.now() - saved) / 60000)) : null;
+    b.textContent = `Can't reach the Pi. Showing what was saved${ago ? ago < 60 ? ` ${ago} min ago` : ago < 1440 ? ` ${Math.round(ago / 60)}h ago` : ` ${Math.round(ago / 1440)} days ago` : ''}.`;
+    b.classList.add('on');
+  } else if (r) b.classList.remove('on');
+}
+window.addEventListener('offline', () => { $('offl').textContent = 'You\'re offline. Showing what was saved.'; $('offl').classList.add('on'); });
+window.addEventListener('online', () => load());
+async function refreshAll() {
+  RECAP = null;
+  await load();
+  if (TAB === 'music') await loadMusic(); if (TAB === 'trends') await loadTrends(); if (TAB === 'money') await loadMoney();
+}
+(function gestures() {
+  const ORDER = ['today', 'log', 'music', 'trends', 'money'];
+  let x0 = 0, y0 = 0, t0 = 0, pull = 0, pulling = false, skip = false;
+  const ptr = $('ptr'), arrow = ptr.querySelector('svg');
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); pull = 0;
+    skip = !!e.target.closest('input,textarea,[data-noswipe],#sheet,#esheet,.seg2') || e.touches.length > 1;
+    pulling = !skip && window.scrollY <= 0;
+  }, { passive: true });
+  document.addEventListener('touchmove', (e) => {
+    if (!pulling) return;
+    const t = e.touches[0], dy = t.clientY - y0, dx = t.clientX - x0;
+    if (dy <= 0 || Math.abs(dx) > dy) { pull = 0; ptr.style.transform = 'translate(-50%,-60px)'; return; }
+    pull = Math.min(110, dy * 0.5);
+    ptr.style.transition = 'none';
+    ptr.style.transform = `translate(-50%,${pull - 50}px)`; arrow.style.transform = `rotate(${pull * 3}deg)`;
+  }, { passive: true });
+  document.addEventListener('touchend', async (e) => {
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0, dt = Date.now() - t0;
+    ptr.style.transition = '';
+    if (pulling && pull >= 70) {
+      ptr.style.transform = 'translate(-50%,22px)'; ptr.classList.add('spin');
+      try { await refreshAll(); } catch (err) {}
+      ptr.classList.remove('spin'); ptr.style.transform = 'translate(-50%,-60px)'; pulling = false; return;
+    }
+    ptr.style.transform = 'translate(-50%,-60px)'; pulling = false;
+    if (skip || dt > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    let el = e.target; while (el && el !== document.body) { if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return; el = el.parentElement; }
+    const i = ORDER.indexOf(TAB); if (i < 0) return;
+    const j = i + (dx < 0 ? 1 : -1); if (j < 0 || j >= ORDER.length) return;
+    tab(ORDER[j], dx < 0 ? 1 : -1);
+  }, { passive: true });
+})();
+async function shortcut() {
+  const p = new URLSearchParams(location.search), d = p.get('do');
+  if (!d) return;
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+  try {
+    if (d === 'water') await water();
+    else if (d === 'coffee') { const res = await post('/api/log', { item: 'caffeine', drink: 'coffee' }); apply(res); toast(res.toast, async () => apply(await post('/api/log', { item: 'caffeine', undo: true }))); }
+    else if (['alcohol', 'late_meal', 'supplements', 'meditation'].includes(d)) await logItem(d);
+    tab('log');
+  } catch (e) {}
+}
+if ('serviceWorker' in navigator && window.isSecureContext) navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+load().then(shortcut); setInterval(load, 60000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 </script>
 </body>

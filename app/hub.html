@@ -43,6 +43,9 @@
 #aurora .a3{width:520px;height:520px;left:340px;top:140px;background:radial-gradient(circle,rgba(60,120,255,1) 0%,rgba(60,120,255,0) 65%);opacity:.22;animation:hb-drift1 calc(27s / var(--a-speed)) ease-in-out infinite alternate-reverse}
 @keyframes hb-drift1{from{transform:translate(0,0) scale(1)}to{transform:translate(70px,40px) scale(1.15)}}
 @keyframes hb-drift2{from{transform:translate(0,0) scale(1)}to{transform:translate(-60px,-40px) scale(1.12)}}
+@keyframes hb-in-l{from{opacity:.3;transform:translateX(60px)}to{opacity:1;transform:none}}@keyframes hb-in-r{from{opacity:.3;transform:translateX(-60px)}to{opacity:1;transform:none}}
+.screen.in-l{animation:hb-in-l .28s cubic-bezier(.2,.7,.2,1)}.screen.in-r{animation:hb-in-r .28s cubic-bezier(.2,.7,.2,1)}
+[data-motion=off] .screen.in-l,[data-motion=off] .screen.in-r{animation:none}
 @keyframes hb-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 [data-motion=off] #aurora i{animation:none}
 [data-theme=aurora] .screen{z-index:1}
@@ -292,7 +295,7 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
 <section class="screen tabbed" id="s-trends">
   <div class="body" style="flex-direction:column;gap:12px;padding-top:14px">
     <div class="sub-tabs" id="t-tabs">
-      <button data-s="year" onclick="openSub('year')">Year</button><button data-s="sleep" onclick="openSub('sleep')">Sleep</button><button data-s="effort" onclick="openSub('effort')">Effort</button><button data-s="goals" onclick="openSub('goals')">Goals</button><button data-s="habits" onclick="openSub('habits')">Habits</button><button data-s="weight" onclick="openSub('weight')">Weight</button><button data-s="records" onclick="openSub('records')">Records</button>
+      <button data-s="year" onclick="openSub('year')">Year</button><button data-s="sleep" onclick="openSub('sleep')">Sleep</button><button data-s="effort" onclick="openSub('effort')">Effort</button><button data-s="goals" onclick="openSub('goals')">Goals</button><button data-s="habits" onclick="openSub('habits')">Habits</button><button data-s="weight" onclick="openSub('weight')">Weight</button><button data-s="records" onclick="openSub('records')">Records</button><button data-s="fitness" onclick="openSub('fitness')">Fitness</button><button data-s="week" onclick="openSub('week')">Week</button>
     </div>
     <div class="pane" id="p-year">
       <div style="flex:1;display:flex;gap:16px;min-height:0">
@@ -311,6 +314,8 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
     <div class="pane" id="p-goals"></div>
     <div class="pane" id="p-weight"></div>
     <div class="pane" id="p-records"></div>
+    <div class="pane" id="p-fitness"></div>
+    <div class="pane" id="p-week"></div>
     <div class="pane" id="p-habits">
       <div id="i-cards" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px"></div>
       <div id="i-note" class="card" style="display:none;align-items:center;gap:12px;padding:14px 18px;font-size:16px"></div>
@@ -548,6 +553,32 @@ function home() {
   if (m === 'evening' && st.evening_screen !== false) return 'evening';
   return st.home_layout === 'detailed' ? 'details' : 'home';
 }
+// swipe left or right anywhere on a tab to move to the next or previous tab
+const SWIPE_TABS = ['details', 'music', 'log', 'trends', 'money'];
+(function swipe() {
+  let sx = 0, sy = 0, t0 = 0, ok = false;
+  document.addEventListener('touchstart', (e) => {
+    const t = e.touches[0]; ok = e.touches.length === 1; sx = t.clientX; sy = t.clientY; t0 = Date.now();
+    let el = e.target;
+    while (el && el !== document.body) {  // let sideways-scrolling things keep the gesture
+      if (el.dataset && el.dataset.noswipe !== undefined) { ok = false; break; }
+      if (el.scrollWidth > el.clientWidth + 4 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) { ok = false; break; }
+      el = el.parentElement;
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (!ok || document.querySelector('.overlay.on:not(#mu-connect)')) return;
+    const t = e.changedTouches[0]; let dx = t.clientX - sx; const dy = t.clientY - sy;
+    if (Date.now() - t0 > 700 || Math.abs(dx) < 70 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    if (S.settings && S.settings.flip) dx = -dx;
+    const i = SWIPE_TABS.indexOf(S.view);
+    if (i < 0) return;
+    const j = i + (dx < 0 ? 1 : -1);
+    if (j < 0 || j >= SWIPE_TABS.length) return;
+    go(SWIPE_TABS[j]);
+    const s = $('s-' + SWIPE_TABS[j]); s.classList.remove('in-l', 'in-r'); void s.offsetWidth; s.classList.add(dx < 0 ? 'in-l' : 'in-r');
+  }, { passive: true });
+})();
 function go(v) {
   ['petbox', 'cafpick', 'editlog', 'truckbox'].forEach((id) => { const e = document.getElementById(id); if (e) e.classList.remove('on'); });
   S.view = v; S.lastTouch = Date.now();
@@ -584,6 +615,27 @@ function renderClock() {
     const mins = Math.round((new Date(S.data.bedtime.iso) - t) / 60000);
     $('e-in').textContent = mins > 0 ? `${fmtDur(mins)} from now` : 'Time for bed';
   }
+  sunrise();
+}
+// Sunrise: for the 20 minutes before your alarm the night screen warms from red to Aurora teal
+function sunrise() {
+  const el = $('s-night'), d = S.data, st = S.settings || {};
+  if (!el || !d || !d.bedtime || !d.bedtime.wake_iso || st.sunrise === false || S.view !== 'night') {
+    if (el && el.dataset.sun) { el.style.background = ''; delete el.dataset.sun; $('n-time').style.textShadow = ''; render(); }
+    return;
+  }
+  const left = (new Date(d.bedtime.wake_iso) - new Date()) / 60000;
+  if (left > 20 || left < -30) { if (el.dataset.sun) { el.style.background = ''; delete el.dataset.sun; render(); } return; }
+  const p = Math.max(0, Math.min(1, 1 - left / 20));  // 0 = 20 min out, 1 = alarm
+  const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+  const stops = [[60, 12, 4], [150, 60, 20], [230, 150, 90], [94, 234, 212]];  // ember, amber, peach, teal
+  const at = (k) => { const s = k * (stops.length - 1), i = Math.min(stops.length - 2, Math.floor(s)); return mix(stops[i], stops[i + 1], s - i); };
+  const glow = at(p), rgb = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+  el.dataset.sun = '1';
+  el.style.background = `radial-gradient(120% 90% at 50% 110%, ${rgb(glow, (0.25 + 0.55 * p).toFixed(2))} 0%, ${rgb(glow, 0.08)} 55%, #000 80%), #000`;
+  const clock = mix([107, 42, 22], [240, 250, 255], p);
+  $('n-time').style.color = rgb(clock, 1); $('n-alarm').style.color = rgb(mix([74, 31, 17], [200, 210, 225], p), 1);
+  $('n-alarm').textContent = p >= 1 ? 'Good morning' : `Alarm ${d.bedtime.wake_label} · sunrise ${Math.round(p * 100)}%`;
 }
 function render() {
   const d = S.data; if (!d) return;
@@ -640,6 +692,7 @@ function render() {
   $('n-alarm').textContent = d.bedtime && d.bedtime.wake_label ? `Alarm ${d.bedtime.wake_label}` : '';
   const nc = { off: ['transparent', 'transparent'], dim: ['#6b2a16', '#4a1f11'], medium: ['#a8452a', '#6b2a16'] }[(S.settings || {}).night_clock || 'dim'] || ['#6b2a16', '#4a1f11'];
   $('n-time').style.color = nc[0]; $('n-alarm').style.color = nc[1];
+  if ($('s-night').dataset.sun) sunrise();
   const c = d.curve, hasCurve = c && ((c.bb || []).length || (c.stress || []).length);
   $('d-curve').style.display = hasCurve ? 'block' : 'none';
   $('d-why').style.display = hasCurve ? 'none' : '';
@@ -870,7 +923,7 @@ function openSub(name) {
   S.sub = name;
   document.querySelectorAll('#t-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === name));
   document.querySelectorAll('#s-trends .pane').forEach((p) => p.classList.toggle('on', p.id === 'p-' + name));
-  ({ year: () => loadYear(), sleep: loadSleep, effort: loadEffort, goals: loadGoals, habits: loadInsights, weight: () => loadWeight(), records: loadRecords })[name]();
+  ({ year: () => loadYear(), sleep: loadSleep, effort: loadEffort, goals: loadGoals, habits: loadInsights, weight: () => loadWeight(), records: loadRecords, fitness: loadFitness, week: loadWeek })[name]();
 }
 async function loadYear(metric) {
   S.ymetric = metric || S.ymetric || 'readiness';
@@ -1278,6 +1331,66 @@ async function loadRecords() {
       <div class="muted ellip" style="font-size:12px">${esc(r.sub ? r.sub + ' · ' : '')}${esc(r.date_label)}${r.ties > 1 ? ` · ${r.ties} times` : ''}</div></article>`).join('')}</div>
     <div class="muted" style="font-size:12px">All-time bests${R.since ? ` since ${esc(R.since)}` : ''}. Outlined ones are from the last 30 days.</div>`;
 }
+async function pickWakeList() {
+  let items = [];
+  try { items = (await api('/api/spotify/playlists')).items || []; } catch (e) {}
+  if (!items.length) { toast('Connect Spotify on the Music tab first'); return; }
+  const box = document.createElement('div');
+  box.className = 'overlay on'; box.id = 'wakepick';
+  box.onclick = (e) => { if (e.target === box) box.remove(); };
+  box.innerHTML = `<div class="card" style="width:560px;max-height:480px;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:8px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:20px">Wake-up music</b><button class="set-btn" onclick="this.closest('.overlay').remove()">Close</button></div>
+    ${items.map((p, i) => `<button onclick="setWakeList(${i})" style="display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 10px;border-radius:12px;background:var(--card2);text-align:left;color:var(--text)">
+      ${p.image ? `<img src="${esc(p.image)}" alt="" style="width:44px;height:44px;border-radius:8px">` : ''}<span style="flex:1"><div style="font-size:16px;font-weight:600">${esc(p.name)}</div><div class="muted" style="font-size:13px">${esc(p.sub)}</div></span></button>`).join('')}
+    <button onclick="setWakeList(-1)" style="min-height:48px;border-radius:12px;background:transparent;color:var(--sub);font-size:15px">Turn wake-up music off</button></div>`;
+  S._wakeItems = items;
+  $('app').appendChild(box);
+}
+async function setWakeList(i) {
+  const p = i >= 0 ? S._wakeItems[i] : null;
+  await setVal('wake_music', !!p);
+  if (p) { await setVal('wake_playlist', p.uri); await setVal('wake_playlist_name', p.name); }
+  const b = $('wakepick'); if (b) b.remove();
+  toast(p ? `${p.name} will fade in at your alarm` : 'Wake-up music off');
+}
+// ---------- Fitness (VO2 max, training load, races, stress) ----------
+function miniLine(pts, line, h) {
+  if (!pts || pts.length < 2) return '';
+  const all = pts.concat(line || []), lo = Math.min(...all), hi = Math.max(...all), span = hi - lo || 1, W = 300;
+  const path = (arr) => arr.map((v, i) => `${(i / (arr.length - 1) * W).toFixed(1)},${(h - 4 - (v - lo) / span * (h - 8)).toFixed(1)}`).join(' ');
+  return `<svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px;display:block" aria-hidden="true">
+    ${line ? `<polyline points="${path(line)}" fill="none" style="stroke:var(--muted)" stroke-width="2" stroke-dasharray="4 4"></polyline>` : ''}
+    <polyline points="${path(pts)}" fill="none" style="stroke:var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"></polyline></svg>`;
+}
+async function loadFitness() {
+  if (!$('p-fitness').innerHTML) $('p-fitness').innerHTML = '<div class="card sub" style="flex:1;display:flex;align-items:center;justify-content:center">Loading…</div>';
+  let F; try { F = await api('/api/trends/fitness'); } catch (x) { return; }
+  if (!F || F.empty) { $('p-fitness').innerHTML = '<div class="card sub" style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px">No fitness numbers found yet. VO2 max, training load and race predictions appear once your watch records them and Garmin-Grafana fetches them.</div>'; return; }
+  const cards = F.cards.slice(0, 8).map((c) => `<article class="card" style="padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;min-height:0">
+      <span class="muted ellip" style="font-size:12px">${esc(c.label)}</span>
+      <div><span class="num" style="font-size:28px;font-weight:600">${esc(c.value)}</span>${c.unit ? `<span class="muted" style="font-size:14px"> ${esc(c.unit)}</span>` : ''}</div>
+      <div class="muted ellip" style="font-size:12px">${esc(c.note || '')}</div></article>`).join('');
+  const races = F.races.length ? `<section class="card" style="padding:12px 16px"><div class="muted" style="font-size:12px;margin-bottom:6px">Race predictions</div>
+      ${F.races.map((r) => `<div style="display:flex;justify-content:space-between;padding:5px 0;font-size:16px"><span>${esc(r.label)}</span><span><b class="num">${esc(r.time)}</b>${r.change_label ? ` <span class="muted" style="font-size:12px">${esc(r.change_label)}</span>` : ''}</span></div>`).join('')}</section>` : '';
+  const charts = F.charts.slice(0, F.races.length ? 2 : 3).map((c) => `<section class="card" style="padding:12px 16px;flex:1;min-height:0;display:flex;flex-direction:column;gap:6px">
+      <div class="muted" style="font-size:12px">${esc(c.label)}${c.line ? ' · dashed is your usual' : ''}</div><div style="flex:1;display:flex;align-items:center">${miniLine(c.points, c.line, 70)}</div></section>`).join('');
+  $('p-fitness').innerHTML = `<div style="flex:1;display:flex;gap:12px;min-height:0">
+    <div style="flex:1.2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0">${cards}</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:10px;min-height:0">${races}${charts}</div></div>`;
+}
+async function loadWeek() {
+  const el = $('p-week');
+  if (!el.innerHTML) el.innerHTML = '<div class="card sub" style="flex:1;display:flex;align-items:center;justify-content:center">Loading…</div>';
+  let R; try { R = await api('/api/recap'); } catch (x) { return; }
+  if (!R || R.empty) { el.innerHTML = '<div class="card sub" style="flex:1;display:flex;align-items:center;justify-content:center">Not enough data for last week yet.</div>'; return; }
+  el.innerHTML = `<section class="card" style="flex:1;display:flex;flex-direction:column;gap:12px;padding:18px 20px;background:linear-gradient(150deg,rgba(15,47,58,.9),rgba(20,22,52,.9) 55%,rgba(42,26,74,.9))">
+    <div><div style="font-size:13px;font-weight:700;letter-spacing:.08em;color:#5eead4">WEEK OF ${esc(R.label.toUpperCase())}</div>
+    <div style="font-size:30px;font-weight:700;margin-top:2px">${esc(R.headline)}</div></div>
+    <div style="flex:1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:10px;min-height:0">
+    ${R.tiles.slice(0, 6).map((t) => `<div style="background:rgba(255,255,255,.06);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;justify-content:space-between;min-width:0">
+      <span class="muted" style="font-size:13px">${esc(t.label)}</span><span class="num ellip" style="font-size:28px;font-weight:700">${esc(t.value)}</span><span class="muted" style="font-size:12px;line-height:1.3">${esc(t.note)}</span></div>`).join('')}</div>
+    <div class="muted" style="font-size:12px">Save it as an image from Trends on your phone.</div></section>`;
+}
 // ---------- Your Spotify stats ----------
 function openMusic(name) {
   S.musicSub = name;
@@ -1492,7 +1605,10 @@ function renderSettings() {
       togRow('home_quote', 'Daily quote on the home screen', 'Marcus Aurelius, Seneca, Epictetus'),
       togRow('flip', 'Turn the screen upside down', 'If your screen is mounted that way'),
     ].join('') + (st.theme === 'aurora' ? `<div class="set-row"><div class="set-l"><div>Aurora motion</div><div class="set-hint">The light drifting behind the tiles</div></div><div class="seg">${segHtml('aurora_motion', [['off', 'Off'], ['gentle', 'Gentle'], ['lively', 'Lively']])}</div></div>`
-      + togRow('aurora_tint', 'Tint follows readiness', 'More teal when you\'re ready, more violet on rest days') : '');
+      + togRow('aurora_tint', 'Tint follows readiness', 'More teal when you\'re ready, more violet on rest days') : '')
+      + togRow('sunrise', 'Sunrise before your alarm', 'The night clock warms up over the last 20 minutes')
+      + `<div class="set-row"><div class="set-l"><div>Wake-up music</div><div class="set-hint">${st.wake_music && st.wake_playlist_name ? esc(st.wake_playlist_name) + ', fading in at your alarm' : 'A Spotify playlist that fades in at your alarm'}</div></div>
+         <button class="set-btn" onclick="pickWakeList()">${st.wake_music ? 'Change' : 'Choose'}</button></div>`;
   }
 }
 function toggleDay(i) {

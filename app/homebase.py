@@ -84,6 +84,23 @@ METRICS = {
     "stress": [("DailyStats", "averageStressLevel", "last")],
     "steps": [("DailyStats", "totalSteps", "last")],
     "garmin_readiness": [("TrainingReadiness", "score", "last")],
+    # fitness numbers for Trends > Fitness (each tried in order; missing ones are skipped)
+    "vo2max": [("VO2_Max", "VO2_max_value", "last"), ("MaxMetrics", "vo2MaxPreciseValue", "last"),
+               ("MaxMetrics", "vo2MaxValue", "last"), ("VO2Max", "vo2MaxValue", "last")],
+    "vo2max_cycling": [("VO2_Max", "VO2_max_value_cycling", "last")],
+    "load_acute": [("TrainingStatus", "dailyTrainingLoadAcute", "last"), ("TrainingStatus", "acuteTrainingLoad", "last"),
+                   ("TrainingLoad", "acuteLoad", "last")],
+    "load_chronic": [("TrainingStatus", "dailyTrainingLoadChronic", "last"), ("TrainingStatus", "chronicTrainingLoad", "last"),
+                     ("TrainingLoad", "chronicLoad", "last")],
+    "race_5k": [("RacePredictions", "time5K", "last")],
+    "race_10k": [("RacePredictions", "time10K", "last")],
+    "race_half": [("RacePredictions", "timeHalfMarathon", "last")],
+    "race_marathon": [("RacePredictions", "timeMarathon", "last")],
+    "fitness_age": [("FitnessAge", "fitnessAge", "last"), ("FitnessAge", "achievableFitnessAge", "last")],
+    "endurance": [("EnduranceScore", "overallScore", "last")],
+    "hill": [("HillScore", "overallScore", "last")],
+    "spo2": [("DailyStats", "averageSpo2", "last")],
+    "respiration": [("DailyStats", "avgWakingRespirationValue", "last")],
 }
 
 LABELS = {
@@ -288,6 +305,9 @@ def save_state(state):
     os.replace(tmp, STATE_FILE)
 
 
+PUBLIC_URL = os.getenv("REPORT_URL", "").rstrip("/")
+
+
 def notify(title, message, tags=None, priority=3, click=None, actions=None, kind=None):
     if kind:
         try:
@@ -297,7 +317,28 @@ def notify(title, message, tags=None, priority=3, click=None, actions=None, kind
                 return
         except Exception:  # noqa: BLE001
             pass
+    via = "both"
+    try:
+        import settings
+        via = settings.get().get("alerts_via", "both")
+    except Exception:  # noqa: BLE001
+        pass
+    pushed = 0
+    if not DRY_RUN and via in ("both", "app"):
+        try:
+            import webpush
+            local = click.replace(PUBLIC_URL, "") if click and PUBLIC_URL and click.startswith(PUBLIC_URL) else None
+            pushed = webpush.send(title, message, url=local or "/m", priority=priority,
+                                  actions=webpush.actions_from_ntfy(actions), tag=kind)
+            if pushed:
+                log(f"pushed to {pushed} device(s): {title}")
+        except Exception as e:  # noqa: BLE001
+            log(f"web push error: {e}")
+    if via == "app" and pushed:
+        return
     if DRY_RUN or not NTFY_TOPIC:
+        if pushed:
+            return
         print(f"\n--- notification (not sent{'' if NTFY_TOPIC else ': NTFY_TOPIC not set'}) ---")
         print(title)
         print(message)
@@ -1376,6 +1417,10 @@ def discover():
 # --------------------------------------------------------------------------
 APP_DIR = os.path.dirname(os.path.abspath(__file__))
 PAGES = {"/hub": "hub.html", "/m": "m.html"}
+STATIC = {"/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
+          "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
+          "/icon-192.png": ("icon-192.png", "image/png"), "/icon-512.png": ("icon-512.png", "image/png"),
+          "/apple-touch-icon.png": ("icon-180.png", "image/png")}
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -1421,6 +1466,17 @@ class QuietHandler(SimpleHTTPRequestHandler):
             if path in PAGES:
                 with open(os.path.join(APP_DIR, PAGES[path]), "rb") as f:
                     return self._send(200, f.read(), "text/html; charset=utf-8")
+            if path in STATIC:
+                name, ctype = STATIC[path]
+                with open(os.path.join(APP_DIR, name), "rb") as f:
+                    extra = {"Service-Worker-Allowed": "/"} if name == "sw.js" else None
+                    return self._send(200, f.read(), ctype, extra)
+            if path == "/api/push":
+                import webpush
+                return self._send(200, webpush.status())
+            if path == "/api/recap":
+                import trends
+                return self._send(200, trends.cached("recap", 1800, trends.recap_view))
             if path == "/api/health":
                 ok = True
                 try:
@@ -1450,7 +1506,8 @@ class QuietHandler(SimpleHTTPRequestHandler):
                     return self._send(200, trends.day_detail(qs.get("date", [""])[0]))
                 fns = {"sleep": (trends.sleep_view, 600), "effort": (trends.effort_view, 300),
                        "records": (trends.records_view, 3600 * 6), "pet": (trends.pet_view, 600),
-                       "goals": (trends.goals_view, 300), "today": (trends.today_curve, 300)}
+                       "goals": (trends.goals_view, 300), "today": (trends.today_curve, 300),
+                       "fitness": (trends.fitness_view, 1800)}
                 if part in fns:
                     fn, ttl = fns[part]
                     return self._send(200, trends.cached(part, ttl, fn) or {"empty": True})
@@ -1507,7 +1564,18 @@ class QuietHandler(SimpleHTTPRequestHandler):
         path = urllib.parse.urlparse(self.path).path.rstrip("/")
         try:
             b = self._json_body()
-            if path == "/api/log":
+            if path == "/api/push/subscribe":
+                import webpush
+                res = webpush.subscribe(b.get("sub"), b.get("device", ""))
+            elif path == "/api/push/unsubscribe":
+                import webpush
+                res = webpush.unsubscribe(b.get("endpoint", ""))
+            elif path == "/api/push/test":
+                import webpush
+                n = webpush.send("Homebase", "Notifications from the app are working.", url="/m",
+                                 actions=[{"action": "a0", "title": "Log water", "path": "/api/water", "body": "{}"}])
+                res = {"ok": bool(n), "toast": f"Sent to {n} device(s)" if n else "No devices got it. Turn notifications on again."}
+            elif path == "/api/log":
                 res = hub.add_item(b.get("item", ""), undo=str(b.get("undo", "")).lower() in ("1", "true"),
                                    mg=b.get("mg"), drink=b.get("drink"))
             elif path == "/api/money/sync":
@@ -1569,9 +1637,10 @@ def wire_modules():
     import monthly
     import settings
     import truck
+    import webpush
     import weight
     import ysp
-    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp):
+    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush):
         m.core = me
     try:
         settings.apply()
@@ -1584,7 +1653,7 @@ def hub_jobs(state):
     import money
     import monthly
     import truck
-    for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check,
+    for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check, hub.wake_music_check,
                money.bank_sync_check, money.renewal_check, money.overspend_check, truck.reminder_check,
                lambda: monthly.monthly_check(state)):
         try:

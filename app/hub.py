@@ -541,6 +541,41 @@ def water_pace_check():
 STEPS_CHECK_TIME = "18:00"
 
 
+def wake_music_check():
+    """At your alarm, start the chosen Spotify playlist quietly and fade it up over two minutes."""
+    import settings
+    import spotify
+    st = settings.get()
+    if not st.get("wake_music") or not st.get("wake_playlist") or not spotify.connected():
+        return
+    t = now()
+    wh, wm = parse_hhmm(WAKE_TIME if t.weekday() < 5 else WAKE_TIME_WEEKEND)
+    wake = t.replace(hour=wh, minute=wm, second=0, microsecond=0)
+    if not (wake <= t < wake + dt.timedelta(minutes=5)):
+        return
+    with _lock:
+        d = load_logs()
+        if d["meta"].get("wake_music_day") == t.date().isoformat():
+            return
+        d["meta"]["wake_music_day"] = t.date().isoformat()
+        save_logs(d)
+
+    def fade():
+        try:
+            try:
+                spotify.control("volume", {"volume": 8})
+            except Exception:  # noqa: BLE001
+                pass  # some speakers don't take volume until they're playing
+            spotify.control("shuffle", {"on": True})
+            spotify.control("playlist", {"uri": st["wake_playlist"]})
+            for v in range(12, 46, 4):
+                time.sleep(14)
+                spotify.control("volume", {"volume": v})
+        except Exception as e:  # noqa: BLE001
+            core.log(f"wake music: {e}")
+    threading.Thread(target=fade, daemon=True).start()
+
+
 def steps_pace_check():
     """6 PM nudge if you're well behind pace for your daily steps goal."""
     import trends

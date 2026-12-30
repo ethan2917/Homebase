@@ -1,0 +1,20 @@
+{
+  "name": "Homebase",
+  "short_name": "Homebase",
+  "id": "/m",
+  "start_url": "/m",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07081a",
+  "theme_color": "#07081a",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Log coffee", "url": "/m?do=coffee", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Log water", "url": "/m?do=water", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Music", "url": "/m#music", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Trends", "url": "/m#trends", "icons": [{ "src": "/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

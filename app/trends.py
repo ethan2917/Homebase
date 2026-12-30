@@ -732,3 +732,145 @@ def goals_view():
                         "value": _streak({dt.date.fromisoformat(k) for k, ml in hist.items()
                                           if ml / 29.5735 >= GOAL_WATER_OZ}, today)})
     return {"goals": goals, "streaks": streaks}
+
+
+# ---------- Fitness: VO2 max, training load, race predictions, stress ----------
+def _series(metric, days):
+    end = dt.date.today()
+    try:
+        d = core.daily_range(metric, end - dt.timedelta(days=days), end)
+    except Exception:  # noqa: BLE001
+        return []
+    return [(k, float(v)) for k, v in sorted(d.items()) if core.valid(metric, v)]
+
+
+def _race(sec):
+    sec = int(round(sec))
+    h, m, s = sec // 3600, sec % 3600 // 60, sec % 60
+    return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
+
+
+def fitness_view():
+    """Garmin fitness numbers Garmin-Grafana stores, for Trends > Fitness. Only what's found is shown."""
+    out = {"cards": [], "races": [], "charts": []}
+    vo = _series("vo2max", 180)
+    if vo:
+        first = next((v for d, v in vo if d >= vo[-1][0] - dt.timedelta(days=90)), vo[0][1])
+        out["cards"].append({"key": "vo2max", "label": "VO2 max", "value": round(vo[-1][1], 1), "unit": "",
+                             "note": (f"{'+' if vo[-1][1] - first >= 0 else ''}{round(vo[-1][1] - first, 1)} in 90 days" if len(vo) > 1 else "Running")})
+        out["charts"].append({"label": "VO2 max · 6 months", "points": [round(v, 1) for _, v in vo[-60:]]})
+    vc = _series("vo2max_cycling", 90)
+    if vc:
+        out["cards"].append({"key": "vo2c", "label": "VO2 max (cycling)", "value": round(vc[-1][1], 1), "unit": "", "note": ""})
+    acute, chronic = _series("load_acute", 60), _series("load_chronic", 60)
+    if acute:
+        a = acute[-1][1]
+        c = chronic[-1][1] if chronic else None
+        ratio = a / c if c else None
+        word = ("" if ratio is None else "Detraining" if ratio < 0.8 else "Productive" if ratio <= 1.3
+                else "High, ease off soon" if ratio <= 1.5 else "Overreaching")
+        out["cards"].append({"key": "load", "label": "Training load", "value": round(a), "unit": "",
+                             "note": f"7-day · {word}" + (f" ({ratio:.2f}× usual)" if ratio else "")})
+        out["charts"].append({"label": "Training load · 60 days", "points": [round(v) for _, v in acute],
+                              "line": [round(v) for _, v in chronic] if chronic else None})
+    for key, label in (("fitness_age", "Fitness age"), ("endurance", "Endurance score"), ("hill", "Hill score"),
+                       ("spo2", "Avg SpO2"), ("respiration", "Waking breathing")):
+        sr = _series(key, 60)
+        if sr:
+            unit = {"spo2": "%", "respiration": "brpm"}.get(key, "")
+            out["cards"].append({"key": key, "label": label, "value": round(sr[-1][1]), "unit": unit, "note": ""})
+    st = _series("stress", 30)
+    if st:
+        avg = sum(v for _, v in st) / len(st)
+        out["cards"].append({"key": "stress", "label": "Avg stress", "value": round(st[-1][1]), "unit": "",
+                             "note": f"30-day avg {round(avg)} · {'low' if avg < 26 else 'medium' if avg < 51 else 'high'}"})
+        out["charts"].append({"label": "Stress · 30 days", "points": [round(v) for _, v in st]})
+    for key, label in (("race_5k", "5K"), ("race_10k", "10K"), ("race_half", "Half marathon"), ("race_marathon", "Marathon")):
+        sr = _series(key, 120)
+        if sr:
+            now_s, old_s = sr[-1][1], sr[0][1]
+            ch = round(old_s - now_s) if len(sr) > 1 else 0
+            out["races"].append({"label": label, "time": _race(now_s), "change": ch or None,
+                                 "change_label": (f"{_race(abs(ch))} {'faster' if ch > 0 else 'slower'}" if abs(ch) >= 5 else "")})
+    out["empty"] = not (out["cards"] or out["races"])
+    return out
+
+
+# ---------------------------------------------------------------- weekly recap
+def recap_view():
+    """Last full Monday-Sunday week, for the shareable recap card."""
+    today = now().date()
+    end = _week_start(today) - dt.timedelta(days=1)          # last Sunday
+    start = end - dt.timedelta(days=6)                       # the Monday before
+    p_end, p_start = start - dt.timedelta(days=1), start - dt.timedelta(days=7)
+
+    def rng(metric, a, b):
+        try:
+            return list(core.daily_range(metric, a, b).values())
+        except Exception:  # noqa: BLE001
+            return []
+
+    avg = lambda xs: sum(xs) / len(xs) if xs else None  # noqa: E731
+    out = {"label": f"{start.strftime('%b')} {start.day} – {end.strftime('%b') + ' ' if end.month != start.month else ''}{end.day}",
+           "start": start.isoformat(), "end": end.isoformat(), "tiles": []}
+
+    sl, psl = rng("sleep_seconds", start, end), rng("sleep_seconds", p_start, p_end)
+    if sl:
+        a = avg(sl)
+        goal = core.SLEEP_GOAL_H * 3600
+        diff = (a - avg(psl)) / 60 if psl else None
+        out["tiles"].append({"key": "sleep", "label": "Sleep", "value": f"{int(a // 3600)}h {int(a % 3600 // 60):02d}m",
+                             "note": f"{sum(1 for v in sl if v >= goal)} of {len(sl)} nights at goal"
+                             + (f" · {'+' if diff >= 0 else '−'}{abs(round(diff))}m vs week before" if diff is not None and abs(diff) >= 1 else "")})
+    st = rng("steps", start, end)
+    if st:
+        out["tiles"].append({"key": "steps", "label": "Steps", "value": f"{round(avg(st)):,}",
+                             "note": f"a day · goal hit {sum(1 for v in st if v >= GOAL_STEPS)} of {len(st)} days"})
+    hrv, phrv = rng("hrv", start, end), rng("hrv", p_start, p_end)
+    if hrv:
+        ch = round((avg(hrv) - avg(phrv)) / avg(phrv) * 100) if phrv else None
+        out["tiles"].append({"key": "hrv", "label": "HRV", "value": f"{round(avg(hrv))} ms",
+                             "note": f"{'+' if ch >= 0 else '−'}{abs(ch)}% vs week before" if ch is not None else "average"})
+    try:
+        sdays = _strength_days(start, end)
+        goal_w = GOAL_STRENGTH_WEEK
+        row = safe(lambda: _strength_streak_row(today), {}) or {}
+        out["tiles"].append({"key": "strength", "label": "Strength", "value": f"{len(sdays)} of {goal_w}",
+                             "note": ("Week counted toward your streak" if len(sdays) >= goal_w else "Short of the weekly goal")
+                             + (f" · {row['value']}-day streak" if row.get("value") else "")})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import history
+        t0 = dt.datetime.combine(start, dt.time(), core.TZ)
+        t1 = dt.datetime.combine(end + dt.timedelta(days=1), dt.time(), core.TZ)
+        by, total = {}, 0
+        for _, ms, _, artist, _ in history.plays(t0, t1):
+            by[artist] = by.get(artist, 0) + ms
+            total += ms
+        if by:
+            top = max(by, key=by.get)
+            out["tiles"].append({"key": "music", "label": "Top artist", "value": top,
+                                 "note": f"{round(by[top] / 3.6e6, 1)}h of {round(total / 3.6e6, 1)}h listened"})
+    except Exception:  # noqa: BLE001
+        pass
+    try:
+        import money
+        if money.actual_ready():
+            spent, prev = money.spending(start, end), money.spending(p_start, p_end)
+            out["tiles"].append({"key": "money", "label": "Spent", "value": money.money_fmt(spent),
+                                 "note": (f"{money.money_fmt(abs(spent - prev))} {'more' if spent > prev else 'less'} than the week before") if prev else ""})
+    except Exception as e:  # noqa: BLE001
+        core.log(f"recap money: {e}")
+
+    keys = {t["key"]: t for t in out["tiles"]}
+    if "sleep" in keys and sl and avg(sl) >= core.SLEEP_GOAL_H * 3600 * 0.97:
+        out["headline"] = "A well-rested week."
+    elif "strength" in keys and keys["strength"]["value"].startswith(str(GOAL_STRENGTH_WEEK)):
+        out["headline"] = "Strength goal hit."
+    elif st and avg(st) >= GOAL_STEPS:
+        out["headline"] = "You kept moving."
+    else:
+        out["headline"] = "Your week in review."
+    out["empty"] = not out["tiles"]
+    return out
