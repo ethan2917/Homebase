@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Weekly check for new versions of your Docker apps and for Pi system updates.
 
-It only downloads newer images. It never restarts or recreates a running app, since several
-of them hold your data. Results go to Homebase, which shows them on the System screen and
+It doesn't download anything: it asks the registry whether a newer version exists. It never
+restarts or recreates a running app, since several of them hold your data. Results go to Homebase, which shows them on the System screen and
 sends one notification when something new turns up.
 
 Install (Sundays at 10:17):
@@ -16,8 +16,7 @@ import os
 import subprocess
 
 HOMEBASE = os.getenv("HOMEBASE_CONTAINER", "homebase")
-SKIP_IMAGES = ("python:",)
-PULL_TIMEOUT = int(os.getenv("PULL_TIMEOUT_MIN", "20")) * 60  # per app  # Homebase's own base image: harmless and noisy
+SKIP_IMAGES = ("python:",)  # Homebase's own base image: harmless and noisy
 
 
 def run(*cmd, timeout=600):
@@ -39,6 +38,27 @@ def containers():
     return json.loads(out) if not code else []
 
 
+def remote_digest(ref):
+    """Digest of the newest image for this tag, from the registry (no download)."""
+    code, out = run("docker", "buildx", "imagetools", "inspect", ref, "--format", "{{json .Manifest}}", timeout=60)
+    if code == 0 and out:
+        try:
+            return json.loads(out).get("digest")
+        except ValueError:
+            pass
+    return None
+
+
+def local_digests(image_id):
+    code, out = run("docker", "image", "inspect", "-f", "{{json .RepoDigests}}", image_id, timeout=30)
+    if code:
+        return []
+    try:
+        return [d.split("@", 1)[1] for d in json.loads(out) if "@" in d]
+    except ValueError:
+        return []
+
+
 def images():
     seen, result = {}, []
     for c in containers():
@@ -51,22 +71,20 @@ def images():
         seen[ref]["apps"].append(c["Name"].lstrip("/"))
     for k, (ref, info) in enumerate(seen.items(), 1):
         print(f"[{k}/{len(seen)}] checking {ref} ...", flush=True)
-        # big images on a slow connection can take a while; what's downloaded is kept for next time
-        code, _ = run("docker", "pull", "-q", ref, timeout=PULL_TIMEOUT)
-        if code == 124:
-            info["error"] = "timed out, will finish next time"
-            print("   still downloading after "
-                  f"{PULL_TIMEOUT // 60} min, skipping for now", flush=True)
-        elif code:
+        # Ask the registry for the newest version's digest instead of downloading the image,
+        # so checking costs no disk space. Compare with the digest of what's running.
+        remote = remote_digest(ref)
+        local = local_digests(info.pop("running_id"))
+        if remote is None:
             info["error"] = "couldn't check"
+        elif not local:
+            info["error"] = "built locally, can't compare"
         else:
-            _, new_id = run("docker", "image", "inspect", "-f", "{{.Id}}", ref)
-            info["update"] = bool(new_id) and new_id != info["running_id"]
+            info["update"] = remote not in local
         if info.get("update"):
             d = info["compose_dir"]
-            info["how"] = (f"cd {d} && docker compose up -d" if d
+            info["how"] = (f"cd {d} && docker compose pull && docker compose up -d" if d
                            else f"Recreate {', '.join(info['apps'])} in Portainer")
-        info.pop("running_id")
         result.append(info)
     return result
 
