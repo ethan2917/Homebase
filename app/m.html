@@ -524,7 +524,7 @@ function renderSettings() {
     <h2>Hatch Restore</h2><div class="card" id="se-hatch">${hatchHtml()}</div>
     <h2>Mornings</h2><div class="card">${tg('sunrise', 'Sunrise before your alarm', 'The night clock warms up over 20 minutes')}
       <div class="lrow"><div><div>Wake-up music</div><div class="st2">${s.wake_music && s.wake_playlist_name ? esc(s.wake_playlist_name) : 'Off'}</div></div><span class="st2">Pick on the touch screen</span></div></div>
-    <div class="st2" style="margin:14px 2px">Everything else is in Settings on the touch screen.</div>`;
+    <div class="st2" style="margin:14px 2px">Everything else is in Settings on the touch screen.${D.version ? `<br>Homebase ${esc(D.version.commit)} · updated ${esc(D.version.date)}` : ''}</div>`;
   pushBox();
   if (window.HBC) HBC.manager($('se-supps'), (D.supps || {}).items || [], async (items) => {
     const res = await post('/api/supplements/save', { items }); D.supps = { ...(D.supps || {}), items: res.items };

@@ -36,6 +36,26 @@ from zoneinfo import ZoneInfo
 # --------------------------------------------------------------------------
 # Settings (starting values from .env; the Settings screen overrides them)
 # --------------------------------------------------------------------------
+def _load_local_env():
+    """Read local.env next to this file (KEY=value lines). It holds your own settings so updates
+    from GitHub never overwrite them. Real environment variables still win."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "local.env")
+    try:
+        with open(path) as f:
+            for line in f:
+                line = line.strip()
+                if not line or line.startswith("#") or "=" not in line:
+                    continue
+                k, v = line.split("=", 1)
+                k, v = k.strip(), v.strip().strip('"').strip("'")
+                if k and k not in os.environ:
+                    os.environ[k] = v
+    except OSError:
+        pass
+
+
+_load_local_env()
+
 INFLUX_URL = os.getenv("INFLUX_URL", "http://influxdb:8086").rstrip("/")
 INFLUX_DB = os.getenv("INFLUX_DB", "GarminStats")
 INFLUX_USER = os.getenv("INFLUX_USER", "")
@@ -1428,6 +1448,16 @@ STATIC = {"/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
           "/checkin.js": ("checkin.js", "text/javascript; charset=utf-8")}
 
 
+def app_version():
+    """What scripts/self-update.sh last installed (commit, date), if it's in use."""
+    try:
+        with open(os.path.join(APP_DIR, "VERSION")) as f:
+            commit, when, *subject = f.read().strip().split("\n")
+        return {"commit": commit[:7], "date": when, "subject": subject[0] if subject else ""}
+    except (OSError, ValueError):
+        return None
+
+
 def ui_version():
     """Changes whenever the page files change, so open screens reload after an update."""
     v = 0
@@ -1520,7 +1550,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
                     ok = False
                 return self._send(200 if ok else 503, {"ok": ok, "influx": ok, "service": "homebase"})
             if path == "/api/hub":
-                return self._send(200, {**hub.hub_payload(), "ui_version": ui_version()})
+                return self._send(200, {**hub.hub_payload(), "ui_version": ui_version(), "version": app_version()})
             if path.startswith("/api/trends/"):
                 import trends
                 qs = urllib.parse.parse_qs(url.query or "")

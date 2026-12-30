@@ -60,11 +60,19 @@ Homebase has **no login**. Anyone who can reach port 8095 can see your data and 
 
 ## Updating
 
+To update automatically, add the self-updater to cron. Every 5 minutes it checks GitHub, installs anything new (including new Python packages), restarts Homebase if needed and checks it still answers. If it doesn't, it puts the previous version back. Open screens reload themselves.
+
+```bash
+(crontab -l 2>/dev/null; echo "*/5 * * * * sh $HOME/homebase/scripts/self-update.sh") | crontab -
+```
+
+It logs to `~/homebase-update.log`. To update by hand instead:
+
 ```bash
 cd ~/homebase && git pull && rm -f app/.deps/.ok && docker compose up -d --force-recreate
 ```
 
-Removing `app/.deps/.ok` makes Homebase reinstall its Python packages, which you need whenever `requirements.txt` changes.
+Removing `app/.deps/.ok` makes Homebase reinstall its Python packages, which you need whenever `requirements.txt` changes. Settings of your own can go in `.env`, or in `app/local.env` (same `KEY=value` format), which updates never touch.
 
 ## Contributing
 
