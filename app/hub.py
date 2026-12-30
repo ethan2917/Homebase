@@ -623,6 +623,41 @@ def wake_music_check():
     threading.Thread(target=fade, daemon=True).start()
 
 
+def supp_reminder_check():
+    """Morning and evening nudges for supplements on your list that you haven't ticked off yet."""
+    import settings
+    items = supp_list()
+    if not items:
+        return
+    st = settings.get()
+    t = now()
+    wh, wm = parse_hhmm(wake_hhmm(t.date()))
+    am_at = t.replace(hour=wh, minute=wm, second=0, microsecond=0) + dt.timedelta(minutes=int(st.get("supp_am_after", 60)))
+    bed = dt.datetime.fromisoformat(bedtime_info()["iso"])
+    pm_at = bed - dt.timedelta(minutes=int(st.get("supp_pm_before", 60)))
+    for when, at, word in (("am", am_at, "this morning"), ("pm", pm_at, "tonight")):
+        # fire once, any time in the 2 hours after the reminder time
+        if not (at <= t < at + dt.timedelta(hours=2)) or at.date() != t.date():
+            continue
+        key = f"supp_reminded_{when}"
+        with _lock:
+            d = load_logs()
+            if d["meta"].get(key) == t.date().isoformat():
+                continue
+            d["meta"][key] = t.date().isoformat()
+            save_logs(d)
+            taken = d["days"].get(log_day().isoformat(), {}).get("supps", {})
+        left = [s for s in items if s["when"] in (when, "any") and s["id"] not in taken]
+        if not left:
+            continue
+        names = [s["name"] for s in left]
+        listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+        core.notify(f"Supplements {word}", f"{listed} {'is' if len(names) == 1 else 'are'} still to take.",
+                    tags=["pill"], priority=3, kind="supps",
+                    click=f"{PUBLIC_URL}/m?do=supps" if PUBLIC_URL else None,
+                    actions=[http_action("Took them", "/api/supplements/take", {"ids": [s["id"] for s in left]})])
+
+
 def steps_pace_check():
     """6 PM nudge if you're well behind pace for your daily steps goal."""
     import trends

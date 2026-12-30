@@ -15,7 +15,7 @@ _lock = threading.Lock()
 core = None  # set by homebase.wire_modules()
 
 THEMES = ["midnight", "nord", "daylight", "forest", "paper", "sage", "graphite", "ember", "aurora"]
-ALERT_KINDS = ["morning", "rpe", "evening", "water", "steps", "stale", "backup", "weekly", "monthly", "bank", "renewal", "overspend", "system", "truck"]
+ALERT_KINDS = ["morning", "rpe", "evening", "water", "steps", "stale", "backup", "weekly", "monthly", "bank", "renewal", "overspend", "system", "truck", "supps"]
 
 
 def _env_days():
@@ -61,6 +61,9 @@ def defaults():
         "alert_monthly": True,
         "alert_bank": True,
         "alert_steps": True,
+        "alert_supps": True,
+        "supp_am_after": 60,    # morning reminder: minutes after your alarm
+        "supp_pm_before": 60,   # evening reminder: minutes before bedtime
         "alert_system": True,
         "alert_truck": True,
         "alert_renewal": True,
@@ -93,6 +96,7 @@ RULES = {
     "goal_strength_min_pct": ("num", 0, 100), "goal_strength_pct": ("num", 0, 100),
     "goal_strength_week": ("num", 1, 7),
     "goal_steps": ("int", 1000, 50000), "water_goal_oz": ("num", 16, 300),
+    "supp_am_after": ("int", 0, 240), "supp_pm_before": ("int", 0, 240),
     "habit_supplements": ("int", 0, 7), "habit_meditation": ("int", 0, 7), "habit_water": ("int", 0, 7),
     "habit_no_alcohol": ("int", 0, 7), "habit_steps": ("int", 0, 7), "habit_bed": ("int", 0, 7),
     "year_strength": ("int", 0, 366), "year_sleep": ("int", 0, 366), "year_workouts": ("int", 0, 1000),

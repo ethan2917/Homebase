@@ -1763,6 +1763,7 @@ function renderSettings() {
       togRow('alert_evening', 'Anything to log tonight?', `Every evening at ${clock12(st.evening_prompt_time || '21:00')}`),
       togRow('alert_water', 'Water pace', 'At 2 and 6 PM if you\'re behind'),
       togRow('alert_steps', 'Steps pace', 'At 6 PM if you\'re behind on steps'),
+      togRow('alert_supps', 'Supplement reminders', 'An hour after your alarm and an hour before bed, for any not ticked off'),
       togRow('alert_stale', 'Garmin data stopped', `No new data for ${st.stale_hours || 12} hours`),
       `<div class="set-row"><div class="set-l"><div>Data alert after</div><div class="set-hint">Longer = fewer alerts when your phone syncs late</div></div><div class="seg">${segHtml('stale_hours', [[6, '6h'], [12, '12h'], [24, '24h']])}</div></div>`,
       togRow('alert_backup', 'Backup problems', 'If the nightly backup fails'),
