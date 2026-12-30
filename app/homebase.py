@@ -1528,6 +1528,16 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 return self._send(200, trends.cached(f"wrapped_{ym}", 3600, lambda: life.wrapped_view(ym or None)))
             if path == "/api/supplements":
                 return self._send(200, hub.supp_state())
+            if path in ("/sleep.bmp", "/api/eink"):
+                import eink
+                qs = urllib.parse.parse_qs(url.query or "")
+                view = (qs.get("view") or [None])[0]
+                if path == "/sleep.bmp" and not view:
+                    return self._send(200, eink.sleep_bmp(), "image/bmp")
+                pg = eink.render(view)
+                if (qs.get("png") or ["1" if path == "/api/eink" else ""])[0]:
+                    return self._send(200, pg.png(), "image/png")
+                return self._send(200, pg.bmp(), "image/bmp")
             if path == "/api/hatch":
                 import hatch
                 if "sync=1" in (url.query or ""):
@@ -1720,12 +1730,13 @@ def wire_modules():
     import monthly
     import settings
     import truck
+    import eink
     import hatch
     import life
     import webpush
     import weight
     import ysp
-    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch):
+    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch, eink):
         m.core = me
     try:
         settings.apply()

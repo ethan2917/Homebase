@@ -163,3 +163,10 @@ Add your vehicle and service reminders in LubeLogger, at port 8085. Create an AP
 - **White screen after boot:** press F5, or wait. The page reloads itself once Homebase answers. Make sure you used the `kiosk.sh` startup script.
 - **"Waiting for data":** Garmin-Grafana hasn't fetched today yet, or `INFLUX_*` is wrong. Run `--discover` to check.
 - **No notifications:** check `NTFY_TOPIC`, and that your phone is subscribed to the same topic.
+
+
+## E-reader sleep screen (optional)
+
+Homebase draws a sleep screen for an Xteink or other CrossPoint/CrossNext e-reader at `http://YOUR-PI:8095/sleep.bmp`: a 480 × 800, 4-grey BMP that changes with the time of day (morning readiness and calendar, a daytime plant and habits, an evening bedtime screen, and a Monday recap or monthly Wrapped cover). Point the reader's sleep-screen plugin at that address. The reader can't use Tailscale, so use the Pi's home-network address. To preview a screen in a browser, open `/api/eink?view=morning` (or `day`, `evening`, `cover`, `wrapped`). Content stays above the bottom 110 pixels, where CrossNext draws its reading-stats card.
+
+If your reader already asks a different port, `scripts/eink-proxy.py` passes requests on that port through to Homebase.

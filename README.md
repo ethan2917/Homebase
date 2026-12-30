@@ -16,6 +16,7 @@ Want to connect an assistant, Shortcut or script? See [docs/API.md](docs/API.md)
 - **Tomorrow forecast.** A guess at tomorrow's readiness from your recent scores, today's effort, alcohol and caffeine. Slide tonight's bedtime to see how it changes.
 - **This week and your year.** Habit dots with weekly targets (strength, supplements, meditation, water, no alcohol, steps, bed on time), your energy through the week, year-to-date numbers, the year's weeks colored by energy, and yearly goals.
 - **Supplements.** Add your own (name, dose, morning or evening, and a pill, capsule, softgel, gummy, powder or drops icon) and tick each one off.
+- **E-reader sleep screen.** A 4-grey sleep screen for Xteink / CrossPoint readers that changes through the day.
 - **Monthly Wrapped.** Your month as swipeable cards: sleep, energy, training, steps, top artist and spending.
 - **Weekly recap.** Every Monday, a card of last week's sleep, steps, HRV, strength days, top artist and spending, which you can save or share as an image.
 - **A streak plant.** A little potted plant (sprout, bonsai, cherry blossom, mushroom or succulent) grows with your streaks and droops when they lapse. Strength training counts by the week, so rest days never break it.
