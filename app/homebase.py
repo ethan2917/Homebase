@@ -1423,6 +1423,17 @@ STATIC = {"/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
           "/apple-touch-icon.png": ("icon-180.png", "image/png")}
 
 
+def ui_version():
+    """Changes whenever the page files change, so open screens reload after an update."""
+    v = 0
+    for n in ("hub.html", "m.html", "sw.js"):
+        try:
+            v = max(v, int(os.path.getmtime(os.path.join(APP_DIR, n))))
+        except OSError:
+            pass
+    return v
+
+
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -1485,7 +1496,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
                     ok = False
                 return self._send(200 if ok else 503, {"ok": ok, "influx": ok, "service": "homebase"})
             if path == "/api/hub":
-                return self._send(200, hub.hub_payload())
+                return self._send(200, {**hub.hub_payload(), "ui_version": ui_version()})
             if path.startswith("/api/trends/"):
                 import trends
                 qs = urllib.parse.parse_qs(url.query or "")

@@ -439,7 +439,7 @@ async function setS(k, v) {
   renderSettings();
   try { const res = await post('/api/settings', { [k]: v }); if (res.settings) { D.settings = res.settings; renderSettings(); } } catch (e) {}
 }
-async function load() { try { const rr = await fetch('/api/hub', { cache: 'no-store' }); offline(rr); D = await rr.json(); const th = (D.settings || {}).theme; if (th === 'aurora') document.documentElement.dataset.theme = 'aurora'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('hb-theme', th || ''); } catch (e) {} render(); renderToday(); if (LOADED.first !== 1) { LOADED.first = 1; const h = location.hash.slice(1); if (h && h !== 'today' && $('v-' + h)) tab(h); } } catch (e) { $('verdict').textContent = "Can't reach your Pi. Is Tailscale on?"; } }
+async function load() { try { const rr = await fetch('/api/hub', { cache: 'no-store' }); offline(rr); D = await rr.json(); if (D.ui_version && !rr.headers.get('X-Homebase-Offline')) { if (window._ui && window._ui !== D.ui_version) { location.reload(); return; } window._ui = D.ui_version; } const th = (D.settings || {}).theme; if (th === 'aurora') document.documentElement.dataset.theme = 'aurora'; else delete document.documentElement.dataset.theme; try { localStorage.setItem('hb-theme', th || ''); } catch (e) {} render(); renderToday(); if (LOADED.first !== 1) { LOADED.first = 1; const h = location.hash.slice(1); if (h && h !== 'today' && $('v-' + h)) tab(h); } } catch (e) { $('verdict').textContent = "Can't reach your Pi. Is Tailscale on?"; } }
 // ---------- offline, pull to refresh, swipe, shortcuts ----------
 function offline(r) {
   const off = r && r.headers && r.headers.get('X-Homebase-Offline');

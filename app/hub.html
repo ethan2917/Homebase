@@ -1650,6 +1650,7 @@ async function pickPlace(i) {
 async function refresh() {
   try {
     S.data = await api('/api/hub');
+    if (S.data.ui_version) { if (S.ui && S.ui !== S.data.ui_version) return location.reload(); S.ui = S.data.ui_version; }
     if (S.data.settings && Date.now() - (S.setAt || 0) > 4000) applySettings(S.data.settings);
     render(); S.fails = 0;
   } catch (e) { /* keep last data */
