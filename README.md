@@ -4,6 +4,8 @@ A self-hosted bedside hub for a Raspberry Pi with a small touch screen. It bring
 
 ![Home screen](docs/screenshots/home.png)
 
+Want to connect an assistant, Shortcut or script? See [docs/API.md](docs/API.md).
+
 ## What it does
 
 - **Readiness at a glance.** A big, readable-from-bed score built from your sleep, HRV, resting heart rate and Body Battery, with a plain-language call such as "Train as planned". Tap for the detail: sleep, HRV trend, the last 24 hours of Body Battery and stress, and your calendar.
