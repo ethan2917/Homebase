@@ -1424,7 +1424,8 @@ PAGES = {"/hub": "hub.html", "/m": "m.html"}
 STATIC = {"/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
           "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
           "/icon-192.png": ("icon-192.png", "image/png"), "/icon-512.png": ("icon-512.png", "image/png"),
-          "/apple-touch-icon.png": ("icon-180.png", "image/png")}
+          "/apple-touch-icon.png": ("icon-180.png", "image/png"),
+          "/checkin.js": ("checkin.js", "text/javascript; charset=utf-8")}
 
 
 def ui_version():
@@ -1486,6 +1487,8 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 with open(os.path.join(APP_DIR, name), "rb") as f:
                     extra = {"Service-Worker-Allowed": "/"} if name == "sw.js" else None
                     return self._send(200, f.read(), ctype, extra)
+            if path == "/api/forecast":
+                return self._send(200, hub.cached("forecast", 120, hub.forecast))
             if path == "/api/push":
                 import webpush
                 return self._send(200, webpush.status())

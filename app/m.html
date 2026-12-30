@@ -85,6 +85,7 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 [data-theme=aurora] #toast{background:#173a3a}[data-theme=aurora] #toast button{background:#1f5a55}
 @media (prefers-reduced-motion: reduce){#aurora i,[data-theme=aurora] .card,[data-theme=aurora] .btn{animation:none}}
 </style>
+<script src="/checkin.js"></script>
 </head>
 <body>
 <script>try { if (localStorage.getItem('hb-theme') === 'aurora') document.documentElement.dataset.theme = 'aurora'; } catch (e) {}</script>
@@ -100,6 +101,7 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 </div>
 <div id="rpe"></div>
 <div class="grid" id="tstats" style="margin-top:10px"></div>
+<div id="tfc" style="margin-top:10px;height:290px;display:flex"></div>
 <div id="tnext"></div>
 <div id="trecap"></div>
 </section>
@@ -110,11 +112,9 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 <div class="card" id="caf" style="margin-top:10px"></div>
 <h2>Feeling off today?</h2>
 <div class="chips" id="off"></div>
-<h2>How was today?</h2>
-<div class="card" style="display:flex;flex-direction:column;gap:10px">
-  <div style="display:flex;align-items:center;gap:10px"><span style="width:60px;font-weight:600">Mood</span><div class="row" style="flex:1" id="mood"></div></div>
-  <div style="display:flex;align-items:center;gap:10px"><span style="width:60px;font-weight:600">Energy</span><div class="row" style="flex:1" id="energy"></div></div>
-</div>
+<h2>How are you feeling?</h2>
+<div class="card" id="m-energy"></div>
+<div class="card" id="m-mood" style="margin-top:10px"></div>
 </section>
 <section class="view" id="v-music"><div class="vh"><div><div class="vk">Music</div><h1 class="vt" id="mu-head">Music</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div id="mu"></div></section>
 <section class="view" id="v-trends"><div class="vh"><div><div class="vk">Trends</div><h1 class="vt" id="tr-head">Trends</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div id="tr"></div></section>
@@ -163,9 +163,11 @@ function render() {
   const c = D.caffeine || {};
   $('caf').innerHTML = `<b>Caffeine:</b> ${c.now_mg ?? 0} mg now, ${c.bedtime_mg ?? 0} mg at bedtime. <span style="color:${c.past_cutoff ? 'var(--warn)' : 'var(--sub)'}">${c.past_cutoff ? 'Past your cutoff tonight.' : `Last cup by ${esc(c.cutoff)}.`}</span>`;
   $('off').innerHTML = Object.keys(D.off_tags).map((k) => `<button class="${L.off.includes(k) ? 'on' : ''}" onclick="off('${k}')">${esc(D.off_tags[k])}</button>`).join('');
-  ['mood', 'energy'].forEach((s) => { $(s).innerHTML = [1, 2, 3, 4, 5].map((n) => `<button class="${L[s] === n ? 'on' : ''}" onclick="scale('${s}',${n})">${n}</button>`).join(''); });
+  if (window.HBC) { const bb = ((D.today || {}).body_battery || {}).now;
+    [['energy', L.energy, bb], ['mood', L.mood, null]].forEach(([s, val, hint]) => HBC.mount($('m-' + s), [val, hint].join('|'),
+      HBC.card({ scale: s, value: val ?? null, hint: hint ?? null, size: 130, stack: true, onSave: (v) => scale(s, v) }))); }
 }
-function apply(res) { if (res.logs) D.logs = res.logs; render(); }
+function apply(res) { if (res.logs) D.logs = res.logs; FCAT = 0; render(); }
 async function logItem(k) { const res = await post('/api/log', { item: k }); apply(res); toast(res.toast, async () => apply(await post('/api/log', { item: k, undo: true }))); if (k === 'caffeine') load(); }
 let cmg = 120;
 function cstep(d) { cmg = Math.max(10, Math.min(600, cmg + d)); $('cval').textContent = `${cmg} mg`; }
@@ -197,7 +199,7 @@ async function edit(i, change) {
   const res = await post('/api/log/edit', { item: r.item, index: r.index, ...change });
   E = res.entries; apply(res); renderEdit(); if (change.delete) toast(res.toast);
 }
-async function scale(s, n) { const res = await post('/api/rate', { scale: s, value: n }); apply(res); toast(res.toast); }
+async function scale(s, n) { const res = await post('/api/rate', { scale: s, value: n }); apply(res); toast(res.toast); setTimeout(render, 450); }
 async function off(t) { const res = await post('/api/off', { tag: t }); apply(res); toast(res.toast); }
 async function water() { const res = await post('/api/water', {}); D.water = res; render(); toast(res.toast, async () => { D.water = await post('/api/water', { ml: -res.glass_ml }); render(); }); }
 async function rate(id, n) { const res = await post('/api/rpe', { activity: id, rpe: n }); D.rpe_pending = D.rpe_pending.filter((p) => p.id !== id); render(); toast(res.toast); }
@@ -232,6 +234,7 @@ function renderToday() {
       ${w.connected ? `<div style="display:flex;justify-content:space-between;margin-top:12px"><span>Water</span><b>${esc(w.value_label)}${w.goal_label ? ' / ' + esc(w.goal_label) : ''}</b></div><div class="pbar"><div style="width:${w.pct || 0}%;opacity:.75"></div></div>` : ''}</div>`;
   const cal = D.calendar || {};
   $('tnext').innerHTML = cal.next ? `<h2>Next up</h2><div class="card"><div class="st2">${cal.next.day === 'Tomorrow' ? 'Tomorrow ' : ''}${esc(cal.next.time)}</div><div style="font-weight:600;font-size:17px">${esc(cal.next.title)}</div></div>` : '';
+  loadForecast();
   if ([1, 2].includes(now.getDay())) loadRecap('trecap'); else $('trecap').innerHTML = '';
   const goals = [(st.today || 0) >= (st.goal || 1), !!(w.connected && w.pct >= 100), (D.logs && D.logs.counts && Object.values(D.logs.counts).some(Boolean))];
   $('l-head').textContent = `Check in. ${goals.filter(Boolean).length} of 3 done.`;
@@ -308,6 +311,15 @@ function fitnessHtml(F) {
   if ((F.races || []).length) h += `<h2>Race predictions</h2><div class="card">${F.races.map((r) => `<div class="lrow"><span>${esc(r.label)}</span><span><b>${esc(r.time)}</b>${r.change_label ? ` <span class="st2">${esc(r.change_label)}</span>` : ''}</span></div>`).join('')}</div>`;
   (F.charts || []).forEach((c) => { h += `<div class="card" style="margin-top:10px"><div class="st2">${esc(c.label)}${c.line != null ? ' · dashed is your usual' : ''}</div>${spark(c.points, c.line)}</div>`; });
   return h;
+}
+// ---------- tomorrow forecast ----------
+let FCAT = 0;
+async function loadForecast(force) {
+  if (!window.HBC || (!force && Date.now() - FCAT < 120000)) return;
+  FCAT = Date.now();
+  let f; try { f = await getj('/api/forecast'); } catch (e) { return; }
+  HBC.mount($('tfc'), JSON.stringify([f.score, f.bed_iso, f.other, f.effort && f.effort.label]), HBC.forecast(f, true), HBC.initForecasts);
+  const fc = $('tfc').querySelector('.hbf'); if (fc) fc.style.flex = '1';
 }
 // ---------- weekly recap ----------
 let RECAP = null;

@@ -7,9 +7,10 @@ A self-hosted bedside hub for a Raspberry Pi with a small touch screen. It bring
 ## What it does
 
 - **Readiness at a glance.** A big, readable-from-bed score built from your sleep, HRV, resting heart rate and Body Battery, with a plain-language call such as "Train as planned". Tap for the detail: sleep, HRV trend, the last 24 hours of Body Battery and stress, and your calendar.
-- **Quick logging.** One tap for caffeine (with a drink picker), alcohol, late meals, supplements, meditation and water, plus mood and energy. A caffeine model shows how much will still be in your system at bedtime. Log from the screen, the phone page, Siri or the iPhone Action Button.
+- **Quick logging.** One tap for caffeine (with a drink picker), alcohol, late meals, supplements, meditation and water, plus mood and energy sliders (a face that smiles as you slide, and a glowing energy orb that shows your Body Battery for comparison). A caffeine model shows how much will still be in your system at bedtime. Log from the screen, the phone page, Siri or the iPhone Action Button.
 - **Trends.** A year heatmap, sleep and effort charts, monthly goals, habit insights that show how things like late caffeine relate to your sleep, weight from Apple Health, and a personal records wall.
 - **Fitness numbers.** VO2 max, training load (with a too-much / too-little read), race predictions, endurance score, SpO2 and breathing rate, whichever your watch records.
+- **Tomorrow forecast.** A guess at tomorrow's readiness from your recent scores, today's effort, alcohol and caffeine. Slide tonight's bedtime to see how it changes.
 - **Weekly recap.** Every Monday, a card of last week's sleep, steps, HRV, strength days, top artist and spending, which you can save or share as an image.
 - **A streak plant.** A little potted plant (sprout, bonsai, cherry blossom, mushroom or succulent) grows with your streaks and droops when they lapse. Strength training counts by the week, so rest days never break it.
 - **Music.** Spotify now playing and controls, plus listening stats built from your full Spotify streaming history.

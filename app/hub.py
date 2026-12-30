@@ -56,7 +56,7 @@ def cached(key, seconds, fn):
 
 
 def drop_cache(*keys):
-    for k in keys:
+    for k in keys + (("forecast",) if "hub" in keys else ()):
         _cache.pop(k, None)
 
 
@@ -159,8 +159,8 @@ def write_day_to_influx(day, e):
     lines.append(f"PiHealthLog,item=caffeine_late count={late}i {ts}")
     lines.append(f"PiHealthLog,item=caffeine_mg value={int(round(sum(_caf_mgs(e))))}i {ts}")
     for scale in ("mood", "energy"):
-        if e.get(scale):
-            lines.append(f"PiHealthLog,item={scale} value={int(e[scale])}i {ts}")
+        if scale_val(e, scale) is not None:
+            lines.append(f"PiHealthLog,item={scale} value={scale_val(e, scale)}i {ts}")
     for tag in OFF_TAGS:
         lines.append(f"PiHealthLog,item=off_{tag} value={1 if tag in e['off'] else 0}i {ts}")
     try:
@@ -174,7 +174,7 @@ def entry_summary(e):
         "counts": {k: len(e["items"].get(k, [])) for k in ITEMS},
         "caffeine_mg_today": int(round(sum(_caf_mgs(e)))),
         "last": {k: hm(dt.datetime.fromisoformat(v[-1])) for k, v in e["items"].items() if v},
-        "mood": e.get("mood"), "energy": e.get("energy"), "off": list(e["off"]),
+        "mood": scale_val(e, "mood"), "energy": scale_val(e, "energy"), "off": list(e["off"]),
     }
 
 
@@ -301,18 +301,46 @@ def edit_entry(item, index, mg=None, shift_min=None, delete=False):
     return {"ok": True, "toast": msg, "logs": entry_summary(e), "entries": today_entries()}
 
 
+def scale_val(e, scale):
+    """Mood/energy as 0-100. Check-ins from before the sliders were 1-5 (3 -> 50)."""
+    v = e.get(scale)
+    if v is None:
+        return None
+    if e.get("scale_v") != 2 and 1 <= v <= 5:
+        return (int(v) - 1) * 25
+    return int(v)
+
+
+MOOD_WORDS = [(15, "Rough"), (35, "Meh"), (60, "Okay"), (80, "Pretty good"), (101, "Great")]
+ENERGY_WORDS = [(15, "Drained"), (35, "Low"), (60, "Okay"), (80, "Good"), (101, "Great")]
+
+
+def scale_word(scale, v):
+    for top, w in (MOOD_WORDS if scale == "mood" else ENERGY_WORDS):
+        if v < top:
+            return w
+    return "Great"
+
+
 def set_scale(scale, value):
-    if scale not in ("mood", "energy") or not 1 <= int(value) <= 5:
-        raise ValueError("scale must be mood or energy, value 1-5")
+    value = int(round(float(value)))
+    if scale not in ("mood", "energy") or not 0 <= value <= 100:
+        raise ValueError("scale must be mood or energy, value 0-100")
     with _lock:
         d = load_logs()
         day = log_day()
         e = day_entry(d, day)
-        e[scale] = int(value)
+        if e.get("scale_v") != 2:  # convert the other scale too, so one day never mixes 1-5 and 0-100
+            for k in ("mood", "energy"):
+                if k != scale and e.get(k) is not None:
+                    e[k] = scale_val(e, k)
+            e["scale_v"] = 2
+        e[scale] = value
         save_logs(d)
     write_day_to_influx(day, e)
     drop_cache("hub")
-    return {"ok": True, "toast": f"{scale.title()} {value} of 5 saved", "logs": entry_summary(e)}
+    return {"ok": True, "toast": f"{scale.title()}: {scale_word(scale, value).lower()} ({value}) saved",
+            "logs": entry_summary(e)}
 
 
 def toggle_off(tag, on=None):
@@ -753,11 +781,11 @@ def build_insights():
     ready = {h["date"]: h["score"] for h in core.load_state().get("readiness", [])}
     hi, lo = [], []
     for k, e in d["days"].items():
-        if e.get("energy") and k in ready:
-            (hi if ready[k] >= 65 else lo).append(e["energy"])
+        if scale_val(e, "energy") is not None and k in ready:
+            (hi if ready[k] >= 65 else lo).append(scale_val(e, "energy"))
     if len(hi) >= MIN_DAYS and len(lo) >= MIN_DAYS:
-        note = (f"Your energy check-ins average {core.mean(hi):.1f} on days readiness is 65+, "
-                f"and {core.mean(lo):.1f} below that.")
+        note = (f"Your energy check-ins average {core.mean(hi):.0f} of 100 on days readiness is 65+, "
+                f"and {core.mean(lo):.0f} below that.")
     elif not cards:
         note = "Keep logging. Insights appear once you have a few nights with and without each habit."
     return {"cards": cards[:4], "note": note, "excluded_days": len(off_days)}
@@ -1011,3 +1039,90 @@ def calendar_sentence():
     n = sum(1 for e in a.get("today", []) if not e["all_day"])
     more = f" You have {n} events today." if n > 1 else ""
     return f"Your first event is {first['title']} at {first['time']}.{more}"
+
+
+# --------------------------------------------------------------------------
+# Tomorrow's readiness forecast (the Tomorrow card)
+# --------------------------------------------------------------------------
+FALL_ASLEEP_H = 0.25
+
+
+def forecast():
+    """Rough guess at tomorrow's readiness: your recent average, nudged by tonight's sleep,
+    today's effort, alcohol and caffeine. The page recomputes the sleep part as you move the bedtime slider."""
+    hist = [h["score"] for h in core.load_state().get("readiness", [])][-14:]
+    if len(hist) >= 5:
+        base = sum(hist) / len(hist)
+    else:
+        try:
+            r = core.build_readiness()
+            base = r["score"] if r else None
+        except Exception:  # noqa: BLE001
+            base = None
+    if base is None:
+        return {"score": None}
+    t = now()
+    b = bedtime_info()
+    wake = dt.datetime.fromisoformat(b["wake_iso"])
+    bed = dt.datetime.fromisoformat(b["iso"])
+    if bed < t:
+        bed = t + dt.timedelta(minutes=15 - t.minute % 15)  # past bedtime: start the slider at "now"
+    lo = min(bed, wake - dt.timedelta(hours=core.SLEEP_GOAL_H + 1))
+    lo = lo.replace(minute=lo.minute - lo.minute % 15, second=0, microsecond=0)
+    if lo < t:
+        lo = t + dt.timedelta(minutes=15 - t.minute % 15)
+        lo = lo.replace(second=0, microsecond=0)
+    hi = wake - dt.timedelta(hours=4)
+
+    other, notes = 0.0, []
+    # today's effort vs your usual
+    today = t.date()
+    acts = core.activities(today - dt.timedelta(days=28), today)
+    mins_today = sum(a["seconds"] for a in acts if dt.datetime.fromtimestamp(a["time"], core.TZ).date() == today) / 60
+    per_day = {}
+    for a in acts:
+        d = dt.datetime.fromtimestamp(a["time"], core.TZ).date()
+        if d < today:
+            per_day[d] = per_day.get(d, 0) + a["seconds"] / 60
+    usual = sum(per_day.values()) / len(per_day) if per_day else 0  # a typical workout day, not counting rest days
+    ratio = (mins_today / usual) if usual else (1.0 if mins_today else 0.0)
+    if mins_today < 5:
+        label, pts, pct = "Rest day", 2, 4
+    elif ratio < 0.7:
+        label, pts, pct = "Easy", 1, 25
+    elif ratio < 1.4:
+        label, pts, pct = "Steady", 0, 45
+    elif ratio < 2.2:
+        label, pts, pct = "Hard", -4, 72
+    else:
+        label, pts, pct = "Very hard", -8, 95
+    other += pts
+    if pts < 0:
+        notes.append("a hard day costs a little")
+    # alcohol and caffeine
+    with _lock:
+        e = load_logs()["days"].get(log_day().isoformat(), {})
+    drinks = len(e.get("items", {}).get("alcohol", []))
+    if drinks:
+        hit = min(15, 6 + 4 * (drinks - 1))
+        other -= hit
+        notes.append(f"{drinks} drink{'s' if drinks > 1 else ''} −{hit}")
+    try:
+        c = caffeine_info(b["iso"])
+        if c["bedtime_mg"] > 2 * c["limit_mg"]:
+            other -= 7
+            notes.append("caffeine at bedtime −7")
+        elif c["bedtime_mg"] > c["limit_mg"]:
+            other -= 4
+            notes.append("caffeine at bedtime −4")
+    except Exception:  # noqa: BLE001
+        pass
+    per_short, per_extra = 7.0, 3.0
+    hours = (wake - bed).total_seconds() / 3600 - FALL_ASLEEP_H
+    diff = hours - core.SLEEP_GOAL_H
+    sleep_pts = diff * per_short if diff < 0 else min(diff, 1) * per_extra
+    return {"score": max(1, min(100, round(base + other + sleep_pts))), "base": round(base, 1), "other": round(other, 1),
+            "goal_h": core.SLEEP_GOAL_H, "per_hour_short": per_short, "per_hour_extra": per_extra,
+            "fall_asleep_h": FALL_ASLEEP_H, "wake_iso": wake.isoformat(), "bed_iso": bed.isoformat(),
+            "slider_from": lo.isoformat(), "slider_to": hi.isoformat(), "notes": notes,
+            "effort": {"label": label, "pct": pct, "minutes": round(mins_today), "usual": round(usual)}}

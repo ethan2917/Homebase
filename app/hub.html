@@ -127,6 +127,7 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
 .day.on{background:var(--accent);color:var(--on-accent)}
 .key{flex:1;height:52px;border-radius:10px;background:var(--card);font-size:19px;font-weight:500}
 </style>
+<script src="/checkin.js"></script>
 </head>
 <body>
 <div id="app">
@@ -193,11 +194,14 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
       </div>
       <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px" id="d-tiles"></div>
       <div id="d-rpe" class="card" style="display:none;padding:12px 14px;background:var(--accent-soft)"></div>
-      <section class="card" style="flex:1;padding:12px 16px;min-height:0;display:flex;flex-direction:column;overflow:hidden">
+      <div style="flex:1;display:flex;gap:10px;min-height:0">
+      <section class="card" style="flex:1;padding:12px 16px;min-height:0;display:flex;flex-direction:column;overflow:hidden;min-width:0">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
           <span class="sub" style="font-size:14px">Today · Calendar</span><span id="d-evcount" class="muted" style="font-size:13px"></span></div>
         <div id="d-agenda" style="overflow:hidden"></div>
       </section>
+      <div id="d-fc" style="width:290px;display:flex;flex-direction:column;min-height:0"></div>
+      </div>
       <button id="d-truck" class="card" onclick="openTruck()" style="display:none;padding:10px 14px;align-items:center;gap:12px;text-align:left;flex:none"></button>
     </div>
   </div>
@@ -262,10 +266,10 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
       <button onclick="openEdit()" style="height:40px;padding:0 16px;border-radius:12px;background:var(--card2);font-size:15px;font-weight:600">Edit today</button></div>
     <div style="flex:1;display:flex;gap:12px;min-height:0">
       <div class="col" style="flex:1">
-        <div id="l-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div>
-        <div class="card" style="padding:10px 14px;display:flex;flex-direction:column;gap:8px">
-          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:17px;font-weight:600;width:62px">Mood</span><div class="scale" id="l-mood"></div></div>
-          <div style="display:flex;align-items:center;gap:12px"><span style="font-size:17px;font-weight:600;width:62px">Energy</span><div class="scale" id="l-energy"></div></div>
+        <div id="l-grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px" class="lgrid-tight"></div>
+        <div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;min-height:0">
+          <div class="card" style="padding:10px 16px 8px;display:flex;min-width:0;min-height:0" id="l-energy"></div>
+          <div class="card" style="padding:10px 16px 8px;display:flex;min-width:0;min-height:0" id="l-mood"></div>
         </div>
       </div>
       <div class="col" style="width:300px">
@@ -410,8 +414,8 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
         <div id="e-quick" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px"></div>
         <div style="font-size:15px;color:#a8865e;margin-top:6px">How was today?</div>
         <div style="background:#140f0a;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px">
-          <div style="display:flex;align-items:center;gap:10px"><span style="width:62px;font-size:15px;font-weight:600">Mood</span><div class="scale" id="e-mood"></div></div>
-          <div style="display:flex;align-items:center;gap:10px"><span style="width:62px;font-size:15px;font-weight:600">Energy</span><div class="scale" id="e-energy"></div></div>
+          <div id="e-energy"></div>
+          <div id="e-mood"></div>
         </div>
         <button onclick="go('details')" style="height:46px;border-radius:12px;background:#1a140d;color:#c9a679;font-size:15px;margin-top:auto">More</button>
       </div>
@@ -688,7 +692,7 @@ function render() {
       <span class="ellip" style="flex:1;font-size:16px;font-weight:500">${esc(e.title)}</span>
       <span class="muted ellip" style="font-size:13px;max-width:160px">${esc(e.note || e.location)}</span></div>`).join('')
     : '<div class="muted" style="font-size:15px;padding-top:8px">Nothing on your calendar today.</div>';
-  renderLog(); renderEvening(); renderSpotify();
+  renderLog(); renderEvening(); renderSpotify(); loadForecast();
   $('n-alarm').textContent = d.bedtime && d.bedtime.wake_label ? `Alarm ${d.bedtime.wake_label}` : '';
   const nc = { off: ['transparent', 'transparent'], dim: ['#6b2a16', '#4a1f11'], medium: ['#a8452a', '#6b2a16'] }[(S.settings || {}).night_clock || 'dim'] || ['#6b2a16', '#4a1f11'];
   $('n-time').style.color = nc[0]; $('n-alarm').style.color = nc[1];
@@ -707,24 +711,41 @@ function render() {
 function scaleHtml(scale, val, warm) {
   return [1, 2, 3, 4, 5].map((n) => `<button aria-label="${scale} ${n} of 5" class="${val === n ? 'on' : ''}" style="${warm ? (val === n ? 'background:#b8783a;color:#120d08' : 'background:#1f1810;color:#e3c49c') + ';height:46px;font-size:17px' : ''}" onclick="setScale('${scale}',${n})">${n}</button>`).join('');
 }
+async function loadForecast(force) {
+  if (!window.HBC || (!force && S.fcAt && Date.now() - S.fcAt < 120000)) return;
+  S.fcAt = Date.now();
+  let f; try { f = await api('/api/forecast'); } catch (e) { return; }
+  const el = $('d-fc');
+  HBC.mount(el, JSON.stringify([f.score, f.bed_iso, f.other, f.effort && f.effort.label]), HBC.forecast(f, true), HBC.initForecasts);
+  const fc = el.querySelector('.hbf'); if (fc) fc.style.flex = '1';
+}
+// Energy (orb) and mood (face) sliders; the dot on the energy track is Body Battery
+function checkins(prefix, size, compact, stack) {
+  if (!window.HBC) return;
+  const L = (S.data && S.data.logs) || {}, bb = ((S.data.today || {}).body_battery || {}).now;
+  [['energy', L.energy, bb], ['mood', L.mood, null]].forEach(([scale, val, hint]) => {
+    HBC.mount($(prefix + '-' + scale), [val, hint, size].join('|'), HBC.card({ scale, value: val ?? null, hint: hint ?? null, size, compact, stack,
+      onSave: (v) => setScale(scale, v) }));
+  });
+}
 function renderLog() {
   const d = S.data, L = d.logs || { counts: {}, last: {}, off: [] }, items = d.items || {};
   const sub = { caffeine: L.last.caffeine ? `${L.caffeine_mg_today || 0} mg · last at ${L.last.caffeine}` : 'Tap to pick a drink', alcohol: L.last.alcohol ? `Last at ${L.last.alcohol}` : 'None today',
     late_meal: 'Within 3 hours of bed', supplements: L.last.supplements ? `Taken at ${L.last.supplements}` : 'Not yet', meditation: 'Breathing or stretching' };
   let html = Object.keys(items).map((k) => {
     const n = L.counts[k] || 0;
-    return `<button onclick="${k === 'caffeine' ? 'openCaf()' : `logItem('${k}')`}" style="height:118px;border-radius:18px;background:${n ? 'var(--accent-soft)' : 'var(--card)'};padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+    return `<button onclick="${k === 'caffeine' ? 'openCaf()' : `logItem('${k}')`}" style="height:100px;border-radius:18px;background:${n ? 'var(--accent-soft)' : 'var(--card)'};padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
       <div style="display:flex;justify-content:space-between;width:100%">${svg(ICON[k], 32, 'var(--icon)')}<span class="num" style="font-size:28px;font-weight:600;color:${n ? 'var(--text)' : 'var(--faint)'}">${n}</span></div>
       <div><div style="font-size:19px;font-weight:600">${esc(items[k])}</div><div class="muted ellip" style="font-size:13px;margin-top:2px">${esc(sub[k] || '')}</div></div></button>`;
   }).join('');
   const w = d.water || {};
-  html += `<button onclick="addWater()" style="height:118px;border-radius:18px;background:var(--card);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
+  html += `<button onclick="addWater()" style="height:100px;border-radius:18px;background:var(--card);padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;text-align:left">
     <div style="display:flex;justify-content:space-between;width:100%">${svg(ICON.water, 32, '#7fb0ea')}<span class="num" style="font-size:20px;font-weight:600">${w.connected ? esc(w.value_label) : ''}</span></div>
     <div><div style="font-size:19px;font-weight:600">Water ${w.glass_label ? '+' + esc(w.glass_label) : ''}</div>
     <div class="muted ellip" style="font-size:13px;margin-top:2px">${w.connected ? (w.goal_label ? `Goal ${esc(w.goal_label)} · synced to Garmin` : 'Synced to Garmin') : 'Connect Garmin to sync'}</div>
     ${w.pct != null ? `<div class="bar" style="height:5px;margin-top:6px"><div style="height:5px;width:${w.pct}%;background:#7fb0ea"></div></div>` : ''}</div></button>`;
   $('l-grid').innerHTML = html;
-  $('l-mood').innerHTML = scaleHtml('mood', L.mood); $('l-energy').innerHTML = scaleHtml('energy', L.energy);
+  checkins('l', 104, true, true);
   const c = d.caffeine || {};
   $('l-caf').innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:600">Caffeine</span><span class="muted" style="font-size:13px">limit ${c.limit_mg ?? 50} mg at bedtime</span></div>
     <div style="display:flex;gap:16px;margin-top:8px">
@@ -743,11 +764,11 @@ function renderEvening() {
   if (tom) $('e-tom').innerHTML = `${svg('M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 2v4M8 2v4M3 10h18', 20, '#c9a679', 2)}<span class="ellip">First thing tomorrow: <b>${esc(tom.time)}</b> ${esc(tom.title)}</span>`;
   $('e-quick').innerHTML = ['alcohol', 'late_meal', 'meditation'].map((k) => `<button onclick="logItem('${k}')" style="height:92px;border-radius:16px;background:#1a140d;color:#e3c49c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:15px;font-weight:600">
     ${svg(ICON[k], 26, '#c9a679')}${esc((d.items || {})[k] || k)}${L.counts[k] ? ` · ${L.counts[k]}` : ''}</button>`).join('');
-  $('e-mood').innerHTML = scaleHtml('mood', L.mood, true); $('e-energy').innerHTML = scaleHtml('energy', L.energy, true);
+  checkins('e', 56, true);
 }
 
 // ---------- actions ----------
-function applyLogs(res) { if (res && res.logs && S.data) S.data.logs = res.logs; render(); }
+function applyLogs(res) { if (res && res.logs && S.data) S.data.logs = res.logs; S.fcAt = 0; render(); setTimeout(render, 450); }
 async function logItem(k) {
   const res = await post('/api/log', { item: k }); applyLogs(res);
   toast(res.toast, async () => applyLogs(await post('/api/log', { item: k, undo: true })));

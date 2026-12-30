@@ -79,7 +79,7 @@ Under **Send alerts through** you can choose the app, ntfy or both. Set `REPORT_
 - Method: POST
 - Request Body: JSON with `item` set to `caffeine`, `alcohol`, `late_meal`, `supplements` or `meditation`.
 
-For caffeine you can also send `drink` (`coffee`, `espresso`, `tea`, `energy_small`, `energy` or `preworkout`), or a custom `mg` as a Number. For water, POST an empty JSON body to `/api/water`. Name a shortcut "Log caffeine" and you can say "Hey Siri, log caffeine", or put it on the iPhone Action Button.
+For caffeine you can also send `drink` (`coffee`, `espresso`, `tea`, `energy_small`, `energy` or `preworkout`), or a custom `mg` as a Number. For water, POST an empty JSON body to `/api/water`. To log mood or energy, POST `{"scale": "mood", "value": 70}` to `/api/rate` (0 to 100). Name a shortcut "Log caffeine" and you can say "Hey Siri, log caffeine", or put it on the iPhone Action Button.
 
 **Sunrise and wake-up music.** For the 20 minutes before your alarm, the night clock warms from red to teal. Turn it off under Settings → Display. In the same place, **Wake-up music** picks a Spotify playlist that starts quietly at your alarm and fades up over two minutes, on whichever device Spotify last used.
 

@@ -1,6 +1,6 @@
 // Homebase service worker: offline copy of the phone app + notifications from the Pi.
-const CACHE = 'homebase-v1';
-const SHELL = ['/m', '/manifest.webmanifest', '/icon-192.png', '/apple-touch-icon.png'];
+const CACHE = 'homebase-v2';
+const SHELL = ['/m', '/checkin.js', '/manifest.webmanifest', '/icon-192.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -12,7 +12,7 @@ self.addEventListener('activate', (e) => {
 
 // Network first, cached copy when the Pi can't be reached. Only the page and the
 // read-only data the tabs show are kept; anything you log always goes live.
-const KEEP = /^\/(m|api\/hub|api\/trends\/[a-z]+|api\/money(\/[a-z]+)?|api\/music\/stats|api\/recap|api\/truck)$/;
+const KEEP = /^\/(m|api\/hub|api\/trends\/[a-z]+|api\/money(\/[a-z]+)?|api\/music\/stats|api\/recap|api\/forecast|api\/truck)$/;
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
