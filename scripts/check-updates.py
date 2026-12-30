@@ -45,7 +45,8 @@ def images():
         seen.setdefault(ref, {"image": ref, "running_id": c["Image"], "apps": [],
                               "compose_dir": labels.get("com.docker.compose.project.working_dir")})
         seen[ref]["apps"].append(c["Name"].lstrip("/"))
-    for ref, info in seen.items():
+    for k, (ref, info) in enumerate(seen.items(), 1):
+        print(f"[{k}/{len(seen)}] checking {ref} ...", flush=True)
         code, _ = run("docker", "pull", "-q", ref)
         if code:
             info["error"] = "couldn't check"
@@ -62,6 +63,7 @@ def images():
 
 
 def os_updates():
+    print("checking system updates ...", flush=True)
     run("sudo", "-n", "apt-get", "update", "-qq", timeout=300)  # works only if passwordless sudo; fine if not
     _, out = run("apt", "list", "--upgradable")
     pkgs = [ln.split("/")[0] for ln in out.splitlines() if "/" in ln]
