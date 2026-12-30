@@ -134,6 +134,11 @@ bash ~/homebase/scripts/setup-money.sh    # connects the Money tab
 ```
 Link your banks inside Actual with [SimpleFIN](https://beta-bridge.simplefin.org). Homebase then runs a bank sync every morning and alerts you if a bank needs you to sign in again. If you run [Wallos](https://github.com/ellite/Wallos) in `~/wallos`, your subscriptions appear on the Money tab too.
 
+The `actual-api` helper sometimes gets stuck and the Money tab shows "500: Unknown error while interacting with Actual Api", even though Actual itself works. To have it restarted automatically, add the watchdog to cron:
+```bash
+(crontab -l 2>/dev/null; echo "* * * * * sh $HOME/homebase/scripts/actual-watchdog.sh") | crontab -
+```
+
 ### Vehicle (LubeLogger)
 ```bash
 bash ~/homebase/scripts/setup-lubelogger.sh

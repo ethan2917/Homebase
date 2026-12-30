@@ -65,14 +65,34 @@ def _api(path, method="GET", body=None, timeout=20):
                                  headers=headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode() or "{}")
+            out = json.loads(r.read().decode() or "{}")
+        _stuck(False)
+        return out
     except urllib.error.HTTPError as e:
         detail = e.read().decode(errors="replace")[:300]
         try:
             detail = json.loads(detail).get("error") or detail
         except ValueError:
             pass
+        if e.code >= 500:
+            _stuck(True, detail)
         raise RuntimeError(f"{e.code}: {detail}") from None
+
+
+def _stuck(on, detail=""):
+    """Leave a note for scripts/actual-watchdog.sh, which restarts the actual-api container on the host.
+    (Homebase can't restart other containers itself without full Docker access.)"""
+    p = os.path.join(core.REPORT_DIR, "actual-api-stuck")
+    try:
+        if on:
+            with open(p, "w") as f:
+                f.write(f"{int(time.time())} {detail[:200]}\n")
+            core.log(f"Actual helper returned an error; flagged for restart ({detail[:80]})")
+        elif os.path.exists(p):
+            os.remove(p)
+            core.log("Actual helper is answering again")
+    except OSError:
+        pass
 
 
 def _dollars(cents):
