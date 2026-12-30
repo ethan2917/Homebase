@@ -930,7 +930,26 @@ def build_status():
         services.append({"name": name.strip(), "ok": ok, "status": "Running" if ok else "Not responding"})
     services.append({"name": "Homebase", "ok": True, "status": "Running"})
     return {"services": services, "data_age_min": age_min, "fresh": fresh, "stats": pi_stats(),
-            "backup": backup_status()}
+            "backup": backup_status(), "updates": updates_status()}
+
+
+def updates_status():
+    """What scripts/check-updates.py found last time it ran (weekly, on the host)."""
+    try:
+        with open(os.path.join(core.REPORT_DIR, "updates.json")) as f:
+            u = json.load(f)
+    except (OSError, ValueError):
+        return {"configured": False}
+    apps = [i for i in u.get("images", []) if i.get("update")]
+    o = u.get("os", {})
+    try:
+        when = dt.datetime.fromisoformat(u["checked"])
+        checked = f"{when.strftime('%a')} {hm(when)}"
+    except (KeyError, ValueError):
+        checked = ""
+    return {"configured": True, "checked": checked, "checked_iso": u.get("checked"),
+            "apps": [{"name": ", ".join(i["apps"]), "image": i["image"], "how": i.get("how", "")} for i in apps],
+            "os_upgradable": o.get("upgradable", 0), "os_security": o.get("security", 0), "reboot": bool(o.get("reboot"))}
 
 
 _sys = {"t": 0.0, "hot": 0, "mem": 0, "down": {}}
@@ -986,6 +1005,19 @@ def system_check():
                            f"It's been down for about 20 minutes. In Portainer > Containers, restart it, or check its logs.", 4))
         elif ok and sent.get(f"down:{name}") and sent.pop(f"down:{name}", None):
             alerts.append((f"{name} is back", "Responding normally again.", 1))
+    up = updates_status()
+    if up.get("configured") and up.get("checked_iso") and sent.get("updates_seen") != up["checked_iso"]:
+        sent["updates_seen"] = up["checked_iso"]
+        bits = []
+        if up["apps"]:
+            bits.append(f"New versions for {', '.join(a['name'] for a in up['apps'][:4])}"
+                        + (f" and {len(up['apps']) - 4} more" if len(up["apps"]) > 4 else "") + ".")
+        if up["reboot"]:
+            bits.append("The Pi needs a restart to finish system updates.")
+        elif up["os_security"]:
+            bits.append(f"{up['os_security']} security update(s) waiting.")
+        if bits:
+            alerts.append(("Updates available", " ".join(bits) + " Details on the System screen.", 2))
     with _lock:
         d = load_logs()
         d["meta"]["sys_alerts"] = sent

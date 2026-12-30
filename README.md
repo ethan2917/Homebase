@@ -68,7 +68,13 @@ To update automatically, add the self-updater to cron. Every 5 minutes it checks
 (crontab -l 2>/dev/null; echo "*/5 * * * * sh $HOME/homebase/scripts/self-update.sh") | crontab -
 ```
 
-It logs to `~/homebase-update.log`. To update by hand instead:
+It logs to `~/homebase-update.log`.
+
+For your other apps, `scripts/check-updates.py` checks weekly for new Docker image versions and Pi system updates, and shows them on the System screen with the command to apply each one. It never restarts anything itself:
+
+```bash
+(crontab -l 2>/dev/null; echo "17 10 * * 0 python3 $HOME/homebase/scripts/check-updates.py") | crontab -
+``` To update by hand instead:
 
 ```bash
 cd ~/homebase && git pull && rm -f app/.deps/.ok && docker compose up -d --force-recreate

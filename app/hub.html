@@ -377,6 +377,7 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
         <section class="card" style="width:440px;padding:12px 18px" id="y-services"><div class="sub" style="font-size:15px;padding-top:6px">Checking services…</div></section>
         <div class="col" style="flex:1">
           <div class="card" style="padding:16px 18px" id="y-fresh"></div>
+          <div class="card" style="padding:12px 18px;font-size:15px" id="y-updates"></div>
           <div id="sy-stats" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1"></div>
           <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px">
             <button onclick="location.reload()" style="height:56px;border-radius:14px;background:var(--card2);font-size:17px;font-weight:600">Reload screen</button>
@@ -923,6 +924,11 @@ async function loadStatus() {
   $('y-fresh').innerHTML = `<div style="font-size:18px;font-weight:600;color:${y.fresh ? 'var(--text)' : 'var(--warn)'}">${y.fresh ? 'Garmin data is up to date' : 'Garmin data has stopped updating'}</div>
     <div class="sub" style="font-size:14px;margin-top:2px">${age == null ? 'No data yet' : `Newest data ${age < 60 ? age + ' min' : fmtDur(age)} ago`}</div>
     <div style="font-size:14px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);color:${!bk.configured ? 'var(--muted)' : bk.ok ? 'var(--sub)' : 'var(--warn)'}">${bk.configured ? `${esc(bk.message)} · ${esc(bk.when)}${bk.size ? ' · ' + esc(bk.size) : ''}` : 'Nightly backup not set up yet'}</div>`;
+  const up = y.updates || {};
+  if ($('y-updates')) $('y-updates').innerHTML = !up.configured ? '<span class="muted">Update checks aren\'t set up (scripts/check-updates.py)</span>'
+    : `<div style="font-weight:600;color:${up.apps.length || up.reboot ? 'var(--warn)' : 'var(--text)'}">${up.apps.length ? `${up.apps.length} app update${up.apps.length > 1 ? 's' : ''} available` : 'Apps are up to date'}</div>
+      ${up.apps.map((a) => `<div class="muted" style="font-size:13px;margin-top:3px">${esc(a.name)}: <span style="font-family:ui-monospace,monospace">${esc(a.how)}</span></div>`).join('')}
+      <div class="muted" style="font-size:13px;margin-top:4px">${up.reboot ? 'Restart the Pi to finish system updates · ' : up.os_upgradable ? up.os_upgradable + ' system updates waiting · ' : 'System up to date · '}checked ${esc(up.checked)}</div>`;
   const st = y.stats || {}, names = { memory: 'Memory', cpu: 'CPU', temp: 'Temperature', disk: 'Storage' };
   $('sy-stats').innerHTML = Object.keys(names).filter((k) => st[k]).map((k) => `<div class="card" style="border-radius:16px;padding:14px 18px"><div class="sub" style="font-size:14px">${names[k]}</div>
     <div class="num" style="font-size:30px;font-weight:600;margin-top:4px">${esc(st[k].label)}</div><div class="bar" style="height:6px;margin-top:8px"><div style="height:6px;width:${st[k].pct}%;background:var(--accent)"></div></div></div>`).join('');
