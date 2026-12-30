@@ -750,15 +750,54 @@ def _race(sec):
     return f"{h}:{m:02d}:{s:02d}" if h else f"{m}:{s:02d}"
 
 
+def _activity_load(out):
+    """Training load from your workouts when Garmin's daily load isn't stored: last 7 days vs your 4-week average."""
+    today = dt.date.today()
+    acts = core.activities(today - dt.timedelta(days=55), today)
+    if not acts:
+        return None
+    use_load = any(a.get("load") for a in acts)
+    val = (lambda a: a.get("load") or 0) if use_load else (lambda a: a["seconds"] / 60)
+    daily = {}
+    for a in acts:
+        d = dt.datetime.fromtimestamp(a["time"], core.TZ).date()
+        daily[d] = daily.get(d, 0) + val(a)
+    def window(end, days):
+        return sum(v for d, v in daily.items() if end - dt.timedelta(days=days) < d <= end)
+    acute = window(today, 7)
+    chronic = window(today, 28) / 4
+    enough = min(daily) <= today - dt.timedelta(days=21)  # need ~4 weeks before "usual" means anything
+    ratio = acute / chronic if chronic and enough else None
+    word = ("building your baseline" if ratio is None else "Detraining" if ratio < 0.8 else "Productive" if ratio <= 1.3
+            else "High, ease off soon" if ratio <= 1.5 else "Overreaching")
+    pts = [round(window(today - dt.timedelta(days=i), 7)) for i in range(27, -1, -1)]
+    line = [round(window(today - dt.timedelta(days=i), 28) / 4) for i in range(27, -1, -1)]
+    out["charts"].append({"label": f"{'Training load' if use_load else 'Training time (min)'} · rolling 7 days", "points": pts, "line": line})
+    if use_load:
+        value, unit = round(acute), ""
+    else:
+        value, unit = (f"{int(acute // 60)}h {int(acute % 60):02d}m" if acute >= 60 else f"{round(acute)}m"), ""
+    return {"key": "load", "label": "Training load" if use_load else "Training time", "value": value, "unit": unit,
+            "note": f"7 days · {word}" + (f" ({ratio:.2f}× usual)" if ratio else "")}
+
+
 def fitness_view():
     """Garmin fitness numbers Garmin-Grafana stores, for Trends > Fitness. Only what's found is shown."""
     out = {"cards": [], "races": [], "charts": []}
-    vo = _series("vo2max", 180)
+    vo = _series("vo2max", 400)
     if vo:
-        first = next((v for d, v in vo if d >= vo[-1][0] - dt.timedelta(days=90)), vo[0][1])
-        out["cards"].append({"key": "vo2max", "label": "VO2 max", "value": round(vo[-1][1], 1), "unit": "",
-                             "note": (f"{'+' if vo[-1][1] - first >= 0 else ''}{round(vo[-1][1] - first, 1)} in 90 days" if len(vo) > 1 else "Running")})
-        out["charts"].append({"label": "VO2 max · 6 months", "points": [round(v, 1) for _, v in vo[-60:]]})
+        last_d = vo[-1][0]
+        first = next((v for d, v in vo if d >= last_d - dt.timedelta(days=90)), vo[0][1])
+        age = (dt.date.today() - last_d).days
+        if age > 14:
+            note = f"Last updated {last_d.strftime('%b')} {last_d.day}. Needs an outdoor run with GPS"
+        elif len(vo) > 1 and round(vo[-1][1] - first, 1):
+            note = f"{'+' if vo[-1][1] - first >= 0 else ''}{round(vo[-1][1] - first, 1)} in 90 days"
+        else:
+            note = "Running"
+        out["cards"].append({"key": "vo2max", "label": "VO2 max", "value": round(vo[-1][1], 1), "unit": "", "note": note})
+        if len(vo) > 2:
+            out["charts"].append({"label": "VO2 max · past year", "points": [round(v, 1) for _, v in vo[-60:]]})
     vc = _series("vo2max_cycling", 90)
     if vc:
         out["cards"].append({"key": "vo2c", "label": "VO2 max (cycling)", "value": round(vc[-1][1], 1), "unit": "", "note": ""})
@@ -773,12 +812,27 @@ def fitness_view():
                              "note": f"7-day · {word}" + (f" ({ratio:.2f}× usual)" if ratio else "")})
         out["charts"].append({"label": "Training load · 60 days", "points": [round(v) for _, v in acute],
                               "line": [round(v) for _, v in chronic] if chronic else None})
-    for key, label in (("fitness_age", "Fitness age"), ("endurance", "Endurance score"), ("hill", "Hill score"),
-                       ("spo2", "Avg SpO2"), ("respiration", "Waking breathing")):
+    if not acute:
+        out["cards"].extend(c for c in [_activity_load(out)] if c)
+    fa = _series("fitness_age", 120)
+    if fa:
+        real, best = _series("age_real", 120), _series("fitness_age_best", 120)
+        bits = []
+        if real and real[-1][1] - fa[-1][1] >= 0.5:
+            bits.append(f"{round(real[-1][1] - fa[-1][1])} years under your age")
+        if best and best[-1][1] < fa[-1][1] - 0.5:
+            bits.append(f"{round(best[-1][1])} possible")
+        out["cards"].append({"key": "fitness_age", "label": "Fitness age", "value": round(fa[-1][1], 1), "unit": "",
+                             "note": " · ".join(bits)})
+    for key, label in (("endurance", "Endurance score"), ("hill", "Hill score"),
+                       ("spo2", "Avg SpO2"), ("respiration", "Breathing rate")):
         sr = _series(key, 60)
         if sr:
             unit = {"spo2": "%", "respiration": "brpm"}.get(key, "")
-            out["cards"].append({"key": key, "label": label, "value": round(sr[-1][1]), "unit": unit, "note": ""})
+            avg = sum(v for _, v in sr[-30:]) / len(sr[-30:])
+            note = f"30-day avg {round(avg, 1) if key == 'respiration' else round(avg)}" if len(sr) > 3 else ""
+            out["cards"].append({"key": key, "label": label, "value": round(sr[-1][1], 1) if key == "respiration" else round(sr[-1][1]),
+                                 "unit": unit, "note": note})
     st = _series("stress", 30)
     if st:
         avg = sum(v for _, v in st) / len(st)

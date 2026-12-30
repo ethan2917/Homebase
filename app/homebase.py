@@ -96,11 +96,13 @@ METRICS = {
     "race_10k": [("RacePredictions", "time10K", "last")],
     "race_half": [("RacePredictions", "timeHalfMarathon", "last")],
     "race_marathon": [("RacePredictions", "timeMarathon", "last")],
-    "fitness_age": [("FitnessAge", "fitnessAge", "last"), ("FitnessAge", "achievableFitnessAge", "last")],
+    "fitness_age": [("FitnessAge", "fitnessAge", "last")],
     "endurance": [("EnduranceScore", "overallScore", "last")],
     "hill": [("HillScore", "overallScore", "last")],
     "spo2": [("DailyStats", "averageSpo2", "last")],
-    "respiration": [("DailyStats", "avgWakingRespirationValue", "last")],
+    "respiration": [("DailyStats", "avgWakingRespirationValue", "last"), ("BreathingRateIntraday", "BreathingRate", "mean")],
+    "fitness_age_best": [("FitnessAge", "achievableFitnessAge", "last")],
+    "age_real": [("FitnessAge", "chronologicalAge", "last")],
 }
 
 LABELS = {
@@ -174,7 +176,7 @@ def resolve(metric):
     found = None
     for m, f, agg in METRICS[metric]:
         try:
-            s = q(f'SELECT last("{f}") AS v FROM "{m}" WHERE time > now() - 90d')
+            s = q(f'SELECT last("{f}") AS v FROM "{m}" WHERE time > now() - 400d')
             if any(r.get("v") is not None for r in rows(s)):
                 found = (m, f, agg)
                 break
@@ -257,6 +259,8 @@ def activities(start_date, end_date):
             "type": str(r.get("activityType") or ""),
             "seconds": float(dur) if dur not in (None, "") else 0.0,
             "meters": float(r.get("distance") or 0.0),
+            "load": next((float(r[k]) for k in ("activityTrainingLoad", "trainingLoad", "training_load")
+                          if r.get(k) not in (None, "")), None),
         })
     return sorted(out, key=lambda a: a["time"])
 
