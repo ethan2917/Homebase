@@ -16,11 +16,15 @@ import os
 import subprocess
 
 HOMEBASE = os.getenv("HOMEBASE_CONTAINER", "homebase")
-SKIP_IMAGES = ("python:",)  # Homebase's own base image: harmless and noisy
+SKIP_IMAGES = ("python:",)
+PULL_TIMEOUT = int(os.getenv("PULL_TIMEOUT_MIN", "20")) * 60  # per app  # Homebase's own base image: harmless and noisy
 
 
 def run(*cmd, timeout=600):
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, ""
     return r.returncode, r.stdout.strip()
 
 
@@ -47,8 +51,13 @@ def images():
         seen[ref]["apps"].append(c["Name"].lstrip("/"))
     for k, (ref, info) in enumerate(seen.items(), 1):
         print(f"[{k}/{len(seen)}] checking {ref} ...", flush=True)
-        code, _ = run("docker", "pull", "-q", ref)
-        if code:
+        # big images on a slow connection can take a while; what's downloaded is kept for next time
+        code, _ = run("docker", "pull", "-q", ref, timeout=PULL_TIMEOUT)
+        if code == 124:
+            info["error"] = "timed out, will finish next time"
+            print("   still downloading after "
+                  f"{PULL_TIMEOUT // 60} min, skipping for now", flush=True)
+        elif code:
             info["error"] = "couldn't check"
         else:
             _, new_id = run("docker", "image", "inspect", "-f", "{{.Id}}", ref)
