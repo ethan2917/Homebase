@@ -379,11 +379,23 @@ def today_logs():
 # --------------------------------------------------------------------------
 # Bedtime + caffeine
 # --------------------------------------------------------------------------
+def wake_hhmm(day):
+    """Alarm time for a date: from the Hatch Restore when it's synced and has one that day, else Settings."""
+    try:
+        import hatch
+        t = hatch.wake_for(day)
+        if t:
+            return t
+    except Exception:  # noqa: BLE001
+        pass
+    return WAKE_TIME if day.weekday() < 5 else WAKE_TIME_WEEKEND
+
+
 def next_wake(after=None):
     t = after or now()
     for add in range(0, 3):
         day = (t + dt.timedelta(days=add)).date()
-        h, m = parse_hhmm(WAKE_TIME if day.weekday() < 5 else WAKE_TIME_WEEKEND)
+        h, m = parse_hhmm(wake_hhmm(day))
         w = dt.datetime.combine(day, dt.time(h, m), core.TZ)
         if w > t:
             return w
@@ -552,7 +564,7 @@ def water_pace_check():
         return
     goal_oz = garmin_water.GOAL_ML / 29.5735
     oz = (w.get("value_ml") or 0) / 29.5735
-    wh, wm = parse_hhmm(WAKE_TIME if t.weekday() < 5 else WAKE_TIME_WEEKEND)
+    wh, wm = parse_hhmm(wake_hhmm(t.date()))
     wake = t.replace(hour=wh, minute=wm, second=0, microsecond=0)
     bed = dt.datetime.fromisoformat(bedtime_info()["iso"])
     while bed < wake:
@@ -584,7 +596,7 @@ def wake_music_check():
     if not st.get("wake_music") or not st.get("wake_playlist") or not spotify.connected():
         return
     t = now()
-    wh, wm = parse_hhmm(WAKE_TIME if t.weekday() < 5 else WAKE_TIME_WEEKEND)
+    wh, wm = parse_hhmm(wake_hhmm(t.date()))
     wake = t.replace(hour=wh, minute=wm, second=0, microsecond=0)
     if not (wake <= t < wake + dt.timedelta(minutes=5)):
         return
@@ -627,7 +639,7 @@ def steps_pace_check():
     if not s or dt.datetime.fromtimestamp(s[0], core.TZ).date() != t.date():
         return  # no step data for today yet (watch hasn't synced)
     steps, goal = s[1], trends.GOAL_STEPS
-    wh, wm = parse_hhmm(WAKE_TIME if t.weekday() < 5 else WAKE_TIME_WEEKEND)
+    wh, wm = parse_hhmm(wake_hhmm(t.date()))
     wake = t.replace(hour=wh, minute=wm, second=0, microsecond=0)
     bed = dt.datetime.fromisoformat(bedtime_info()["iso"])
     while bed < wake:
@@ -1017,6 +1029,7 @@ def hub_payload():
         "caffeine": safe(lambda: caffeine_info(bed.get("iso")), {}),
         "logs": safe(today_logs, {}),
         "supps": safe(supp_state, {"items": [], "taken": {}, "done": 0}),
+        "hatch": safe(lambda: __import__("hatch").view(), {"enabled": False}),
         "water": safe(garmin_water.today),
         "calendar": safe(gcal.agenda, {"configured": False}),
         "rpe_pending": safe(lambda: cached("rpe", 120, rpe_pending), []),

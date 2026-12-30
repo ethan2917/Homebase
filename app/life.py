@@ -53,7 +53,7 @@ def _bed_on_time(start_d, end_d):
             continue  # a nap
         evening = start.date() if start.hour >= 12 else start.date() - dt.timedelta(days=1)
         wake_day = evening + dt.timedelta(days=1)
-        wh, wm = hub.parse_hhmm(hub.WAKE_TIME if wake_day.weekday() < 5 else hub.WAKE_TIME_WEEKEND)
+        wh, wm = hub.parse_hhmm(hub.wake_hhmm(wake_day))
         target = dt.datetime.combine(wake_day, dt.time(wh, wm), core.TZ) - dt.timedelta(hours=core.SLEEP_GOAL_H)
         out[evening] = start <= target + dt.timedelta(minutes=30)
     return out

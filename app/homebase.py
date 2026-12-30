@@ -1498,6 +1498,12 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 return self._send(200, trends.cached(f"wrapped_{ym}", 3600, lambda: life.wrapped_view(ym or None)))
             if path == "/api/supplements":
                 return self._send(200, hub.supp_state())
+            if path == "/api/hatch":
+                import hatch
+                if "sync=1" in (url.query or ""):
+                    hatch.sync()
+                    hub.drop_cache("hub")
+                return self._send(200, hatch.view())
             if path == "/api/forecast":
                 return self._send(200, hub.cached("forecast", 120, hub.forecast))
             if path == "/api/push":
@@ -1600,6 +1606,14 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 res = hub.supp_take(ids, undo=bool(b.get("undo")))
             elif path == "/api/supplements/save":
                 res = hub.supp_save(b.get("items"))
+            elif path == "/api/hatch/connect":
+                import hatch
+                res = hatch.connect(b.get("email"), b.get("password"))
+                hub.drop_cache("hub")
+            elif path == "/api/hatch/disconnect":
+                import hatch
+                res = hatch.disconnect()
+                hub.drop_cache("hub")
             elif path == "/api/books":
                 import life
                 res = life.add_book(int(b.get("delta", 1)))
@@ -1676,11 +1690,12 @@ def wire_modules():
     import monthly
     import settings
     import truck
+    import hatch
     import life
     import webpush
     import weight
     import ysp
-    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life):
+    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch):
         m.core = me
     try:
         settings.apply()
@@ -1689,11 +1704,12 @@ def wire_modules():
 
 
 def hub_jobs(state):
+    import hatch
     import hub
     import money
     import monthly
     import truck
-    for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check, hub.wake_music_check,
+    for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check, hub.wake_music_check, hatch.check,
                money.bank_sync_check, money.renewal_check, money.overspend_check, truck.reminder_check,
                lambda: monthly.monthly_check(state)):
         try:

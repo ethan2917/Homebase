@@ -1434,6 +1434,12 @@ async function loadWeek(target) {
 }
 
 
+async function hatchSync() {
+  toast('Checking your Hatch alarms…');
+  try { S.data.hatch = await api('/api/hatch?sync=1'); } catch (e) { return; }
+  renderSettings(); refresh();
+  toast(S.data.hatch.error ? 'Couldn\'t reach Hatch' : 'Alarms synced: ' + S.data.hatch.summary);
+}
 // ---------- supplements ----------
 function suppWhenNow() { return new Date().getHours() < 15 ? 'am' : 'pm'; }
 function openSupps() { S.spFilter = S.spFilter || 'all'; $('suppbox').classList.add('on'); drawSupps(); }
@@ -1716,9 +1722,12 @@ function renderSettings() {
   const dur = (h) => { const m = Math.round(h * 60); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
   const n = (v) => Number(v).toLocaleString();
   if (S.setSub === 'general') {
-    $('sg-schedule').innerHTML = [
-      stepRow('wake_time', 'Weekday alarm', 'Sets bedtime and when night mode ends', 15, 240, 660, null, 'time'),
-      stepRow('wake_time_weekend', 'Weekend alarm', 'Saturday and Sunday', 15, 240, 720, null, 'time'),
+    const HT = (S.data && S.data.hatch) || {};
+    const hatchRow = HT.enabled ? `<div class="set-row"><div class="set-l"><div>Alarms from ${esc(HT.device || 'Hatch')}</div><div class="set-hint">${HT.error ? 'Couldn\'t reach Hatch: ' + esc(HT.error) : esc(HT.summary || HT.status || '')}${HT.synced ? ' · synced ' + esc(HT.synced) : ''}</div></div>
+      <button class="set-btn" onclick="hatchSync()">Sync now</button></div>` : `<div class="set-row"><div class="set-l"><div>Hatch Restore</div><div class="set-hint">To follow your Hatch alarm times, connect it in Settings in the phone app</div></div></div>`;
+    $('sg-schedule').innerHTML = [hatchRow,
+      stepRow('wake_time', HT.enabled ? 'Weekday alarm (fallback)' : 'Weekday alarm', HT.enabled ? 'Used on days the Hatch has no alarm' : 'Sets bedtime and when night mode ends', 15, 240, 660, null, 'time'),
+      stepRow('wake_time_weekend', HT.enabled ? 'Weekend alarm (fallback)' : 'Weekend alarm', 'Saturday and Sunday', 15, 240, 720, null, 'time'),
       stepRow('sleep_goal_h', 'Sleep goal', 'Bedtime = alarm minus this', 0.25, 6, 10, dur),
       stepRow('evening_start', 'Evening mode starts', 'Warm, dim wind-down screen', 15, 1080, 1380, null, 'time'),
     ].join('');

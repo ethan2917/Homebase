@@ -81,6 +81,8 @@ Under **Send alerts through** you can choose the app, ntfy or both. Set `REPORT_
 
 For caffeine you can also send `drink` (`coffee`, `espresso`, `tea`, `energy_small`, `energy` or `preworkout`), or a custom `mg` as a Number. For water, POST an empty JSON body to `/api/water`. To log mood or energy, POST `{"scale": "mood", "value": 70}` to `/api/rate` (0 to 100). Name a shortcut "Log caffeine" and you can say "Hey Siri, log caffeine", or put it on the iPhone Action Button.
 
+**Hatch Restore alarms (optional).** If you use a Hatch Restore, Homebase can follow its alarm times instead of the ones in Settings, so bedtime, night mode, the sunrise and wake-up music line up with it. In the phone app, open Settings → Hatch Restore and sign in with your Hatch account (or set `HATCH_EMAIL` and `HATCH_PASSWORD` in `.env`). Homebase reads the alarms every 30 minutes and never changes anything on the Restore. On days with no Hatch alarm, the Settings times are used. This uses Hatch's app servers unofficially, so a Hatch update could break it.
+
 **Sunrise and wake-up music.** For the 20 minutes before your alarm, the night clock warms from red to teal. Turn it off under Settings → Display. In the same place, **Wake-up music** picks a Spotify playlist that starts quietly at your alarm and fades up over two minutes, on whichever device Spotify last used.
 
 **Night and morning modes.** Add a Sleep Focus automation: when it turns on, POST `{"mode": "night"}` to `/api/mode`; when it turns off, POST `{"mode": "auto"}`. In an alarm-stopped automation, POST `{"mode": "morning"}`.

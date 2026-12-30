@@ -688,7 +688,7 @@ def goals_view():
     if w.get("connected"):
         oz = (w.get("value_ml") or 0) / 29.5735
         bed = hub.bedtime_info()
-        wake_h, wake_m = hub.parse_hhmm(hub.WAKE_TIME if today.weekday() < 5 else hub.WAKE_TIME_WEEKEND)
+        wake_h, wake_m = hub.parse_hhmm(hub.wake_hhmm(today))
         wk = dt.datetime.combine(today, dt.time(wake_h, wake_m), core.TZ)
         bd = dt.datetime.fromisoformat(bed["iso"])
         if bd < wk:

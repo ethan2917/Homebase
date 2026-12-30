@@ -338,6 +338,24 @@ async function loadForecast(force) {
   HBC.mount($('tfc'), JSON.stringify([f.score, f.bed_iso, f.other, f.effort && f.effort.label]), HBC.forecast(f, true), HBC.initForecasts);
   const fc = $('tfc').querySelector('.hbf'); if (fc) fc.style.flex = '1';
 }
+// ---------- Hatch alarms ----------
+function hatchHtml() {
+  const H = D.hatch || {};
+  if (H.enabled) return `<div class="lrow"><div><div>Alarms from ${esc(H.device || 'Hatch')}</div><div class="st2">${esc(H.error ? "Couldn't reach Hatch: " + H.error : H.summary || H.status || '')}${H.synced ? ' · synced ' + esc(H.synced) : ''}</div></div></div>
+    <div class="st2" style="margin:6px 0 10px">Bedtime, night mode, sunrise and wake-up music follow these. Homebase only reads them; nothing changes on your Hatch.</div>
+    <div style="display:flex;gap:8px"><button class="rbtn" style="flex:1" onclick="hatchSync()">Sync now</button>${H.from_env ? '' : '<button class="rbtn" style="flex:1" onclick="hatchOff()">Disconnect</button>'}</div>`;
+  return `<div style="font-weight:600">Use your Hatch alarm times</div><div class="st2" style="margin:4px 0 10px">Sign in with your Hatch account. Homebase only reads your alarms (like 7:00 weekdays, 8:00 weekends) and never changes anything on the Restore.</div>
+    <input id="ht-email" type="email" autocomplete="username" placeholder="Hatch email" style="width:100%;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit;padding:0 12px;box-sizing:border-box">
+    <input id="ht-pw" type="password" autocomplete="current-password" placeholder="Hatch password" style="width:100%;height:44px;margin-top:8px;border-radius:12px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);color:inherit;font:inherit;padding:0 12px;box-sizing:border-box">
+    <button class="rbtn" style="width:100%;margin-top:10px;background:var(--acc, var(--blue));color:#07081a" onclick="hatchOn()">Connect</button>`;
+}
+async function hatchOn() {
+  try { const r = await post('/api/hatch/connect', { email: $('ht-email').value, password: $('ht-pw').value }); D.hatch = r.hatch; toast(r.toast); }
+  catch (e) { /* post() already showed the reason */ }
+  $('se-hatch').innerHTML = hatchHtml();
+}
+async function hatchSync() { try { D.hatch = await getj('/api/hatch?sync=1'); toast(D.hatch.error ? "Couldn't reach Hatch" : 'Synced: ' + D.hatch.summary); } catch (e) {} $('se-hatch').innerHTML = hatchHtml(); load(); }
+async function hatchOff() { const r = await post('/api/hatch/disconnect', {}); D.hatch = r.hatch; toast(r.toast); $('se-hatch').innerHTML = hatchHtml(); load(); }
 // ---------- supplements ----------
 function suppWhenNow() { return new Date().getHours() < 15 ? 'am' : 'pm'; }
 function openSupps() { const s = $('spsheet'); s.classList.add('on'); s.style.display = 'flex'; drawSupps(); }
@@ -503,6 +521,7 @@ function renderSettings() {
     <h2>Alerts on your phone</h2><div class="card">${tg('alert_morning', 'Morning brief', 'At your alarm')}${tg('alert_water', 'Water pace', 'Afternoon nudges')}${tg('alert_steps', 'Steps nudge', 'Early evening')}${tg('alert_overspend', 'Budget warnings', 'When a category runs over')}${tg('alert_system', 'System health', 'Disk, heat, apps down')}</div>
     <h2>Supplements</h2><div class="card" id="se-supps"></div>
     <h2>Notifications from the app</h2><div class="card" id="pushbox"><div class="st2">Checking…</div></div>
+    <h2>Hatch Restore</h2><div class="card" id="se-hatch">${hatchHtml()}</div>
     <h2>Mornings</h2><div class="card">${tg('sunrise', 'Sunrise before your alarm', 'The night clock warms up over 20 minutes')}
       <div class="lrow"><div><div>Wake-up music</div><div class="st2">${s.wake_music && s.wake_playlist_name ? esc(s.wake_playlist_name) : 'Off'}</div></div><span class="st2">Pick on the touch screen</span></div></div>
     <div class="st2" style="margin:14px 2px">Everything else is in Settings on the touch screen.</div>`;

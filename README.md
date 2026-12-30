@@ -10,6 +10,7 @@ A self-hosted bedside hub for a Raspberry Pi with a small touch screen. It bring
 - **Quick logging.** One tap for caffeine (with a drink picker), alcohol, late meals, supplements, meditation and water, plus mood and energy sliders (a face that smiles as you slide, and a glowing energy orb that shows your Body Battery for comparison). A caffeine model shows how much will still be in your system at bedtime. Log from the screen, the phone page, Siri or the iPhone Action Button.
 - **Trends.** A year heatmap, sleep and effort charts, monthly goals, habit insights that show how things like late caffeine relate to your sleep, weight from Apple Health, and a personal records wall.
 - **Fitness numbers.** VO2 max, training load (with a too-much / too-little read), race predictions, endurance score, SpO2 and breathing rate, whichever your watch records.
+- **Hatch Restore alarms.** Optionally follow your Restore's alarm times (read-only).
 - **Tomorrow forecast.** A guess at tomorrow's readiness from your recent scores, today's effort, alcohol and caffeine. Slide tonight's bedtime to see how it changes.
 - **This week and your year.** Habit dots with weekly targets (strength, supplements, meditation, water, no alcohol, steps, bed on time), your energy through the week, year-to-date numbers, the year's weeks colored by energy, and yearly goals.
 - **Supplements.** Add your own (name, dose, morning or evening, and a pill, capsule, softgel, gummy, powder or drops icon) and tick each one off.
