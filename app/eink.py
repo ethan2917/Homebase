@@ -456,7 +456,8 @@ def _cover(p, t, H_):
     R = _safe(lambda: trends.cached("recap", 1800, trends.recap_view), {}) or {}
     p.header(f"Week of {R.get('label', '')}", "Recap")
     y = p.para((p.x0, 78), R.get("headline") or "Your week in review.", font("serif", 56), p.x1 - p.x0, 54, max_lines=3)
-    tiles = [x for x in (R.get("tiles") or []) if x["key"] not in ("music", "money")][:4]
+    order = ["sleep", "reading", "strength", "steps", "hrv"]
+    tiles = sorted([x for x in (R.get("tiles") or []) if x["key"] in order], key=lambda x: order.index(x["key"]))[:4]
     p.rule(y + 22, 1)
     y0 = y + 42
     half = (p.x1 - p.x0 - 18) / 2

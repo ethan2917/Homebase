@@ -1765,7 +1765,7 @@ def hub_jobs(state):
     import money
     import monthly
     import truck
-    for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check, hub.wake_music_check, hatch.check, hardcover.check, hub.supp_reminder_check,
+    for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check, hub.wake_music_check, hatch.check, hardcover.check, hub.supp_reminder_check, hub.reading_nudge_check,
                money.bank_sync_check, money.renewal_check, money.overspend_check, truck.reminder_check,
                lambda: monthly.monthly_check(state)):
         try:

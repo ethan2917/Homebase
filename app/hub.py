@@ -658,6 +658,50 @@ def supp_reminder_check():
                     actions=[http_action("Took them", "/api/supplements/take", {"ids": [s["id"] for s in left]})])
 
 
+def reading_nudge_check():
+    """Before bed: a nudge to read, with what tonight's pages get you. Skipped once you've read tonight."""
+    import hardcover
+    import settings
+    if not hardcover.enabled():
+        return
+    book = (hardcover.current() or [None])[0]
+    if not book:
+        return
+    st = settings.get()
+    t = now()
+    bed = dt.datetime.fromisoformat(bedtime_info()["iso"])
+    at = bed - dt.timedelta(minutes=int(st.get("reading_nudge_before", 45)))
+    if not (at <= t < at + dt.timedelta(minutes=90)):
+        return
+    with _lock:
+        d = load_logs()
+        if d["meta"].get("reading_nudged") == t.date().isoformat():
+            return
+        d["meta"]["reading_nudged"] = t.date().isoformat()
+        save_logs(d)
+    ev = hardcover.reading_evenings() or set()
+    if t.date().isoformat() in ev:
+        return  # already read tonight
+    pages = int(st.get("reading_pages", 20))
+    mins = int((bed - t).total_seconds() // 60)
+    bits = [f"Bed in {mins} min."]
+    if book.get("pages") and book.get("pct") is not None:
+        now_page = round(book["pct"] / 100 * book["pages"])
+        new = min(100, round((now_page + pages) / book["pages"] * 100))
+        left = book["pages"] - now_page
+        bits.append(f"{pages} pages of {book['title']} tonight takes you to {new}%" if left > pages
+                    else f"{left} pages left: you could finish {book['title']} tonight")
+    else:
+        bits.append(f"A few pages of {book['title']} before bed?")
+    sk = hardcover.streak()
+    if sk:
+        bits[-1] += f", and keeps your {sk}-day streak going."
+    elif not bits[-1].endswith("?"):
+        bits[-1] += "."
+    core.notify("Time to read", " ".join(bits), tags=["books"], priority=2, kind="reading",
+                click=f"{PUBLIC_URL}/m" if PUBLIC_URL else None)
+
+
 def steps_pace_check():
     """6 PM nudge if you're well behind pace for your daily steps goal."""
     import trends
@@ -749,6 +793,8 @@ INSIGHT_PLAN = [
     ("late_meal", "Late meal", "sleep_score", "Sleep score that night"),
     ("meditation", "Meditation", "sleep_seconds", "Sleep that night"),
     ("supplements", "Supplements", "hrv", "HRV the next morning"),
+    ("reading", "Reading before bed", "sleep_seconds", "Sleep that night"),
+    ("reading_score", "Reading before bed · sleep score", "sleep_score", "Sleep score that night"),
 ]
 MIN_DAYS = 3
 
@@ -772,7 +818,12 @@ def build_insights():
                 for m in ("sleep_score", "hrv", "sleep_seconds")}
     tracked = [first + dt.timedelta(days=i) for i in range((today - first).days)]
 
+    import hardcover
+    evenings = hardcover.reading_evenings()
+
     def has(day, item):
+        if item in ("reading", "reading_score"):
+            return evenings is not None and day.isoformat() in evenings
         e = d["days"].get(day.isoformat(), {})
         times = e.get("items", {}).get("caffeine" if item == "caffeine_late" else item, [])
         if item == "caffeine_late":
@@ -782,6 +833,8 @@ def build_insights():
     off_days = {k for k, e in d["days"].items() if e.get("off")}
     cards = []
     for item, title, metric, mlabel in INSIGHT_PLAN:
+        if item.startswith("reading") and evenings is None:
+            continue  # Hardcover not connected
         title = title.format(late=CAFFEINE_LATE_HOUR % 12 or 12)
         with_v, without_v = [], []
         for day in tracked:
@@ -805,7 +858,9 @@ def build_insights():
             if need_wo:
                 parts.append(f"{need_wo} more without it")
             card.update(ready=False, progress=min(1, len(with_v) / MIN_DAYS),
-                        message="Log " + " and ".join(parts) + " to see the result")
+                        message=("Needs " if item.startswith("reading") else "Log ") + " and ".join(parts)
+                        + (" (from Hardcover, evenings you update your progress)" if item.startswith("reading") else "")
+                        + " to see the result")
         else:
             a, b = core.mean(with_v), core.mean(without_v)
             top = max(a, b) * 1.15 or 1

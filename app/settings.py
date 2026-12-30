@@ -15,7 +15,7 @@ _lock = threading.Lock()
 core = None  # set by homebase.wire_modules()
 
 THEMES = ["midnight", "nord", "daylight", "forest", "paper", "sage", "graphite", "ember", "aurora"]
-ALERT_KINDS = ["morning", "rpe", "evening", "water", "steps", "stale", "backup", "weekly", "monthly", "bank", "renewal", "overspend", "system", "truck", "supps"]
+ALERT_KINDS = ["morning", "rpe", "evening", "water", "steps", "stale", "backup", "weekly", "monthly", "bank", "renewal", "overspend", "system", "truck", "supps", "reading"]
 
 
 def _env_days():
@@ -62,6 +62,9 @@ def defaults():
         "alert_bank": True,
         "alert_steps": True,
         "alert_supps": True,
+        "alert_reading": True,
+        "reading_nudge_before": 45,  # minutes before bedtime
+        "reading_pages": 20,         # the nudge suggests this many pages
         "supp_am_after": 60,    # morning reminder: minutes after your alarm
         "supp_pm_before": 60,   # evening reminder: minutes before bedtime
         "alert_system": True,
@@ -96,6 +99,7 @@ RULES = {
     "goal_strength_min_pct": ("num", 0, 100), "goal_strength_pct": ("num", 0, 100),
     "goal_strength_week": ("num", 1, 7),
     "goal_steps": ("int", 1000, 50000), "water_goal_oz": ("num", 16, 300),
+    "reading_nudge_before": ("int", 10, 180), "reading_pages": ("int", 5, 100),
     "supp_am_after": ("int", 0, 240), "supp_pm_before": ("int", 0, 240),
     "habit_supplements": ("int", 0, 7), "habit_meditation": ("int", 0, 7), "habit_water": ("int", 0, 7),
     "habit_no_alcohol": ("int", 0, 7), "habit_steps": ("int", 0, 7), "habit_bed": ("int", 0, 7), "habit_reading": ("int", 0, 7),

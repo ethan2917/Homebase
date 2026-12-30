@@ -121,16 +121,21 @@ def sync():
         try:
             since = (dt.datetime.now(core.TZ) - dt.timedelta(days=400)).isoformat()
             rows = _gql(JOURNAL, {"u": me["id"], "since": since})["reading_journals"]
-            days = set()
+            days, evenings = set(), set()
             for r in rows:
                 try:
-                    days.add(dt.datetime.fromisoformat(r["action_at"].replace("Z", "+00:00")).astimezone(core.TZ).date().isoformat())
+                    t = dt.datetime.fromisoformat(r["action_at"].replace("Z", "+00:00")).astimezone(core.TZ)
                 except (KeyError, ValueError, AttributeError):
-                    pass
+                    continue
+                days.add(t.date().isoformat())
+                if t.hour >= 18 or t.hour < 3:  # read in the evening: counts for that night
+                    evenings.add((t.date() - dt.timedelta(days=1 if t.hour < 3 else 0)).isoformat())
             out["days"] = sorted(days)
+            out["evenings"] = sorted(evenings)
         except Exception as e:  # noqa: BLE001
             errors["days"] = _err(e)
             out["days"] = old.get("days")
+            out["evenings"] = old.get("evenings")
         out["errors"] = errors
         _state = out
         _save(out)
@@ -223,6 +228,26 @@ def disconnect():
 def reading_days():
     s = state()
     return set(s.get("days") or []) if s and s.get("days") is not None else None
+
+
+def reading_evenings():
+    """Dates whose evening (6 PM to 3 AM) had a reading progress update."""
+    s = state()
+    return set(s.get("evenings") or []) if s and s.get("evenings") is not None else None
+
+
+def finished_between(start, end):
+    s = state()
+    if not s or s.get("finished") is None:
+        return None
+    return [b for b in s["finished"] if b.get("date") and start.isoformat() <= b["date"] <= end.isoformat()]
+
+
+def read_days_between(start, end):
+    days = reading_days()
+    if days is None:
+        return None
+    return sum(1 for d in days if start.isoformat() <= d <= end.isoformat())
 
 
 def finished_this_year():

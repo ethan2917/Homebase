@@ -317,6 +317,23 @@ def wrapped_view(ym=None):
     except Exception:  # noqa: BLE001
         pass
     try:
+        import hardcover
+        rd = hardcover.read_days_between(start, end)
+        fin = hardcover.finished_between(start, end) or []
+        if rd is not None:
+            days_in = (end - start).days + 1
+            names = [b["title"] for b in fin if b.get("title")]
+            sub = f"You read on {rd} of {days_in} days"
+            if names:
+                sub += ", and finished " + (names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]) + "."
+            else:
+                sub += "."
+            cards.insert(1 if cards else 0, {"kind": "reading", "kicker": "READING",
+                                             "big": f"{len(fin)} book{'s' if len(fin) != 1 else ''}" if fin else f"{rd} days",
+                                             "sub": sub})
+    except Exception as e:  # noqa: BLE001
+        core.log(f"wrapped reading: {e}")
+    try:
         import money
         if money.actual_ready():
             spent = money.spending(start, end)

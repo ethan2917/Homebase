@@ -909,6 +909,16 @@ def recap_view():
     except Exception:  # noqa: BLE001
         pass
     try:
+        import hardcover
+        rd = hardcover.read_days_between(start, end)
+        fin = hardcover.finished_between(start, end) or []
+        if rd is not None:
+            out["tiles"].append({"key": "reading", "label": "Reading", "value": f"{rd} of 7 days",
+                                 "note": (f"Finished {fin[0]['title']}" if len(fin) == 1 else f"Finished {len(fin)} books" if fin
+                                          else f"{hardcover.streak()}-day streak" if hardcover.streak() else "")})
+    except Exception as e:  # noqa: BLE001
+        core.log(f"recap reading: {e}")
+    try:
         import money
         if money.actual_ready():
             spent, prev = money.spending(start, end), money.spending(p_start, p_end)
