@@ -915,6 +915,13 @@ def _widget_extras():
     except Exception:  # noqa: BLE001
         pass
     try:
+        import hardcover
+        if hardcover.enabled() and hardcover.current():
+            b = hardcover.current()[0]
+            out["reading"] = {"title": b["title"], "pct": b.get("pct"), "streak": hardcover.streak()}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         import truck
         t = truck.view() or {}
         if t.get("ready") and t.get("next"):
