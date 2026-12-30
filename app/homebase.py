@@ -1538,6 +1538,11 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 if (qs.get("png") or ["1" if path == "/api/eink" else ""])[0]:
                     return self._send(200, pg.png(), "image/png")
                 return self._send(200, pg.bmp(), "image/bmp")
+            if path == "/api/hardcover":
+                import hardcover
+                if "sync=1" in (url.query or ""):
+                    hardcover.sync()
+                return self._send(200, hardcover.view())
             if path == "/api/hatch":
                 import hatch
                 if "sync=1" in (url.query or ""):
@@ -1646,6 +1651,14 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 res = hub.supp_take(ids, undo=bool(b.get("undo")))
             elif path == "/api/supplements/save":
                 res = hub.supp_save(b.get("items"))
+            elif path == "/api/hardcover/connect":
+                import hardcover
+                res = hardcover.connect(b.get("token"))
+                hub.drop_cache("hub")
+            elif path == "/api/hardcover/disconnect":
+                import hardcover
+                res = hardcover.disconnect()
+                hub.drop_cache("hub")
             elif path == "/api/hatch/connect":
                 import hatch
                 res = hatch.connect(b.get("email"), b.get("password"))
@@ -1731,12 +1744,13 @@ def wire_modules():
     import settings
     import truck
     import eink
+    import hardcover
     import hatch
     import life
     import webpush
     import weight
     import ysp
-    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch, eink):
+    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch, eink, hardcover):
         m.core = me
     try:
         settings.apply()
@@ -1745,12 +1759,13 @@ def wire_modules():
 
 
 def hub_jobs(state):
+    import hardcover
     import hatch
     import hub
     import money
     import monthly
     import truck
-    for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check, hub.wake_music_check, hatch.check, hub.supp_reminder_check,
+    for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check, hub.wake_music_check, hatch.check, hardcover.check, hub.supp_reminder_check,
                money.bank_sync_check, money.renewal_check, money.overspend_check, truck.reminder_check,
                lambda: monthly.monthly_check(state)):
         try:

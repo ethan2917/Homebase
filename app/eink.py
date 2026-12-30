@@ -328,9 +328,18 @@ def _day(p, t, H_):
     kind = (settings.get() or {}).get("pet_kind", "bonsai")
     plant(p, W // 2, 300, 230, kind, int(pet.get("stage", 3)))
     pts, nxt = pet.get("points"), pet.get("next_at")
-    title = f"{pts}-day streak" if pts else "Your plant"
+    import hardcover
+    rs = hardcover.streak() if hardcover.enabled() else None
+    book = (hardcover.current() or [None])[0] if hardcover.enabled() else None
+    if rs:
+        title = f"{rs}-day reading streak"
+    else:
+        title = f"{pts}-day streak" if pts else "Your plant"
     p.text((W // 2, 320), title, font("serif", 32), anchor="ma")
-    if nxt and pts is not None:
+    if book:
+        sub = f"Reading {book['title']}" + (f" · {book['pct']}%" if book.get("pct") is not None else "")
+        sub = p.wrap(sub, font("regular", 15), p.x1 - p.x0)[0]
+    elif nxt and pts is not None:
         sub = f"{pet.get('stage_name', '')} · grows again in {nxt - pts} day{'s' if nxt - pts != 1 else ''}"
     else:
         sub = pet.get("stage_name") or "Keep your streaks going and it grows"
@@ -340,7 +349,9 @@ def _day(p, t, H_):
     wk = _safe(lambda: trends.cached("life_week", 300, life.week_view), {}) or {}
     y = 434
     fr = font("regular", 17)
-    for h in (wk.get("habits") or [])[:5]:
+    habits = wk.get("habits") or []
+    habits = [h for h in habits if h["key"] == "reading"] + [h for h in habits if h["key"] != "reading"]
+    for h in habits[:5]:
         p.text((p.x0, y), h["name"], fr)
         dots(p, p.x1 - 52 - 7 * 23 + 7, y + 1, h["dots"])
         p.text((p.x1, y), f"{h['done']}/{h['target']}", font("bold", 17), anchor="ra")
@@ -387,7 +398,7 @@ def _evening(p, t, H_):
         p.text((p.x0, 398), f["score"], font("bold", 58))
         p.text((p.x0, 466), "readiness, if you're in bed on time", font("regular", 14), fill=DARK)
     else:
-        p.text((p.x0, 404), "A forecast appears after a week of data.", font("regular", 16), fill=DARK)
+        p.para((p.x0, 404), "A forecast appears after a week of data.", font("regular", 16), 210, 21, fill=DARK, max_lines=3)
     # night scene
     d = p.d
     sx, sy = 260, 384
@@ -398,18 +409,27 @@ def _evening(p, t, H_):
     d.polygon([(sx, sy + 102), (sx + 70, sy + 88), (sx + 130, sy + 100), (sx + 190, sy + 94), (sx + 190, sy + 110), (sx, sy + 110)], fill=DARK)
     left = _supps_left(H_, "pm")
     y = 510
-    if left and not after_bed:
-        p.para((p.x0, y), f"Still to take tonight: {_join(left)}", font("regular", 16), p.x1 - p.x0, 22, max_lines=2)
-        y += 50
+    import hardcover
+    book = (hardcover.current() or [None])[0] if hardcover.enabled() else None
+    if book and not after_bed:
+        line = f"Tonight's book: {book['title']}" + (f" · {book['pct']}%" if book.get("pct") is not None else "")
+        p.para((p.x0, y), line, font("serif_i", 20), p.x1 - p.x0, 24, max_lines=2)
+        y += 56
+    if left and not after_bed and y < SAFE_BOTTOM - 140:
+        p.para((p.x0, y), f"Still to take tonight: {_join(left)}", font("regular", 16), p.x1 - p.x0, 22, max_lines=1)
+        y += 30
     # plant and streak, small
     import settings
     import trends
     pet = _safe(lambda: trends.cached("pet", 600, trends.pet_view), {}) or {}
     p.rule(SAFE_BOTTOM - 100, 1)
     plant(p, p.x0 + 44, SAFE_BOTTOM - 6, 88, (settings.get() or {}).get("pet_kind", "bonsai"), int(pet.get("stage", 3)))
-    p.label((p.x0 + 106, SAFE_BOTTOM - 80), "Your streak")
-    p.text((p.x0 + 106, SAFE_BOTTOM - 62), f"{pet.get('points', 0)} days", font("bold", 30))
-    p.text((p.x0 + 106, SAFE_BOTTOM - 24), pet.get("stage_name") or "", font("regular", 14), fill=DARK)
+    rs = hardcover.streak() if hardcover.enabled() else None
+    p.label((p.x0 + 106, SAFE_BOTTOM - 80), "Reading streak" if rs is not None else "Your streak")
+    n = rs if rs is not None else pet.get("points", 0)
+    p.text((p.x0 + 106, SAFE_BOTTOM - 62), f"{n} day{'s' if n != 1 else ''}", font("bold", 30))
+    p.text((p.x0 + 106, SAFE_BOTTOM - 24), ("Read tonight to keep it going" if rs and t.hour >= 12 else pet.get("stage_name") or ""),
+           font("regular", 14), fill=DARK)
 
 
 def _cover_grid(p, y):

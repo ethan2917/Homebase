@@ -1755,13 +1755,13 @@ function renderSettings() {
       stepRow('water_goal_oz', 'Water minimum', 'Per day, synced with Garmin', 8, 32, 256, (v) => `${Math.round(v)} oz`),
       stepRow('goal_intensity', 'Intensity minutes', 'Per week, vigorous counts double', 10, 30, 600, (v) => `${v} min`),
       '<div class="label" style="margin:14px 0 4px">HABITS THIS WEEK · days per week, 0 hides it</div>',
-      ...[['habit_supplements', 'Supplements'], ['habit_meditation', 'Meditation'], ['habit_water', 'Water goal'], ['habit_no_alcohol', 'No alcohol'], ['habit_steps', 'Steps goal'], ['habit_bed', 'Bed on time']]
+      ...[['habit_supplements', 'Supplements'], ['habit_meditation', 'Meditation'], ['habit_water', 'Water goal'], ['habit_no_alcohol', 'No alcohol'], ['habit_steps', 'Steps goal'], ['habit_bed', 'Bed on time'], ['habit_reading', 'Reading (from Hardcover)']]
         .map(([k, l]) => stepRow(k, l, 'Target days, Monday to Sunday', 1, 0, 7, (v) => (v >= 7 ? 'Every day' : v ? `${v} days` : 'Hidden'))),
       '<div class="label" style="margin:14px 0 4px">GOALS OF THE YEAR · 0 hides it</div>',
       stepRow('year_strength', 'Strength days', 'This calendar year', 10, 0, 366, n),
       stepRow('year_workouts', 'Workouts', 'Any activity your watch records', 10, 0, 1000, n),
       stepRow('year_sleep', 'Nights at sleep goal', 'Within a few minutes of your goal', 10, 0, 366, n),
-      stepRow('year_books', 'Books', 'Add one with +1 on Trends → Year', 1, 0, 200, n),
+      stepRow('year_books', 'Books', (S.data && S.data.hardcover && S.data.hardcover.enabled) ? 'Counted from Hardcover' : 'Add one with +1 on Trends → Year', 1, 0, 200, n),
     ].join('');
     $('sa-alerts').innerHTML = [
       togRow('alert_morning', 'Morning readiness', 'When your watch syncs after waking'),

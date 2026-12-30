@@ -7,7 +7,7 @@ core = None  # set by homebase.wire_modules()
 _lock = threading.Lock()
 
 # weekly habit targets and yearly goals (overridden by Settings)
-HABITS = {"strength": 5, "supplements": 7, "meditation": 4, "water": 7, "no_alcohol": 6, "steps": 5, "bed": 6}
+HABITS = {"strength": 5, "supplements": 7, "meditation": 4, "water": 7, "no_alcohol": 6, "steps": 5, "bed": 6, "reading": 5}
 YEAR_GOALS = {"strength": 150, "sleep": 200, "workouts": 250, "books": 12}
 GOOD_ENERGY = 60
 
@@ -116,6 +116,10 @@ def week_view():
         # tonight hasn't happened yet, so today's dot stays open
         rows.append(row("bed", "Bed on time", HABITS["bed"], lambda day: beds.get(day) if day < today else None))
 
+    import hardcover
+    rdays = hardcover.reading_days()
+    if rdays is not None:
+        rows.append(row("reading", "Reading", HABITS["reading"], lambda day: day.isoformat() in rdays))
     rows = [r for r in rows if r["target"]]
     # energy check-ins
     en = [_scale(e_of(day), "energy") if day <= today else None for day in days]
@@ -159,7 +163,9 @@ def add_book(delta=1):
 
 
 def year_view():
+    import hardcover
     import trends
+    hc_books = hardcover.finished_this_year()
     today = _today()
     y0 = dt.date(today.year, 1, 1)
     d = _logs()["days"]
@@ -195,6 +201,8 @@ def year_view():
     nums.append({"value": big(sum(steps.values())), "label": "steps"})
     nums.append({"value": big(logged), "label": "days logged"})
     nums.append({"value": big(med), "label": "meditations"})
+    if hc_books is not None:
+        nums.insert(4, {"value": big(len(hc_books)), "label": "books finished"})
     nums = nums[:8]
 
     # 52-ish weeks coloured by average energy check-in
@@ -211,7 +219,8 @@ def year_view():
     days_in = 366 if calendar.isleap(today.year) else 365
     frac = ((today - y0).days + 1) / days_in
     weeks_left = max(1, (dt.date(today.year, 12, 31) - today).days / 7)
-    have = {"strength": len(strength), "sleep": nights, "workouts": len(acts), "books": books(today.year)}
+    have = {"strength": len(strength), "sleep": nights, "workouts": len(acts),
+            "books": len(hc_books) if hc_books is not None else books(today.year)}
     names = {"strength": "Strength days", "sleep": "Nights at sleep goal", "workouts": "Workouts", "books": "Books"}
     goals = []
     for k, target in YEAR_GOALS.items():
@@ -223,7 +232,8 @@ def year_view():
         note = ("Done!" if v >= target else "On track" if on
                 else (f"Behind · {need:.1f} a week to catch up" if need < 7 else "Behind"))
         goals.append({"key": k, "name": names[k], "value": v, "target": target, "pct": min(100, round(v / target * 100)),
-                      "on_track": on or v >= target, "note": note, "can_add": k == "books"})
+                      "on_track": on or v >= target, "note": note + (" · from Hardcover" if k == "books" and hc_books is not None else ""),
+                      "can_add": k == "books" and hc_books is None})
     left = (dt.date(today.year, 12, 31) - today).days
     return {"year": today.year, "numbers": nums, "weeks": weeks, "goals": goals,
             "left": f"{left} day{'s' if left != 1 else ''} left" if left < 60 else f"{round(left / 7)} weeks left"}

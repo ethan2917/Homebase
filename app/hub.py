@@ -1097,6 +1097,7 @@ def hub_payload():
         "logs": safe(today_logs, {}),
         "supps": safe(supp_state, {"items": [], "taken": {}, "done": 0}),
         "hatch": safe(lambda: __import__("hatch").view(), {"enabled": False}),
+        "hardcover": safe(lambda: __import__("hardcover").view(), {"enabled": False}),
         "water": safe(garmin_water.today),
         "calendar": safe(gcal.agenda, {"configured": False}),
         "rpe_pending": safe(lambda: cached("rpe", 120, rpe_pending), []),

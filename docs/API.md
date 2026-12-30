@@ -83,9 +83,11 @@ This is the main endpoint. One call answers most "how am I doing today?" questio
 | `GET /api/music/stats` | Listening stats from your Spotify history |
 | `GET /api/spotify/state` | What's playing right now |
 | `GET /api/truck` | Vehicle maintenance: what's next and when |
+| `GET /api/hardcover` | Reading from Hardcover: `reading` (title, `pct`), `finished_count` this year, `streak`. `?sync=1` refreshes now. |
 | `GET /api/hatch` | Hatch alarm sync status. `?sync=1` re-reads the alarms now. |
 | `GET /api/status` | Pi and service health (the System screen) |
 | `GET /api/health` | `{"ok": true}` when Homebase and InfluxDB are up. Use it for uptime checks. |
+| `GET /sleep.bmp` | The e-reader sleep screen (480×800, 4-grey BMP). `/api/eink?view=morning` previews a screen as PNG. |
 | `GET /today.json` | The compact feed the iPhone widget uses |
 
 ---
@@ -170,4 +172,5 @@ Send only the keys to change, e.g. `{"goal_steps": 9000}`. The current values an
 | "How's my week going?" | `GET /api/week` |
 | "Am I on track for my goals?" | `GET /api/year` → `goals` |
 | "How's my budget?" | `GET /api/money` |
+| "What am I reading?" | `GET /api/hardcover` → `reading`, `streak` |
 | "How will I feel tomorrow if I sleep at 11?" | `GET /api/forecast`. The score assumes the suggested bedtime. Each hour short of your sleep goal costs about 7 points. |

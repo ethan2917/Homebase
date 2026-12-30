@@ -83,6 +83,8 @@ For caffeine you can also send `drink` (`coffee`, `espresso`, `tea`, `energy_sma
 
 **Hatch Restore alarms (optional).** If you use a Hatch Restore, Homebase can follow its alarm times instead of the ones in Settings, so bedtime, night mode, the sunrise and wake-up music line up with it. In the phone app, open Settings → Hatch Restore and sign in with your Hatch account (or set `HATCH_EMAIL` and `HATCH_PASSWORD` in `.env`). Homebase reads the alarms every 30 minutes and never changes anything on the Restore. On days with no Hatch alarm, the Settings times are used. This uses Hatch's app servers unofficially, so a Hatch update could break it.
 
+**Reading from Hardcover (optional).** If you track books in [Hardcover](https://hardcover.app), Homebase can read them. In the phone app, open Settings → Hardcover and paste your API token from hardcover.app/account/api (or set `HARDCOVER_TOKEN` in `.env`). Your yearly Books goal then counts books you've finished, a Reading habit appears on the Week tab (days with a progress update), and the e-reader screens show what you're reading and your reading streak. Homebase only reads from Hardcover, every 30 minutes.
+
 **Sunrise and wake-up music.** For the 20 minutes before your alarm, the night clock warms from red to teal. Turn it off under Settings → Display. In the same place, **Wake-up music** picks a Spotify playlist that starts quietly at your alarm and fades up over two minutes, on whichever device Spotify last used.
 
 **Night and morning modes.** Add a Sleep Focus automation: when it turns on, POST `{"mode": "night"}` to `/api/mode`; when it turns off, POST `{"mode": "auto"}`. In an alarm-stopped automation, POST `{"mode": "morning"}`.
