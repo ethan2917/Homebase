@@ -171,7 +171,7 @@
     inp.style.setProperty('--fill', (inp.value / inp.max * 100).toFixed(1) + '%');
     root.querySelector('.hbf-n').textContent = score;
     root.querySelector('.hbf-bed').textContent = fmt(bed);
-    const h = Math.floor(hours), m = Math.round((hours - h) * 60);
+    const mins = Math.round(hours * 60), h = Math.floor(mins / 60), m = mins % 60;
     const bits = [`${h}h ${String(m).padStart(2, '0')}m of sleep`].concat(f.notes || []);
     root.querySelector('.hbf-why').textContent = bits.join(' · ');
   };
