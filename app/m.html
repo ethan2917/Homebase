@@ -303,8 +303,8 @@ async function loadTrends2() {
   const N = (Sl && Sl.nights) || [];
   if (N.length) {
     const tot = N.map((n) => n.total || ['deep', 'light', 'rem'].reduce((a, k) => a + (n[k] || 0), 0)), goal = (Sl.goal_h || 8) * 3600, mx = Math.max(goal * 1.15, ...tot);
-    const avg = tot.reduce((a, b) => a + b, 0) / tot.length;
-    $('tr-head').textContent = `Averaging ${Math.floor(avg / 3600)}h ${String(Math.round(avg % 3600 / 60)).padStart(2, '0')}m of sleep.`;
+    const avg = Math.round(tot.reduce((a, b) => a + b, 0) / tot.length / 60);  // whole minutes, so it never says "7h 60m"
+    $('tr-head').textContent = `Averaging ${Math.floor(avg / 60)}h ${String(avg % 60).padStart(2, '0')}m of sleep.`;
     h += `<h2>Sleep, last ${N.length} nights</h2><div class="card"><div style="position:relative;height:110px;display:flex;align-items:flex-end;gap:4px">
       <div aria-hidden="true" style="position:absolute;left:0;right:0;bottom:${goal / mx * 100}%;border-top:1px dashed var(--muted)"></div>
       ${tot.map((v) => `<div style="flex:1;border-radius:4px;height:${Math.max(3, v / mx * 100)}%;background:${v >= goal ? 'var(--blue)' : 'rgba(255,255,255,.25)'}"></div>`).join('')}</div>

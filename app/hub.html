@@ -111,7 +111,9 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
 .overlay{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:30}
 .overlay.on{display:flex}
 .set-card{padding:12px 16px;display:flex;flex-direction:column}
-.compact .set-row{min-height:38px!important}.compact #sa-alerts{overflow-y:auto;min-height:0;flex:1}.compact .set-hint{display:none}.compact .set-l{font-size:15px}
+.compact .set-row{min-height:38px!important}.compact .set-hint{display:none}.compact .set-l{font-size:15px}
+/* Long settings lists scroll inside their card and fade out at the bottom, so they never run under the menu */
+.set-scroll{flex:1;min-height:0;overflow-y:auto;padding-bottom:18px;-webkit-mask-image:linear-gradient(#000 calc(100% - 22px),transparent);mask-image:linear-gradient(#000 calc(100% - 22px),transparent)}
 .set-h{font-size:15px;font-weight:600;padding-bottom:6px}
 .set-row{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line)}
 .set-l{flex:1;min-width:0;font-size:16px}.set-hint{font-size:12px;color:var(--muted);margin-top:1px}
@@ -357,8 +359,8 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
     </div>
     <div class="pane" id="ps-goals">
       <div style="flex:1;display:flex;gap:12px;min-height:0">
-        <section class="card set-card" style="flex:1"><div class="set-h" style="display:flex;justify-content:space-between"><span>Goals</span><span class="muted" style="font-size:12px;font-weight:400">Sleep goal is under General</span></div><div id="sa-goals"></div></section>
-        <section class="card set-card compact" style="width:440px"><div class="set-h">Phone notifications</div><div id="sa-alerts"></div></section>
+        <section class="card set-card" style="flex:1"><div class="set-h" style="display:flex;justify-content:space-between"><span>Goals</span><span class="muted" style="font-size:12px;font-weight:400">Sleep goal is under General</span></div><div id="sa-goals" class="set-scroll"></div></section>
+        <section class="card set-card compact" style="width:440px"><div class="set-h">Phone notifications</div><div id="sa-alerts" class="set-scroll"></div></section>
       </div>
     </div>
     <div class="pane" id="ps-display">
@@ -368,9 +370,9 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
           <div class="set-row"><div class="set-l"><div>Home screen</div><div class="set-hint">What shows when nobody's touching it</div></div><div class="seg" id="sd-layout"></div></div>
           <div id="sd-steppers"></div></section>
         <section class="card set-card" style="width:440px"><div class="set-h">Night and evening</div>
-          <div class="set-row"><div class="set-l"><div>Night clock</div><div class="set-hint">From bedtime until your alarm</div></div><div class="seg" id="sd-night"></div></div>
+          <div class="set-scroll" id="sd-evening"><div class="set-row"><div class="set-l"><div>Night clock</div><div class="set-hint">From bedtime until your alarm</div></div><div class="seg" id="sd-night"></div></div>
           <div id="sd-toggles"></div>
-          <div class="muted" style="font-size:12px;line-height:1.45;padding-top:10px;border-top:1px solid var(--line)">Evening and night keep their warm, dim colors with every theme, so the screen never lights up the bedroom.</div></section>
+          <div class="muted" style="font-size:12px;line-height:1.45;padding-top:10px;border-top:1px solid var(--line)">Evening and night keep their warm, dim colors with every theme, so the screen never lights up the bedroom.</div></div></section>
       </div>
     </div>
     <div class="pane" id="ps-system">
