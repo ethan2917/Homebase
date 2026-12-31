@@ -76,13 +76,22 @@ For your other apps, `scripts/check-updates.py` checks weekly for new Docker ima
 
 ```bash
 (crontab -l 2>/dev/null; echo "17 10 * * 0 python3 $HOME/homebase/scripts/check-updates.py") | crontab -
-``` To update by hand instead:
-
-```bash
-cd ~/homebase && git pull && rm -f app/.deps/.ok && docker compose up -d --force-recreate
 ```
 
-Removing `app/.deps/.ok` makes Homebase reinstall its Python packages, which you need whenever `requirements.txt` changes. Settings of your own can go in `.env`, or in `app/local.env` (same `KEY=value` format), which updates never touch.
+To update by hand instead:
+
+1. On the Pi, run:
+
+   ```bash
+   cd ~/homebase && git pull && sudo rm -rf app/.deps && docker compose up -d --force-recreate
+   ```
+
+2. Wait about a minute while Homebase reinstalls its Python packages.
+3. Open `http://<your-pi>:8095/hub` to check it's back. If it isn't, run `docker logs --tail 50 homebase`.
+
+Unlike the self-updater, this doesn't go back to the previous version if something breaks.
+
+Settings of your own can go in `.env`, or in `app/local.env` (same `KEY=value` format), which updates never touch.
 
 ## Contributing
 
