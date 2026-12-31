@@ -24,18 +24,28 @@ Want to connect an assistant, Shortcut or script? See [docs/API.md](docs/API.md)
 - **Music.** Spotify now playing and controls, plus listening stats built from your full Spotify streaming history.
 - **Money.** Your Actual Budget month and categories, automatic daily bank sync through SimpleFIN, and Wallos subscriptions with renewal reminders.
 - **Vehicle.** Next service due, mileage and fuel economy from LubeLogger.
-- **Bedroom friendly.** A warm evening screen, a dim night clock from bedtime until your alarm that turns into a 20-minute sunrise before it goes off, an optional Spotify wake-up playlist that fades in, eight themes (five dark, three light), and °F or °C.
+- **Bedroom friendly.** A warm evening screen, a dim night clock from bedtime until your alarm that turns into a 20-minute sunrise before it goes off, an optional Spotify wake-up playlist that fades in, nine themes (six dark, three light), and °F or °C.
 - **A phone app.** Add the phone page to your Home Screen for tabs you can swipe between, pull to refresh, an offline copy when the Pi is unreachable, and quick-log links.
 - **Notifications** straight from Homebase to the phone app (Web Push), through [ntfy](https://ntfy.sh), or both: a morning readiness brief, water and steps pace, evening log prompt, budget and renewal warnings, service reminders and Pi health alerts. Each can be turned off.
 - **Reports.** A weekly report every Sunday, a monthly report on the 1st and a year-in-review.
 
 | | |
 |---|---|
-| ![Log](docs/screenshots/log.png) | ![Trends](docs/screenshots/trends.png) |
+| ![Today](docs/screenshots/today.png) | ![Log](docs/screenshots/log.png) |
+| ![This week](docs/screenshots/trends.png) | ![Your year](docs/screenshots/year.png) |
+| ![Sleep](docs/screenshots/sleep.png) | ![Records](docs/screenshots/records.png) |
 | ![Music stats](docs/screenshots/music.png) | ![Money](docs/screenshots/money.png) |
-| ![Records](docs/screenshots/records.png) | ![Settings](docs/screenshots/settings.png) |
+| ![Settings](docs/screenshots/settings.png) | ![Nine themes](docs/screenshots/themes.png) |
+
+The phone app:
+
+![Phone app: Today, Log, Music and Money](docs/screenshots/phone.png)
+
+Your streaks grow a plant, and you pick which one:
 
 ![Streak plants](docs/screenshots/plants.png)
+
+_All screenshots use made-up sample data._
 
 ## What you need
 
