@@ -98,6 +98,11 @@ Run the shortcut daily with a Time of Day automation. If it refuses to share man
 
 **Home-screen widget.** Install [Scriptable](https://scriptable.app) and paste in `widget/homebase-widget.js`. Set `FEED` at the top to your Pi's address. It works in small, medium, large and lock-screen sizes.
 
+*Matching fonts (optional, not yet tested on an iPhone).* A widget can't load fonts from the Pi; it can only name fonts installed on the phone.
+1. Download `Inter-Regular.otf`, `Inter-SemiBold.otf` and `Inter-Bold.otf` from `app/fonts` in this repo, and Space Grotesk from [Google Fonts](https://fonts.google.com/specimen/Space+Grotesk). You need `SpaceGrotesk-Bold.ttf` from its `static` folder.
+2. Install all four with a font installer app that adds a profile, such as [iFont](https://apps.apple.com/app/id1173222289).
+3. In Scriptable, set `AURORA_FONTS = true` near the top of the widget. If the text looks wrong, set it back to `false`.
+
 ## 4. Optional integrations
 
 Each integration is one script. Run it again any time to repair or update that integration. The scripts join Garmin-Grafana's Docker network, using the `GARMIN_NETWORK` you set in `.env`.

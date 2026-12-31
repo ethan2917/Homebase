@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Homebase</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts.css" onerror="setTimeout(() => { this.href = '/fonts.css?' + Date.now(); }, 15000)">
 <style>
 :root,[data-theme=midnight]{--bg:#0d0e11;--card:#16181d;--card2:#1f2127;--line:#1f2127;--line2:#2a2d34;--divider:#24262c;--text:#f2f0eb;--sub:#a9a69d;--muted:#8d8a82;--faint:#4a4d55;--hint:#6f6c66;--quote:#d9d6ce;--icon:#c9c6bd;--future:#14161a;
 --accent:#3987e5;--accent-soft:#1d2a3b;--accent-mid:#2a3d55;--on-accent:#fff;--warn-bg:#2a2112;--grid:rgba(255,255,255,.06);--grid2:rgba(255,255,255,.12);--sun:#f5c46b;
