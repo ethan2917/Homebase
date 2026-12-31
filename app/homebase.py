@@ -1452,7 +1452,9 @@ STATIC = {"/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
           "/manifest.webmanifest": ("manifest.webmanifest", "application/manifest+json"),
           "/icon-192.png": ("icon-192.png", "image/png"), "/icon-512.png": ("icon-512.png", "image/png"),
           "/apple-touch-icon.png": ("icon-180.png", "image/png"),
-          "/checkin.js": ("checkin.js", "text/javascript; charset=utf-8")}
+          "/checkin.js": ("checkin.js", "text/javascript; charset=utf-8"),
+          "/fonts.css": ("fonts.css", "text/css; charset=utf-8")}
+FONT_PATH = re.compile(r"/fonts/([a-z-]+\.woff2)")
 
 
 def app_version():
@@ -1486,8 +1488,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
         self.send_response(code)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
-        for k, v in (extra or {}).items():
+        for k, v in {"Cache-Control": "no-store", **(extra or {})}.items():
             self.send_header(k, v)
         self.end_headers()
         self.wfile.write(data)
@@ -1524,6 +1525,10 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 with open(os.path.join(APP_DIR, name), "rb") as f:
                     extra = {"Service-Worker-Allowed": "/"} if name == "sw.js" else None
                     return self._send(200, f.read(), ctype, extra)
+            font = FONT_PATH.fullmatch(path)
+            if font:  # fonts never change under the same name, so browsers may keep them
+                with open(os.path.join(APP_DIR, "fonts", font[1]), "rb") as f:
+                    return self._send(200, f.read(), "font/woff2", {"Cache-Control": "public, max-age=2592000"})
             if path in ("/api/week", "/api/year", "/api/wrapped"):
                 import life
                 import trends
@@ -1636,7 +1641,7 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 return self._send(302, b"", extra={"Location": spotify.login_url()})
             if path == "/spotify/callback":
                 spotify.handle_callback(url.query)
-                return self._send(200, "<h2 style='font-family:sans-serif'>Spotify connected. "
+                return self._send(200, "<link rel='stylesheet' href='/fonts.css'><h2 style='font-family:Inter,sans-serif'>Spotify connected. "
                                   "<a href='/hub'>Back to Homebase</a></h2>", "text/html; charset=utf-8")
         except Exception as e:  # noqa: BLE001
             log(f"GET {path} failed: {e}")
@@ -1850,6 +1855,7 @@ PAGE = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+<link rel="stylesheet" href="/fonts.css">
 <style>
 .viz-root{{color-scheme:light;--surface-0:#f4f3f0;--surface-1:#fcfcfb;--text-primary:#0b0b0b;
 --text-secondary:#52514e;--text-muted:#7a7974;--border:rgba(11,11,11,.10);--grid:rgba(11,11,11,.08);
@@ -1858,13 +1864,14 @@ PAGE = """<!DOCTYPE html>
 --text-primary:#f0efec;--text-secondary:#c3c2b7;--text-muted:#8f8e86;--border:rgba(255,255,255,.10);
 --grid:rgba(255,255,255,.08);--series-1:#3987e5;--good:#0ca30c;--bad:#e66767}}}}
 *{{box-sizing:border-box}}
-body{{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}}
+body{{margin:0;font:15px/1.45 Inter,system-ui,sans-serif}}
 .viz-root{{background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:20px 16px 40px}}
 main{{max-width:720px;margin:0 auto}}
 h1{{font-size:20px;margin:0 0 2px}} h2{{font-size:15px;margin:0 0 10px}}
 .sub,.muted{{color:var(--text-muted)}} .sub{{font-size:13px;margin-bottom:18px}}
 .card{{background:var(--surface-1);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}}
 .hero .label{{color:var(--text-secondary);font-size:13px}}
+.value{{font-family:'Space Grotesk',Inter,sans-serif}}
 .hero .value{{font-size:48px;font-weight:600;line-height:1.1;margin:4px 0}}
 .tiles{{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}}
 .tile{{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:12px}}
@@ -1945,6 +1952,7 @@ WRAPPED = """<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{year} Garmin Wrapped</title>
+<link rel="stylesheet" href="/fonts.css">
 <style>
 .viz-root{{color-scheme:light;--surface-0:#f4f3f0;--surface-1:#fcfcfb;--text-primary:#0b0b0b;
 --text-secondary:#52514e;--text-muted:#7a7974;--border:rgba(11,11,11,.10);--grid:rgba(11,11,11,.08);
@@ -1953,11 +1961,12 @@ WRAPPED = """<!DOCTYPE html>
 --text-primary:#f0efec;--text-secondary:#c3c2b7;--text-muted:#8f8e86;--border:rgba(255,255,255,.10);
 --grid:rgba(255,255,255,.08);--series-1:#3987e5;--track:#1f3550;--hero-a:#1d5fae;--hero-b:#4b3cb0}}}}
 *{{box-sizing:border-box}}
-body{{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}}
+body{{margin:0;font:15px/1.45 Inter,system-ui,sans-serif}}
 .viz-root{{background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:0 0 40px}}
 main{{max-width:620px;margin:0 auto;padding:0 16px}}
 .hero{{background:linear-gradient(135deg,var(--hero-a),var(--hero-b));color:#fff;
 padding:48px 24px 40px;text-align:center;margin-bottom:18px}}
+.hero .y,.big{{font-family:'Space Grotesk',Inter,sans-serif}}
 .hero .y{{font-size:72px;font-weight:700;line-height:1;letter-spacing:-2px}}
 .hero .t{{font-size:20px;font-weight:600;margin-top:6px}}
 .hero .p{{opacity:.85;font-size:13px;margin-top:8px}}
@@ -2004,7 +2013,8 @@ ul{{margin:0;padding-left:18px}} li{{margin:6px 0}}
 
 INDEX = """<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Health reports</title>
-<style>body{{font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+<link rel="stylesheet" href="/fonts.css">
+<style>body{{font:16px/1.5 Inter,system-ui,sans-serif;
 max-width:600px;margin:0 auto;padding:24px 16px}} a{{color:#2a78d6}}
 @media (prefers-color-scheme:dark){{body{{background:#1a1a19;color:#f0efec}} a{{color:#3987e5}}}}</style>
 </head><body><h1>Weekly health reports</h1>

@@ -12,6 +12,10 @@ const TAP_URL = `${BASE}/m`;                  // opens the Homebase phone app wh
 const CACHE = "homebase-year-in-dots.json";
 const PAD = 14;
 
+// Optional: Homebase's own fonts. iPhone widgets can only use fonts installed on the phone, so first
+// install Inter and Space Grotesk with a font installer app (steps in docs/SETUP.md), then set this to true.
+const AURORA_FONTS = false;
+
 const C = {
   text: new Color("#f4f6ff"),
   sub: new Color("#c3c7dd"),
@@ -149,7 +153,7 @@ function monthGrid(width, height, cal, view) {
   const label = 30, stepX = (width - label) / 31, stepY = height / 12, cell = Math.min(stepX, stepY);
   const ctx = canvas(width, height);
   const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  ctx.setFont(Font.mediumSystemFont(10));
+  ctx.setFont(font("medium", 10));
   ctx.setTextAlignedLeft();
   const thisMonth = cal.dots[cal.today].month;
   names.forEach((name, m) => {
@@ -189,9 +193,21 @@ function widgetSize(family) {
   return family === "small" ? [small, small] : family === "medium" ? [wide, small] : [wide, tall];
 }
 
+// kind: regular, medium, semibold, bold, or number (big figures)
+function font(kind, size) {
+  if (AURORA_FONTS) {
+    return new Font(kind === "number" ? "SpaceGrotesk-Bold" : kind === "bold" ? "Inter-Bold" : kind === "regular" ? "Inter-Regular" : "Inter-SemiBold", size);
+  }
+  return kind === "number" ? Font.boldSystemFont(size)
+    : kind === "bold" ? Font.boldSystemFont(size)
+    : kind === "semibold" ? Font.semiboldSystemFont(size)
+    : kind === "medium" ? Font.mediumSystemFont(size)
+    : Font.systemFont(size);
+}
+
 function txt(stack, s, size, color, weight = "regular") {
   const t = stack.addText(String(s));
-  t.font = weight === "semibold" ? Font.semiboldSystemFont(size) : Font.systemFont(size);
+  t.font = font(weight, size);
   t.textColor = color;
   t.lineLimit = 1;
   t.minimumScaleFactor = 0.7;
@@ -268,22 +284,22 @@ function lockWidget(w, family, cal, view) {
     w.addAccessoryWidgetBackground = true;
     w.addSpacer();
     const t = w.addText(String(cal.left));
-    t.font = Font.boldSystemFont(18);
+    t.font = font("number", 18);
     t.centerAlignText();
     const l = w.addText("LEFT");
-    l.font = Font.systemFont(8);
+    l.font = font("regular", 8);
     l.centerAlignText();
     w.addSpacer();
   } else {
     const t = w.addText(`${cal.year} · ${leftLabel(cal)}`);
-    t.font = Font.semiboldSystemFont(13);
+    t.font = font("semibold", 13);
     t.lineLimit = 1;
     t.minimumScaleFactor = 0.7;
     w.addSpacer(5);
     addImage(w, yearBar(140, 6, share), 140, 6);
     w.addSpacer(5);
     const r = w.addText(view.offline ? "Homebase offline" : `Readiness ${scoreLabel(view)}`);
-    r.font = Font.systemFont(12);
+    r.font = font("regular", 12);
     r.lineLimit = 1;
   }
 }

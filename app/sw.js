@@ -1,6 +1,7 @@
 // Homebase service worker: offline copy of the phone app + notifications from the Pi.
-const CACHE = 'homebase-v2';
-const SHELL = ['/m', '/checkin.js', '/manifest.webmanifest', '/icon-192.png', '/apple-touch-icon.png'];
+const CACHE = 'homebase-v3';
+const SHELL = ['/m', '/checkin.js', '/manifest.webmanifest', '/icon-192.png', '/apple-touch-icon.png',
+  '/fonts.css', '/fonts/inter-latin.woff2', '/fonts/space-grotesk-latin.woff2'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -17,6 +18,16 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const path = u.pathname.replace(/\/$/, '') || '/';
+  if (path.startsWith('/fonts/')) {  // fonts don't change: use the saved copy, fetch only once
+    e.respondWith(caches.open(CACHE).then(async (c) => {
+      const hit = await c.match(path);
+      if (hit) return hit;
+      const res = await fetch(e.request);
+      if (res.ok) c.put(path, res.clone());
+      return res;
+    }));
+    return;
+  }
   if (!KEEP.test(path) && !SHELL.includes(path)) return;
   const key = path;  // ignore query strings so ?do= links still open offline
   e.respondWith((async () => {

@@ -7,6 +7,10 @@ const PI = "YOUR-PI-ADDRESS";                 // your Pi's Tailscale IP or name
 const FEED = `http://${PI}:8095/today.json`;
 const TAP_URL = `http://${PI}:8095/m`;        // opens the Homebase phone app when tapped
 
+// Optional: Homebase's own fonts. iPhone widgets can only use fonts installed on the phone, so first
+// install Inter and Space Grotesk with a font installer app (steps in docs/SETUP.md), then set this to true.
+const AURORA_FONTS = false;
+
 const C = {
   text: new Color("#f4f6ff"),
   sub: new Color("#c3c7dd"),
@@ -60,7 +64,7 @@ function ring(score, px, color) {
     ctx.strokePath();
   }
   ctx.setTextAlignedCenter();
-  ctx.setFont(Font.boldRoundedSystemFont(score == null ? 30 : 40));
+  ctx.setFont(font("number", score == null ? 30 : 40));
   ctx.setTextColor(C.text);
   ctx.drawTextInRect(score == null ? "--" : String(score), new Rect(0, cy - 26, S, 46));
   const img = ctx.getImage();
@@ -92,12 +96,21 @@ function signed(n, suffix = "") {
   return (n > 0 ? "+" : "") + n + suffix;
 }
 
+// kind: regular, medium, semibold, bold, or number (big figures)
+function font(kind, size) {
+  if (AURORA_FONTS) {
+    return new Font(kind === "number" ? "SpaceGrotesk-Bold" : kind === "bold" ? "Inter-Bold" : kind === "regular" ? "Inter-Regular" : "Inter-SemiBold", size);
+  }
+  return kind === "number" ? Font.boldRoundedSystemFont(size)
+    : kind === "bold" ? Font.boldSystemFont(size)
+    : kind === "semibold" ? Font.semiboldSystemFont(size)
+    : kind === "medium" ? Font.mediumSystemFont(size)
+    : Font.systemFont(size);
+}
+
 function txt(stack, s, size, color, weight = "regular") {
   const t = stack.addText(s);
-  t.font =
-    weight === "bold" ? Font.boldSystemFont(size)
-    : weight === "semibold" ? Font.semiboldSystemFont(size)
-    : Font.systemFont(size);
+  t.font = font(weight, size);
   t.textColor = color;
   t.lineLimit = 1;
   t.minimumScaleFactor = 0.7;
@@ -312,22 +325,22 @@ function largeWidget(w, d) {
 function lockRect(w, d) {
   const r = d.readiness;
   const t1 = w.addText(r ? `Readiness ${r.score} · ${r.verdict}` : "Readiness --");
-  t1.font = Font.semiboldSystemFont(13);
+  t1.font = font("semibold", 13);
   const bits = [];
   if (d.sleep?.label) bits.push(`Sleep ${d.sleep.label}`);
   if (d.steps?.today != null) bits.push(`${k(d.steps.today)} steps`);
   if (d.water) bits.push(`${d.water.oz} oz`);
   const t2 = w.addText(bits.join(" · ") || " ");
-  t2.font = Font.systemFont(12);
+  t2.font = font("regular", 12);
 }
 
 function lockCircle(w, d) {
   w.addSpacer();
   const t = w.addText(d.readiness ? String(d.readiness.score) : "--");
-  t.font = Font.boldSystemFont(20);
+  t.font = font("bold", 20);
   t.centerAlignText();
   const l = w.addText("READY");
-  l.font = Font.systemFont(8);
+  l.font = font("regular", 8);
   l.centerAlignText();
   w.addSpacer();
 }
@@ -346,7 +359,7 @@ async function build() {
 
   if (!d) {
     const t = w.addText(isLock ? "Pi offline" : "Can't reach your Pi.\nIs Tailscale on?");
-    t.font = Font.systemFont(12);
+    t.font = font("regular", 12);
     if (!isLock) t.textColor = C.sub;
     return w;
   }
