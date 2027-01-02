@@ -89,12 +89,9 @@ For caffeine you can also send `drink` (`coffee`, `espresso`, `tea`, `energy_sma
 
 **Night and morning modes.** Add a Sleep Focus automation: when it turns on, POST `{"mode": "night"}` to `/api/mode`; when it turns off, POST `{"mode": "auto"}`. In an alarm-stopped automation, POST `{"mode": "morning"}`.
 
-**Weight from Apple Health.** Make a shortcut that runs Find Health Samples (Weight, last 7 days), then Repeat with Each. Inside the loop, add Format Date (Start Date, ISO 8601), then POST to `/api/weight` with this JSON:
-- `date`: Formatted Date
-- `value`: Repeat Item's Value, as a Number
-- `unit`: `lb` or `kg`
+**Weight and food from Apple Health.** An iPhone Shortcut sends weight, body fat, calories and protein. Open `http://<pi>:8095/shortcut/health` on your phone for the steps, with your address filled in and labels to copy. It sends the last 7 days each time MacroFactor (or whichever app you log in) closes, so a missed day fills itself in.
 
-Run the shortcut daily with a Time of Day automation. If it refuses to share many samples, go to Settings → Apps → Shortcuts → Advanced and turn on Allow Sharing Large Amounts of Data.
+Use the "app is closed" automation, not a time of day: iPhones don't let Shortcuts read health data while the phone is locked. Calories, protein and body fat show in the Train tab, so they need a first workout import. Days that are also in your export count once.
 
 **Workouts (Train tab).** Exercises, sets and weights come from a file you export. Your watch only adds heart rate, calories and training load.
 - MacroFactor: More → Data Export, all data, all time. It makes an `.xlsx` file.

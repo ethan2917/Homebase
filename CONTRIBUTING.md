@@ -8,6 +8,7 @@ Thanks for helping. A few notes to make it easy.
 - `app/*.py`: one module per feature (`hub.py` for logging and the screen data, `trends.py`, `money.py`, `truck.py`, `spotify.py`, `ysp.py` and `history.py` for listening stats, `settings.py`, and so on). Each gets the main module as `core`.
 - `app/hub.html`: the 1024×600 touch screen. `app/m.html`: the phone page. Both are single files with no build step.
 - `app/training.py` reads workout exports. To support another app, add a parser to `PARSERS`. `app/training.js` draws the Train tab for both screens.
+- `app/applehealth.py` takes weight, body fat and food from the iPhone Shortcut and fills the days an export doesn't have.
 - `tests/`: checks that run on made-up data, e.g. `python3 tests/test_training.py`. Never add a real export.
 - `scripts/`: one-command installers for the optional apps, backups and updates.
 - `data/`: created at runtime for settings, logs, tokens and reports. Never commit it.

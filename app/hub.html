@@ -1146,7 +1146,7 @@ async function loadWeight(days) {
     $('p-weight').innerHTML = `<section class="card" style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:30px">
       ${svg('M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2', 40, 'var(--muted)')}
       <div style="font-size:20px;font-weight:600">No weigh-ins yet</div>
-      <div class="sub" style="font-size:15px;max-width:520px">Weight comes from Apple Health through a Shortcut on your iPhone. The setup guide has the steps (Step 6, "Weight from Apple Health").</div></section>`;
+      <div class="sub" style="font-size:15px;max-width:520px">Weight comes from Apple Health through a Shortcut on your iPhone. The setup guide has the steps (Step 6, "Weight and food from Apple Health").</div></section>`;
     return;
   }
   const u = W.unit, fmt = (v) => v == null ? '–' : `${v > 0 ? '+' : ''}${v.toFixed(1)}`;

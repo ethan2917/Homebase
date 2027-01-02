@@ -807,14 +807,7 @@ def _body(d, today):
     unit = d["unit"]
     scale = {k: v[0] for k, v in d["weight"].items()}
     trend = dict(d["trend"])
-    try:  # weigh-ins from Apple Health that are newer than the export carry the trend on
-        last = max([*scale, *trend], default="")
-        for day, kg in weight.daily().items():
-            k = day.isoformat()
-            if k > last:
-                scale[k] = round(_convert(kg, "kg", unit), 2)
-    except Exception as e:  # noqa: BLE001
-        core.log(f"training: couldn't add Apple Health weights: {e}")
+    # weigh-ins from Apple Health that are newer than the export carry the trend on
     t = trend[max(trend)] if trend else None
     for k in sorted(k for k in scale if not trend or k > max(trend)):
         t = scale[k] if t is None else t + weight.SMOOTH * (scale[k] - t)
@@ -859,8 +852,10 @@ def _body(d, today):
         else:
             goal["label"] = "not moving toward your goal right now" if rate is not None else ""
         out["goal"] = goal
-    # the week before the newest day, which is usually only half logged
-    food = [(k, v) for k, v in d["food"].items() if back(8) < k < end.isoformat()]
+    # the last full week of food: today, or an export's newest day, is usually only half logged
+    through = d.get("food_through") or ""
+    since = (dt.date.fromisoformat(through) - dt.timedelta(days=7)).isoformat() if through else ""
+    food = [(k, v) for k, v in d["food"].items() if max(since, back(8)) < k <= through]
     prot, kcal = [v["protein"] for _, v in food if v.get("protein")], [v["kcal"] for _, v in food if v.get("kcal")]
     out["food"] = {"protein": round(sum(prot) / len(prot)) if prot else None, "kcal": round(sum(kcal) / len(kcal)) if kcal else None,
                    "days": len(food)} if prot or kcal else None
@@ -884,6 +879,17 @@ def _summary(b, change, days):
     return s + " Scales only estimate body fat, so trust the direction more than the number."
 
 
+def current():
+    """The saved export with newer days from Apple Health. None before the first import."""
+    import applehealth
+    d = load()
+    try:
+        return d and applehealth.fill(d)
+    except Exception as e:  # noqa: BLE001
+        core.log(f"training: couldn't add Apple Health: {e}")
+        return d
+
+
 def info():
     """For Settings: when the last file came in."""
     d = load()
@@ -894,15 +900,20 @@ def info():
 
 
 def view():
-    d = load()
+    import applehealth
+    d, synced = current(), None
+    try:
+        synced = applehealth.synced()
+    except Exception as e:  # noqa: BLE001
+        core.log(f"training: couldn't read the Apple Health sync time: {e}")
     if not d:
-        return {"empty": True}
+        return {"empty": True, "health_synced": synced}
     today = dt.datetime.now(core.TZ).date()
     prs, program = find_prs(d["days"]), _current_program(d, today)
     week = _week(d, today)
     due, everything = _due(d, today)
     trained = [dt.date.fromisoformat(k) for k, v in d["days"].items() if (v["ex"] or v["muscles"]) and k <= today.isoformat()]
-    return {**info(), "unit": d["unit"], "week": week, "due": due, "due_text": _due_text(due, everything, trained, today),
+    return {**info(), "health_synced": synced, "unit": d["unit"], "week": week, "due": due, "due_text": _due_text(due, everything, trained, today),
             "session": _session(d, prs, program, today), "adherence": _adherence(d, program, week),
             "lifts": _lifts(d, today), "prs": _pr_list(d, prs, today), "body": _body(d, today)}
 

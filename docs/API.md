@@ -141,6 +141,10 @@ All take a JSON body. Each change also returns the updated `logs` object, so you
 
 `{"value": 172.8, "unit": "lb"}` (or `"kg"`). Add `"date"` for an older reading.
 
+### Body and food from Apple Health: `POST /api/body`
+
+Plain text: a label on its own line, then one line per sample. Labels are `weight`, `fat`, `calories` and `protein`, each with a matching `weight dates` and so on. Send the last 7 days. Food is added up per day and replaces that day's saved total, so repeats are safe. Weight uses your display unit. The answer has a `toast`; text it can't read returns 400, also with a `toast`.
+
 ### Workouts: `POST /api/training/import`
 
 Send a MacroFactor `.xlsx`, or a CSV or JSON with one row per set, as the request body or a form upload. `X-Filename` is optional. The answer has a `toast` to show. A file it can't read returns 400, also with a `toast`. Sending the same file again is safe.

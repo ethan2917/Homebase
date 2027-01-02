@@ -1610,8 +1610,8 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 import training
                 import trends
                 return self._send(200, trends.cached("training", 300, training.view))
-            if path == "/shortcut/training":
-                with open(os.path.join(APP_DIR, "shortcut-training.html"), "rb") as f:
+            if path in ("/shortcut/training", "/shortcut/health"):
+                with open(os.path.join(APP_DIR, path[1:].replace("/", "-") + ".html"), "rb") as f:
                     return self._send(200, f.read(), "text/html; charset=utf-8")
             if path == "/api/settings":
                 import settings
@@ -1669,6 +1669,15 @@ class QuietHandler(SimpleHTTPRequestHandler):
                 try:
                     return self._send(200, training.import_file(*training.upload(self.headers, self.rfile)))
                 except ValueError as e:  # the Shortcut shows "toast" either way
+                    return self._send(400, {"ok": False, "error": str(e), "toast": str(e)})
+            if path == "/api/body":  # plain text from the Apple Health Shortcut
+                import applehealth
+                try:
+                    n = int(self.headers.get("Content-Length") or 0)
+                    if n > applehealth.MAX_BYTES:
+                        raise ValueError("That's too much at once. Set each Find Health Samples to the last 7 days.")
+                    return self._send(200, applehealth.add(self.rfile.read(n).decode("utf-8", "replace")))
+                except ValueError as e:
                     return self._send(400, {"ok": False, "error": str(e), "toast": str(e)})
             b = self._json_body()
             if path == "/api/supplements/take":
@@ -1776,9 +1785,10 @@ def wire_modules():
     import life
     import training
     import webpush
+    import applehealth
     import weight
     import ysp
-    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch, eink, hardcover, training):
+    for m in (applehealth, hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch, eink, hardcover, training):
         m.core = me
     try:
         settings.apply()

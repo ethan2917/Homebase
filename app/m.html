@@ -343,6 +343,7 @@ function drawTrain() {
       <div class="st2" style="margin-bottom:10px">${[B.per_week != null ? HBT.signed(B.per_week, T.unit) + (Math.abs(B.per_week) < .05 ? '' : ' a week') : '', g && !g.reached ? esc(g.label) : ''].filter(Boolean).join(' · ')}</div>
       ${HBT.line(B.points.map((p) => [p[0], p[2]]), { height: '170px', goal: g ? g.weight : null, dots: B.points.map((p) => [p[0], p[1]]) })}</div>
       ${B.fat ? `<div class="grid" style="margin-top:10px"><div class="card"><div class="st2">Body fat</div><div class="big">${HBT.num(B.fat)}%</div><div class="st2">${HBT.signed(B.fat_change)}</div></div><div class="card"><div class="st2">Lean mass</div><div class="big">${HBT.num(B.lean)} <span class="st2">${T.unit}</span></div><div class="st2">${HBT.signed(B.lean_change)}</div></div></div>` : ''}
+      ${B.food ? `<div class="grid" style="margin-top:10px">${B.food.protein ? `<div class="card"><div class="st2">Protein</div><div class="big">${B.food.protein} <span class="st2">g a day</span></div></div>` : ''}${B.food.kcal ? `<div class="card"><div class="st2">Calories</div><div class="big">${HBT.num(B.food.kcal, 0)} <span class="st2">a day</span></div></div>` : ''}</div>` : ''}
       <div class="card" style="margin-top:10px">${esc(B.summary)}</div>`;
   }
   $('tn').innerHTML = h + `<div class="st2" style="margin:14px 2px">${esc(T.source)} · imported ${esc(T.imported)}</div>`;
@@ -362,7 +363,8 @@ async function trainBox() {
   const box = $('se-train'); if (!box) return;
   box.innerHTML = `<div class="lrow"><div><div>Import workouts</div><div class="st2">${!I || I.empty ? 'The .xlsx, .csv or .json file from MacroFactor or Strongsplit' : `Last: ${esc(I.source)}, ${esc(I.imported)}`}</div></div><button class="rbtn" id="tn-pick" style="flex:none" onclick="$('tn-file').click()">Choose file</button></div>
     <input type="file" id="tn-file" hidden accept=".xlsx,.csv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json" onchange="sendWorkouts(this.files[0])">
-    <div class="lrow"><div><div>Send to Homebase Shortcut</div><div class="st2">Send the file straight from the share sheet</div></div><a class="rbtn" href="/shortcut/training" style="flex:none;display:flex;align-items:center;text-decoration:none">Set up</a></div>`;
+    <div class="lrow"><div><div>Send to Homebase Shortcut</div><div class="st2">Send the file straight from the share sheet</div></div><a class="rbtn" href="/shortcut/training" style="flex:none;display:flex;align-items:center;text-decoration:none">Set up</a></div>
+    <div class="lrow"><div><div>Apple Health sync</div><div class="st2">${I && I.health_synced ? `Last sync: ${esc(I.health_synced)}` : 'Weight, body fat, calories and protein, sent by your iPhone'}</div></div><a class="rbtn" href="/shortcut/health" style="flex:none;display:flex;align-items:center;text-decoration:none">${I && I.health_synced ? 'Steps' : 'Set up'}</a></div>`;
 }
 async function sendWorkouts(f) {
   if (!f) return;
