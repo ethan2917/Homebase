@@ -105,6 +105,7 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
     <div class="sub" id="line" style="font-size:14px"></div></div>
 </div>
 <div id="rpe"></div>
+<div id="tworkout"></div>
 <div class="grid" id="tstats" style="margin-top:10px"></div>
 <div id="tfc" style="margin-top:10px;height:290px;display:flex"></div>
 <div id="tnext"></div>
@@ -255,6 +256,7 @@ function renderToday() {
       ${w.connected ? `<div style="display:flex;justify-content:space-between;margin-top:12px"><span>Water</span><b>${esc(w.value_label)}${w.goal_label ? ' / ' + esc(w.goal_label) : ''}</b></div><div class="pbar"><div style="width:${w.pct || 0}%;opacity:.75"></div></div>` : ''}</div>`;
   const cal = D.calendar || {};
   $('tnext').innerHTML = cal.next ? `<h2>Next up</h2><div class="card"><div class="st2">${cal.next.day === 'Tomorrow' ? 'Tomorrow ' : ''}${esc(cal.next.time)}</div><div style="font-weight:600;font-size:17px">${esc(cal.next.title)}</div></div>` : '';
+  renderWorkout();
   loadForecast();
   if ([1, 2].includes(now.getDay())) loadRecap('trecap'); else $('trecap').innerHTML = '';
   const goals = [(st.today || 0) >= (st.goal || 1), !!(w.connected && w.pct >= 100), (D.logs && D.logs.counts && Object.values(D.logs.counts).some(Boolean))];
@@ -319,6 +321,15 @@ async function loadTrends2() {
   if ($('tr-recap')) loadRecap('tr-recap', true);
 }
 // ---------- train ----------
+function renderWorkout() {  // on Today: the next workout, and which muscles are fresh or overdue
+  const W = D.training, N = W && W.next, fresh = W && Object.keys(W.fresh || {}).length, el = $('tworkout');
+  if (!N && !fresh) { el.innerHTML = ''; return; }
+  const note = W.deload ? 'Consider a lighter week' : W.due_text;
+  const draw = () => { el.innerHTML = `<button class="card" onclick="tab('train')" style="display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;text-align:left;color:inherit;font:inherit"><div style="width:96px;flex:none">${HBT.status(W.fresh, '104px')}</div><div style="flex:1;min-width:0">
+    ${N ? `<div class="st2">${N.done_today ? 'Up next' : 'Next workout'}</div><div style="font-weight:600;font-size:17px;margin-bottom:4px">${esc(N.name)}</div>${N.exercises.slice(0, 3).map((x) => `<div style="display:flex;gap:10px;font-size:13px;line-height:1.6"><span class="sub" style="flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.name)}</span><b style="flex:none;color:var(--accent, var(--blue))">${esc(x.beat || 'first time')}</b></div>`).join('')}` : ''}
+    ${note ? `<div style="font-size:13px;color:var(--warn);margin-top:4px">${esc(note)}</div>` : ''}</div></button>`; };
+  HBT.load().then(draw, draw);
+}
 let T = null, LIFT = null, LIFTR = '3M', LIFTREL = 0;
 async function loadTrain() {
   if (!T) $('tn').innerHTML = '<div class="card st2">Loading your training…</div>';
