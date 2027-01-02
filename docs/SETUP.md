@@ -61,7 +61,7 @@ Turn off screen blanking with `sudo raspi-config` → Display Options → Screen
 
 ## 3. Phone
 
-Open `http://YOUR-PI:8095/m` in Safari, then tap Share → Add to Home Screen. It has tabs for Today, Log, Music, Trends and Money. Swipe left and right to move between them, and pull down to refresh. If the Pi can't be reached, it shows the last numbers it saved.
+Open `http://YOUR-PI:8095/m` in Safari, then tap Share → Add to Home Screen. It has tabs for Today, Log, Music, Trends, Train and Money. Swipe left and right to move between them, and pull down to refresh. If the Pi can't be reached, it shows the last numbers it saved.
 
 **Notifications from the app (optional).** iPhone only allows web notifications from a Home Screen app opened over HTTPS. Tailscale can give the Pi an HTTPS address:
 
@@ -95,6 +95,19 @@ For caffeine you can also send `drink` (`coffee`, `espresso`, `tea`, `energy_sma
 - `unit`: `lb` or `kg`
 
 Run the shortcut daily with a Time of Day automation. If it refuses to share many samples, go to Settings → Apps → Shortcuts → Advanced and turn on Allow Sharing Large Amounts of Data.
+
+**Workouts (Train tab).** Exercises, sets and weights come from a file you export. Your watch only adds heart rate, calories and training load.
+- MacroFactor: More → Data Export, all data, all time. It makes an `.xlsx` file.
+- Strongsplit: Settings → Data. This is not yet tested with a real Strongsplit file. Any CSV or JSON with a date, exercise, weight and reps for each set should work.
+
+To send it from the phone app, open Settings → Workouts → Choose file. You can send the whole export every time; nothing is counted twice.
+
+To send it straight from the share sheet, open `http://<pi>:8095/shortcut/training` on your phone for the steps with your address filled in:
+1. Make a shortcut named **Send to Homebase** and turn on Show in Share Sheet, receiving Files only.
+2. Add **Get Contents of URL** with `http://<pi>:8095/api/training/import`, Method POST, Request Body File, and File set to Shortcut Input.
+3. Add **Get Dictionary Value** for `toast`, then **Show Notification** with that value.
+
+After your first import, Homebase reminds you to send the file when a strength workout syncs from your watch. Turn it off with **Send your workout** in Settings. Weekly set targets are in Settings → Goals & alerts on the touch screen.
 
 **Home-screen widget.** Install [Scriptable](https://scriptable.app) and paste in `widget/homebase-widget.js`. Set `FEED` at the top to your Pi's address. It works in small, medium, large and lock-screen sizes.
 

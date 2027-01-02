@@ -58,7 +58,7 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 .vk{font-size:13px;color:var(--sub)}.vt{margin:2px 0 0;font-size:26px;line-height:1.15;font-weight:700;letter-spacing:-.02em}
 .gear{width:42px;height:42px;flex:none;border-radius:50%;background:var(--card2);display:flex;align-items:center;justify-content:center;color:var(--text)}
 #tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 10px);display:flex;gap:2px;padding:5px;border-radius:999px;background:rgba(22,24,29,.92);border:1px solid rgba(255,255,255,.1);box-shadow:0 10px 28px rgba(0,0,0,.45);z-index:4;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
-#tabs button{height:42px;padding:0 13px;border-radius:999px;background:transparent;font-size:14px;font-weight:500;color:var(--sub)}
+#tabs button{height:42px;padding:0 clamp(6px,2.5vw,13px);border-radius:999px;background:transparent;font-size:clamp(12.5px,3.5vw,14px);font-weight:500;color:var(--sub)}
 #tabs button.on{background:var(--blue);color:#fff;font-weight:600}
 [data-theme=aurora] #tabs{background:rgba(14,16,38,.78);border-color:rgba(255,255,255,.14)}
 [data-theme=aurora] #tabs button.on{color:#07081a}
@@ -90,6 +90,7 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 @media (prefers-reduced-motion: reduce){#aurora i,[data-theme=aurora] .card,[data-theme=aurora] .btn{animation:none}}
 </style>
 <script src="/checkin.js"></script>
+<script src="/training.js"></script>
 </head>
 <body>
 <script>try { if (localStorage.getItem('hb-theme') === 'aurora') document.documentElement.dataset.theme = 'aurora'; } catch (e) {}</script>
@@ -122,10 +123,11 @@ h2{font-size:15px;font-weight:600;color:var(--sub);margin:22px 0 8px}
 </section>
 <section class="view" id="v-music"><div class="vh"><div><div class="vk">Music</div><h1 class="vt" id="mu-head">Music</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div id="mu"></div></section>
 <section class="view" id="v-trends"><div class="vh"><div><div class="vk">Trends</div><h1 class="vt" id="tr-head">Trends</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div id="tr"></div></section>
+<section class="view" id="v-train"><div class="vh"><div><div class="vk">Train</div><h1 class="vt" id="tn-head">Training</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div id="tn"></div></section>
 <section class="view" id="v-money"><div class="vh"><div><div class="vk">Money</div><h1 class="vt" id="mo-head">Money</h1></div><button class="gear" aria-label="Settings" onclick="tab('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"></path></svg></button></div><div id="mo"></div></section>
 <section class="view" id="v-settings"><div class="vh"><div><div class="vk">Settings</div><h1 class="vt">Your look and goals.</h1></div></div><div id="se"></div></section>
 <nav id="tabs" aria-label="Sections">
-  <button data-t="today" class="on" onclick="tab('today')">Today</button><button data-t="log" onclick="tab('log')">Log</button><button data-t="music" onclick="tab('music')">Music</button><button data-t="trends" onclick="tab('trends')">Trends</button><button data-t="money" onclick="tab('money')">Money</button>
+  <button data-t="today" class="on" onclick="tab('today')">Today</button><button data-t="log" onclick="tab('log')">Log</button><button data-t="music" onclick="tab('music')">Music</button><button data-t="trends" onclick="tab('trends')">Trends</button><button data-t="train" onclick="tab('train')">Train</button><button data-t="money" onclick="tab('money')">Money</button>
 </nav>
 <div id="sheet" onclick="if(event.target===this)this.classList.remove('on')"><div class="in">
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><b style="font-size:18px">What did you have?</b><button onclick="$('sheet').classList.remove('on')" style="background:none;font-size:15px;color:var(--sub)">Cancel</button></div>
@@ -232,7 +234,7 @@ function tab(t, dir) {
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
   window.scrollTo(0, 0);
   try { history.replaceState(null, '', '#' + t); } catch (e) {}
-  if (t === 'music') loadMusic(); if (t === 'trends') loadTrends(); if (t === 'money') loadMoney(); if (t === 'settings') renderSettings();
+  if (t === 'music') loadMusic(); if (t === 'trends') loadTrends(); if (t === 'train') loadTrain(); if (t === 'money') loadMoney(); if (t === 'settings') renderSettings();
 }
 async function getj(p) { const r = await fetch(p, { cache: 'no-store' }); offline(r); return r.json(); }
 const money = (v, d) => (v < 0 ? '-$' : '$') + Math.abs(v || 0).toLocaleString('en-US', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
@@ -315,6 +317,62 @@ async function loadTrends2() {
   if (R && R.records) h += `<h2>Personal records</h2><div class="card">${R.records.slice(0, 8).map((x) => `<div class="lrow"><div><div>${esc(x.label)}${x.new ? ' <span style="font-size:11px;padding:2px 7px;border-radius:999px;background:var(--blue);color:var(--bg);font-weight:700">NEW</span>' : ''}</div><div class="st2">${esc(x.date_label || '')}</div></div><b>${esc(x.value)}${x.unit ? ' <span class="st2">' + esc(x.unit) + '</span>' : ''}</b></div>`).join('')}</div>`;
   $('tr').innerHTML = h || '<div class="card">Trends appear once your watch has synced a few days.</div>';
   if ($('tr-recap')) loadRecap('tr-recap', true);
+}
+// ---------- train ----------
+let T = null, LIFT = null, LIFTR = '3M';
+async function loadTrain() {
+  if (!T) $('tn').innerHTML = '<div class="card st2">Loading your training…</div>';
+  try { const [x] = await Promise.all([getj('/api/training'), HBT.load()]); if (x.ok === false) throw new Error(x.error); T = x; } catch (e) { if (!T) $('tn').innerHTML = '<div class="card">Couldn\'t load your training.</div>'; return; }
+  drawTrain();
+}
+function drawTrain() {
+  if (T.empty) { $('tn-head').textContent = 'Training'; $('tn').innerHTML = `<div class="card"><b style="font-size:18px">Send your workouts here</b><div class="sub" style="margin:8px 0 14px;line-height:1.6">${HBT.emptyText}</div><button class="rbtn" onclick="toWorkouts()">Open Settings → Workouts</button></div>`; return; }
+  const W = T.week, s = T.session, B = T.body, cap = (a, b) => `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px"><b>${a}</b><span class="st2" style="text-align:right">${b || ''}</span></div>`;
+  let h = '';
+  $('tn-head').textContent = W ? W.label + (W.current ? '.' : '') : 'Training';
+  if (W) h += `<div class="card">${cap('Muscles', esc(W.note))}${HBT.figures(W, '300px')}<div style="margin-top:12px;display:flex;justify-content:center">${HBT.legend()}</div>${T.due_text ? `<div style="margin-top:10px;font-size:14px;color:var(--warn)">${esc(T.due_text)}</div>` : ''}</div>
+    <div class="card" style="margin-top:10px">${cap('Weekly sets', W.estimated ? 'estimated from names' : 'dashed = target')}${HBT.volume(W.groups, { row: 'padding:5px 0', font: 14, label: 88 })}
+      ${T.adherence ? `<div class="st2" style="margin:12px 0 6px">Program exercises done ${W.current ? 'this week' : 'that week'}</div>${HBT.program(T.adherence)}` : ''}</div>`;
+  if (s) h += `<h2>Last session</h2><div class="card">${cap(esc(s.label), esc(s.when) + (s.garmin ? ' ' + esc(s.garmin.start) : ''))}<div style="display:flex;gap:22px;margin-bottom:8px">${HBT.sessionFacts(s, T.unit).map(([a, b]) => `<div><div class="big">${esc(a)}</div><div class="st2">${esc(b)}</div></div>`).join('')}</div>
+    ${s.exercises.map((x) => `<div class="lrow"><div style="min-width:0"><div style="font-weight:600">${esc(x.name)}</div><div class="st2">${esc(x.detail)}</div></div>${x.pr ? HBT.prBadge : ''}</div>`).join('')}</div>`;
+  if (T.lifts.length) h += `<h2>Lifts</h2><div class="card" id="tn-lift"></div>`;
+  if (T.prs.length) h += `<h2>Personal records</h2><div class="card">${T.prs.map((p) => `<div class="lrow"><div style="min-width:0"><div style="font-weight:600">${esc(p.name)}</div><div class="st2">${esc(p.detail)} · ▲ ${HBT.num(p.gain)} ${T.unit}</div></div><span class="st2" style="flex:none">${esc(p.when)}</span></div>`).join('')}</div>`;
+  if (B) {
+    const g = B.goal;
+    h += `<h2>Body</h2><div class="card">${cap('Weight trend', g ? `goal ${HBT.num(g.weight)} ${T.unit}` : '')}<div><span class="num" style="font-size:34px;font-weight:700">${HBT.num(B.now)}</span> <span class="st2">${T.unit}${g ? g.reached ? ' · goal reached' : ` · ${HBT.num(g.left)} to go` : ''}${B.stale ? ` · as of ${esc(B.when)}` : ''}</span></div>
+      <div class="st2" style="margin-bottom:10px">${[B.per_week != null ? HBT.signed(B.per_week, T.unit) + (Math.abs(B.per_week) < .05 ? '' : ' a week') : '', g && !g.reached ? esc(g.label) : ''].filter(Boolean).join(' · ')}</div>
+      ${HBT.line(B.points.map((p) => [p[0], p[2]]), { height: '170px', goal: g ? g.weight : null, dots: B.points.map((p) => [p[0], p[1]]) })}</div>
+      ${B.fat ? `<div class="grid" style="margin-top:10px"><div class="card"><div class="st2">Body fat</div><div class="big">${HBT.num(B.fat)}%</div><div class="st2">${HBT.signed(B.fat_change)}</div></div><div class="card"><div class="st2">Lean mass</div><div class="big">${HBT.num(B.lean)} <span class="st2">${T.unit}</span></div><div class="st2">${HBT.signed(B.lean_change)}</div></div></div>` : ''}
+      <div class="card" style="margin-top:10px">${esc(B.summary)}</div>`;
+  }
+  $('tn').innerHTML = h + `<div class="st2" style="margin:14px 2px">${esc(T.source)} · imported ${esc(T.imported)}</div>`;
+  drawLift();
+}
+function drawLift() {
+  const box = $('tn-lift'); if (!box) return;
+  const i = Math.max(0, T.lifts.findIndex((l) => l.name === LIFT)), L = T.lifts[i];
+  box.innerHTML = `<select aria-label="Exercise" onchange="LIFT=T.lifts[this.value].name;drawLift()" style="width:100%;height:44px;border-radius:12px;border:0;padding:0 12px;background:var(--card2);color:var(--text);font:inherit;font-weight:600">${T.lifts.map((l, k) => `<option value="${k}" ${k === i ? 'selected' : ''} style="color:#111">${esc(l.name)}</option>`).join('')}</select>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><div><div class="big">${HBT.num(L.now)} <span class="st2">${T.unit} est. max</span></div><div class="st2">${L.change != null ? HBT.signed(L.change) + ' in 3 months' : ''}</div></div>
+      <div class="seg2">${HBT.RANGES.map(([k]) => `<button class="${k === LIFTR ? 'on' : ''}" style="padding:0 9px" onclick="LIFTR='${k}';drawLift()">${k}</button>`).join('')}</div></div>
+    ${HBT.line(HBT.inRange(L.points, LIFTR), { height: '150px' })}`;
+}
+function toWorkouts() { tab('settings'); setTimeout(() => { const e = $('se-train'); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 70); }, 60); }
+async function trainBox() {
+  let I = T; if (!I) { try { I = T = await getj('/api/training'); } catch (e) { I = null; } }
+  const box = $('se-train'); if (!box) return;
+  box.innerHTML = `<div class="lrow"><div><div>Import workouts</div><div class="st2">${!I || I.empty ? 'The .xlsx, .csv or .json file from MacroFactor or Strongsplit' : `Last: ${esc(I.source)}, ${esc(I.imported)}`}</div></div><button class="rbtn" id="tn-pick" style="flex:none" onclick="$('tn-file').click()">Choose file</button></div>
+    <input type="file" id="tn-file" hidden accept=".xlsx,.csv,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json" onchange="sendWorkouts(this.files[0])">
+    <div class="lrow"><div><div>Send to Homebase Shortcut</div><div class="st2">Send the file straight from the share sheet</div></div><a class="rbtn" href="/shortcut/training" style="flex:none;display:flex;align-items:center;text-decoration:none">Set up</a></div>`;
+}
+async function sendWorkouts(f) {
+  if (!f) return;
+  if (f.size > 30 * 1024 * 1024) { toast('That file is over 30 MB'); return; }
+  const b = $('tn-pick'); if (b) { b.textContent = 'Reading…'; b.disabled = true; }
+  try {
+    const r = await fetch('/api/training/import', { method: 'POST', headers: { 'Content-Type': 'application/octet-stream', 'X-Filename': encodeURIComponent(f.name) }, body: f });
+    const j = await r.json(); toast(j.toast || j.error || 'Something went wrong'); if (r.ok) T = null;
+  } catch (e) { toast("Couldn't reach the Pi. Try again."); }
+  trainBox();
 }
 function spark(pts, line) {
   if (!pts || pts.length < 2) return '';
@@ -545,7 +603,8 @@ function renderSettings() {
   $('se').innerHTML = `<h2>Look</h2><div class="card"><div class="lrow"><div><div>Theme</div><div class="st2">Also changes the touch screen</div></div>${seg('theme', [['aurora', 'Aurora'], ['midnight', 'Classic']])}</div>
     ${aur ? `<div class="lrow"><div><div>Motion</div><div class="st2">The drifting light</div></div>${seg('aurora_motion', [['off', 'Off'], ['gentle', 'Gentle'], ['lively', 'Lively']])}</div>${tg('aurora_tint', 'Tint follows readiness', 'Teal when ready, violet on rest days')}` : ''}</div>
     <h2>Goals</h2><div class="card">${step('goal_steps', 'Daily steps', 'Shown on Today', 500, '')}${step('goal_strength_week', 'Strength streak', 'Days per week, Mon–Sun', 1, ' days')}</div>
-    <h2>Alerts on your phone</h2><div class="card">${tg('alert_morning', 'Morning brief', 'At your alarm')}${tg('alert_water', 'Water pace', 'Afternoon nudges')}${tg('alert_supps', 'Supplements', 'Morning and evening, for any not taken')}${(D.hardcover || {}).enabled ? tg('alert_reading', 'Reading nudge', 'Before bed, with your book') : ''}${tg('alert_steps', 'Steps nudge', 'Early evening')}${tg('alert_overspend', 'Budget warnings', 'When a category runs over')}${tg('alert_system', 'System health', 'Disk, heat, apps down')}</div>
+    <h2>Alerts on your phone</h2><div class="card">${tg('alert_morning', 'Morning brief', 'At your alarm')}${tg('alert_water', 'Water pace', 'Afternoon nudges')}${tg('alert_supps', 'Supplements', 'Morning and evening, for any not taken')}${(D.hardcover || {}).enabled ? tg('alert_reading', 'Reading nudge', 'Before bed, with your book') : ''}${tg('alert_workouts', 'Send your workout', 'After lifting, until the export arrives')}${tg('alert_steps', 'Steps nudge', 'Early evening')}${tg('alert_overspend', 'Budget warnings', 'When a category runs over')}${tg('alert_system', 'System health', 'Disk, heat, apps down')}</div>
+    <h2>Workouts</h2><div class="card" id="se-train"><div class="st2">Checking…</div></div>
     <h2>Supplements</h2><div class="card" id="se-supps"></div>
     <h2>Notifications from the app</h2><div class="card" id="pushbox"><div class="st2">Checking…</div></div>
     <h2>Hatch Restore</h2><div class="card" id="se-hatch">${hatchHtml()}</div>
@@ -553,7 +612,7 @@ function renderSettings() {
     <h2>Mornings</h2><div class="card">${tg('sunrise', 'Sunrise before your alarm', 'The night clock warms up over 20 minutes')}
       <div class="lrow"><div><div>Wake-up music</div><div class="st2">${s.wake_music && s.wake_playlist_name ? esc(s.wake_playlist_name) : 'Off'}</div></div><span class="st2">Pick on the touch screen</span></div></div>
     <div class="st2" style="margin:14px 2px">Everything else is in Settings on the touch screen.${D.version ? `<br>Homebase ${esc(D.version.commit)} · updated ${esc(D.version.date)}` : ''}</div>`;
-  pushBox();
+  pushBox(); trainBox();
   if (window.HBC) HBC.manager($('se-supps'), (D.supps || {}).items || [], async (items) => {
     const res = await post('/api/supplements/save', { items }); D.supps = { ...(D.supps || {}), items: res.items };
     HBC._m.items = res.items.map((x) => ({ ...x })); HBC._draw(); render(); toast('Supplements saved'); });
@@ -617,10 +676,10 @@ window.addEventListener('online', () => load());
 async function refreshAll() {
   RECAP = null;
   await load();
-  if (TAB === 'music') await loadMusic(); if (TAB === 'trends') await loadTrends(); if (TAB === 'money') await loadMoney();
+  if (TAB === 'music') await loadMusic(); if (TAB === 'trends') await loadTrends(); if (TAB === 'train') await loadTrain(); if (TAB === 'money') await loadMoney();
 }
 (function gestures() {
-  const ORDER = ['today', 'log', 'music', 'trends', 'money'];
+  const ORDER = ['today', 'log', 'music', 'trends', 'train', 'money'];
   let x0 = 0, y0 = 0, t0 = 0, pull = 0, pulling = false, skip = false;
   const ptr = $('ptr'), arrow = ptr.querySelector('svg');
   document.addEventListener('touchstart', (e) => {
@@ -657,6 +716,7 @@ async function shortcut() {
   if (!d) return;
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
   try {
+    if (d === 'workouts') { toWorkouts(); return; }
     if (d === 'water') await water();
     else if (d === 'coffee') { const res = await post('/api/log', { item: 'caffeine', drink: 'coffee' }); apply(res); toast(res.toast, async () => apply(await post('/api/log', { item: 'caffeine', undo: true }))); }
     else if (d === 'supps' && (D.supps || {}).items && D.supps.items.length) { tab('log'); openSupps(); return; }

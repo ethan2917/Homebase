@@ -11,6 +11,7 @@ Want to connect an assistant, Shortcut or script? See [docs/API.md](docs/API.md)
 - **Readiness at a glance.** A big, readable-from-bed score built from your sleep, HRV, resting heart rate and Body Battery, with a plain-language call such as "Train as planned". Tap for the detail: sleep, HRV trend, the last 24 hours of Body Battery and stress, and your calendar.
 - **Quick logging.** One tap for caffeine (with a drink picker), alcohol, late meals, supplements, meditation and water, plus mood and energy sliders (a face that smiles as you slide, and a glowing energy orb that shows your Body Battery for comparison). A caffeine model shows how much will still be in your system at bedtime. Log from the screen, the phone page, Siri or the iPhone Action Button.
 - **Trends.** A year heatmap, sleep and effort charts, monthly goals, habit insights that show how things like late caffeine relate to your sleep, weight from Apple Health, and a personal records wall.
+- **Training.** Send a MacroFactor export, or a Strongsplit or other per-set CSV, and the Train tab shows a glowing muscle map, weekly sets per muscle against your targets, your last session with heart rate from your watch, estimated-max charts, new records, program progress and your weight trend. It's empty until you send a file.
 - **Fitness numbers.** VO2 max, training load (with a too-much / too-little read), race predictions, endurance score, SpO2 and breathing rate, whichever your watch records.
 - **Reading from Hardcover.** Books finished toward your yearly goal, a reading habit and streak, and what you're reading on the e-reader.
 - **Hatch Restore alarms.** Optionally follow your Restore's alarm times (read-only).
@@ -110,3 +111,5 @@ Issues and pull requests are welcome. The backend is plain Python (`app/homebase
 ## License
 
 [MIT](LICENSE). Homebase isn't affiliated with Garmin, Spotify or any of the apps it connects to.
+
+The body drawing on the Train tab comes from [react-native-body-highlighter](https://github.com/HichamELBSI/react-native-body-highlighter), Copyright (c) 2022 ELABBASSI Hicham, [MIT](app/body-LICENSE).

@@ -15,7 +15,7 @@ _lock = threading.Lock()
 core = None  # set by homebase.wire_modules()
 
 THEMES = ["midnight", "nord", "daylight", "forest", "paper", "sage", "graphite", "ember", "aurora"]
-ALERT_KINDS = ["morning", "rpe", "evening", "water", "steps", "stale", "backup", "weekly", "monthly", "bank", "renewal", "overspend", "system", "truck", "supps", "reading"]
+ALERT_KINDS = ["morning", "rpe", "evening", "water", "steps", "stale", "backup", "weekly", "monthly", "bank", "renewal", "overspend", "system", "truck", "supps", "reading", "workouts"]
 
 
 def _env_days():
@@ -47,6 +47,8 @@ def defaults():
         "habit_steps": 5, "habit_bed": 6, "habit_reading": 5,
         "year_strength": 150, "year_sleep": 200, "year_workouts": 250, "year_books": 12,
         "water_goal_oz": float(e("WATER_GOAL_OZ", "128")),
+        # weekly sets per muscle, for the Train tab
+        "train_big_min": 10, "train_big_max": 20, "train_small_min": 6, "train_small_max": 12,
         "goal_intensity": int(e("GOAL_INTENSITY_MINUTES_WEEK", "150")),
         # Alerts (phone notifications)
         "alert_morning": True,
@@ -63,6 +65,7 @@ def defaults():
         "alert_steps": True,
         "alert_supps": True,
         "alert_reading": True,
+        "alert_workouts": True,
         "reading_nudge_before": 45,  # minutes before bedtime
         "reading_pages": 20,         # the nudge suggests this many pages
         "supp_am_after": 60,    # morning reminder: minutes after your alarm
@@ -105,6 +108,8 @@ RULES = {
     "habit_no_alcohol": ("int", 0, 7), "habit_steps": ("int", 0, 7), "habit_bed": ("int", 0, 7), "habit_reading": ("int", 0, 7),
     "year_strength": ("int", 0, 366), "year_sleep": ("int", 0, 366), "year_workouts": ("int", 0, 1000),
     "year_books": ("int", 0, 200),
+    "train_big_min": ("int", 1, 30), "train_big_max": ("int", 2, 40),
+    "train_small_min": ("int", 1, 30), "train_small_max": ("int", 2, 40),
     "goal_intensity": ("int", 30, 1000), "idle_return_s": ("int", 0, 3600),
     "stale_hours": ("num", 2, 48),
     "theme": ("choice", THEMES), "aurora_motion": ("choice", ["off", "gentle", "lively"]), "temp_unit": ("choice", ["F", "C"]), "pet_kind": ("choice", ["sprout", "bonsai", "cherry", "mushroom", "succulent"]), "home_layout": ("choice", ["bed", "detailed"]),
