@@ -333,12 +333,14 @@ PUBLIC_URL = os.getenv("REPORT_URL", "").rstrip("/")
 
 
 def notify(title, message, tags=None, priority=3, click=None, actions=None, kind=None):
+    """Send to the phone. Returns True if it got out, False if that kind is off or nothing is set up
+    to receive it. Raises if ntfy can't be reached and no device got it another way."""
     if kind:
         try:
             import settings
             if not settings.alert_on(kind):
                 log(f"skipped ({kind} alerts are off): {title}")
-                return
+                return False
         except Exception:  # noqa: BLE001
             pass
     via = "both"
@@ -359,17 +361,17 @@ def notify(title, message, tags=None, priority=3, click=None, actions=None, kind
         except Exception as e:  # noqa: BLE001
             log(f"web push error: {e}")
     if via == "app" and pushed:
-        return
+        return True
     if DRY_RUN or not NTFY_TOPIC:
         if pushed:
-            return
+            return True
         print(f"\n--- notification (not sent{'' if NTFY_TOPIC else ': NTFY_TOPIC not set'}) ---")
         print(title)
         print(message)
         if click:
             print(f"[link] {click}")
         print("---\n")
-        return
+        return False
     body = {"topic": NTFY_TOPIC, "title": title, "message": message,
             "tags": tags or [], "priority": priority}
     if click:
@@ -378,9 +380,16 @@ def notify(title, message, tags=None, priority=3, click=None, actions=None, kind
         body["actions"] = actions[:3]
     req = urllib.request.Request(NTFY_SERVER, data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        r.read()
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            r.read()
+    except OSError as e:
+        if not pushed:
+            raise
+        log(f"ntfy error: {e} (the app got it): {title}")
+        return True
     log(f"sent: {title}")
+    return True
 
 
 # --------------------------------------------------------------------------

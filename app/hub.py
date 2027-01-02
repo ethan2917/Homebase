@@ -15,6 +15,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
+from functools import partial
 
 core = None  # the running homebase module, set by homebase.main()
 
@@ -1011,27 +1012,41 @@ _sys = {"t": 0.0, "hot": 0, "mem": 0, "down": {}}
 
 
 def system_check():
-    """Every 10 minutes: SD card space, temperature, memory, and services that stop answering."""
+    """Every 10 minutes: storage space, temperature, memory, and services that stop answering.
+
+    An alert only counts as sent once it got out, so a failed send is tried again next time."""
     if time.time() - _sys["t"] < 600:
         return
     _sys["t"] = time.time()
+    import settings
+    if not settings.alert_on("system"):
+        return
     st = pi_stats()
-    with _lock:
-        d = load_logs()
-        sent = d["meta"].setdefault("sys_alerts", {})
+    if "sent" not in _sys:  # kept in memory too: on a full drive it can't be saved
+        with _lock:
+            _sys["sent"] = dict(load_logs()["meta"].get("sys_alerts", {}))
+    sent = _sys["sent"]
 
-    def once(key, hours):
-        last = sent.get(key, 0)
-        if time.time() - last < hours * 3600:
-            return False
-        sent[key] = time.time()
-        return True
+    def due(key, hours):
+        return time.time() - sent.get(key, 0) >= hours * 3600
 
-    alerts = []
+    def quiet(ts):
+        h = dt.datetime.fromtimestamp(ts, core.TZ).hour
+        return h >= core.QUIET_START or h < core.QUIET_END
+
+    def mark(*keys):
+        return lambda: sent.update({k: time.time() for k in keys})
+
+    alerts = []  # (title, message, priority, what to remember once it's sent)
     disk = st.get("disk", {}).get("pct")
-    if disk is not None and disk >= 85 and once("disk", 24):
+    # Once a day from 85%, and again right away if it reaches 95%. One sent while you sleep is easy
+    # to miss, so it comes again in the morning and the daily reminder stays in the daytime.
+    level = "disk95" if disk is not None and disk >= 95 else "disk"
+    missed = quiet(sent.get(level, 0)) and not quiet(time.time())
+    if disk is not None and disk >= 85 and (due(level, 24) or missed):
         alerts.append((f"Pi storage is {disk}% full",
-                       "Free some space before things stop saving. Quick wins: docker image prune -a, and old files in ~/Downloads.", 4))
+                       "Free some space before things stop saving. Quick wins: docker image prune -a, and old files in ~/Downloads.", 4,
+                       mark("disk", "disk95") if disk >= 95 else mark("disk")))
     temp = st.get("temp")
     tc = None
     if temp:
@@ -1040,14 +1055,14 @@ def system_check():
         except ValueError:
             pass
     _sys["hot"] = _sys["hot"] + 1 if tc is not None and tc >= 80 else 0
-    if _sys["hot"] >= 2 and once("temp", 6):
+    if _sys["hot"] >= 2 and due("temp", 6):
         alerts.append((f"Pi is running hot ({tc:.0f}°C)",
-                       "It slows itself down above about 85°C. Check that the fan is spinning and the vents aren't covered.", 4))
+                       "It slows itself down above about 85°C. Check that the fan is spinning and the vents aren't covered.", 4, mark("temp")))
     mem = st.get("memory", {}).get("pct")
     _sys["mem"] = _sys["mem"] + 1 if mem is not None and mem >= 92 else 0
-    if _sys["mem"] >= 2 and once("memory", 6):
+    if _sys["mem"] >= 2 and due("memory", 6):
         alerts.append((f"Pi memory is {mem}% used",
-                       "Something may be using more than usual. Portainer > Containers shows which app; restarting it usually helps.", 3))
+                       "Something may be using more than usual. Portainer > Containers shows which app; restarting it usually helps.", 3, mark("memory")))
     # services from the System page (Garmin data has its own alert)
     pairs = [p.split("=", 1) for p in STATUS_URLS.split(",") if "=" in p]
     for name, url in pairs:
@@ -1055,14 +1070,19 @@ def system_check():
         ok = _check(url.strip())
         n = 0 if ok else _sys["down"].get(name, 0) + 1
         _sys["down"][name] = n
-        if n == 2 and once(f"down:{name}", 6):  # 2 checks in a row, about 20 minutes
+        key = f"down:{name}"
+        if n >= 2 and not sent.get(key):  # 2 checks in a row, about 20 minutes; one alert per outage
             alerts.append((f"{name} isn't responding",
-                           f"It's been down for about 20 minutes. In Portainer > Containers, restart it, or check its logs.", 4))
-        elif ok and sent.get(f"down:{name}") and sent.pop(f"down:{name}", None):
-            alerts.append((f"{name} is back", "Responding normally again.", 1))
-    up = updates_status()
+                           f"It's been down for about 20 minutes. In Portainer > Containers, restart it, or check its logs.", 4, mark(key)))
+        elif ok and sent.get(key):
+            alerts.append((f"{name} is back", "Responding normally again.", 1, partial(sent.pop, key, None)))
+    try:
+        up = updates_status()
+    except Exception as e:  # noqa: BLE001  (a bad updates.json must not hold up the alerts above)
+        core.log(f"could not read updates.json: {e}")
+        up = {}
     if up.get("configured") and up.get("checked_iso") and sent.get("updates_seen") != up["checked_iso"]:
-        sent["updates_seen"] = up["checked_iso"]
+        seen = partial(sent.update, updates_seen=up["checked_iso"])
         bits = []
         if up["apps"]:
             bits.append(f"New versions for {', '.join(a['name'] for a in up['apps'][:4])}"
@@ -1072,13 +1092,21 @@ def system_check():
         elif up["os_security"]:
             bits.append(f"{up['os_security']} security update(s) waiting.")
         if bits:
-            alerts.append(("Updates available", " ".join(bits) + " Details on the System screen.", 2))
-    with _lock:
-        d = load_logs()
-        d["meta"]["sys_alerts"] = sent
-        save_logs(d)
-    for title, msg, prio in alerts:
-        core.notify(title, msg, tags=["rotating_light"] if prio >= 4 else ["computer"], priority=prio, kind="system")
+            alerts.append(("Updates available", " ".join(bits) + " Details on the System screen.", 2, seen))
+        else:
+            seen()
+    for title, msg, prio, remember in alerts:
+        try:
+            if core.notify(title, msg, tags=["rotating_light"] if prio >= 4 else ["computer"], priority=prio, kind="system"):
+                remember()
+        except Exception as e:  # noqa: BLE001
+            core.log(f"alert not sent, trying again in 10 minutes ({title}): {e}")
+    if sent != _sys.get("saved"):
+        with _lock:
+            d = load_logs()
+            d["meta"]["sys_alerts"] = dict(sent)
+            save_logs(d)
+        _sys["saved"] = dict(sent)
 
 
 def backup_status():
