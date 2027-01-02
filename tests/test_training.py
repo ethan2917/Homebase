@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import homebase as core  # noqa: E402
 sys.modules["homebase"] = core
 core.wire_modules()
+import coach  # noqa: E402
 import hub  # noqa: E402
 import training  # noqa: E402
 import trends  # noqa: E402
@@ -209,6 +210,113 @@ class Training(unittest.TestCase):
             with urllib.request.urlopen(url + p) as r:
                 self.assertEqual(r.status, 200)
         srv.shutdown(); srv.server_close()
+
+
+def coached(n, top=lambda i: 100 + i, last=0, **more):
+    """Saved data with two lifts every third day, oldest first. top(i) is the weight in session i."""
+    days = {}
+    for i in range(n):
+        k = (TODAY - dt.timedelta(days=last + 3 * (n - 1 - i))).isoformat()
+        name, other = ("Bench Press", "Lateral Raise") if i % 2 == 0 else ("Leg Press", "Leg Curl")
+        days[k] = {"muscles": {"Chest": 3} if i % 2 == 0 else {"Quads": 3}, "ex": {
+            x: {"sets": 3, "top": top(i), "best_reps": 5, "top_reps": 5, "e1rm": training.e1rm(top(i), 5)} for x in (name, other)}}
+    prog = [{"name": w, "exercises": [{"name": x, "reps": "4 - 6"} for x in xs]} for w, xs in PROGRAM.items()]
+    return {"unit": "lb", "days": days, "weight": {}, "trend": {}, "food": {}, "burn": {}, "goal": None,
+            "programs": [{"name": "Plan", "workouts": prog}], "imported_at": 1, "source": "MacroFactor", **more}
+
+
+class Coach(unittest.TestCase):
+    def setUp(self):
+        self.was = core.daily_range, trends._activity_rows
+        self.nights, self.acts = {}, {}
+        core.daily_range = lambda m, a, b: {k: v for k, v in self.nights.get(m, {}).items() if a <= k <= b}
+        trends._activity_rows = lambda a, b: {k: v for k, v in self.acts.items() if a <= dt.datetime.fromtimestamp(int(k), TZ).date() <= b}
+
+    def tearDown(self):
+        core.daily_range, trends._activity_rows = self.was
+
+    def lifts(self, d):
+        return training._lifts(d, TODAY)
+
+    def test_next_workout(self):
+        d = coached(5, last=2)
+        n = coach.next_workout(d, d["programs"][0], TODAY)
+        self.assertEqual((n["name"], n["done_today"], n["after"]["name"], n["missing"]), ("Day Two", False, "Day One", 0))
+        self.assertEqual([(x["name"], x["beat"], x["reps"]) for x in n["exercises"]],
+                         [("Leg Press", "103 lb × 5", "4–6"), ("Leg Curl", "103 lb × 5", "4–6"), ("Calf Raise", "", "4–6")])
+        self.acts = {str(int(dt.datetime.combine(TODAY - dt.timedelta(days=1), dt.time(9), TZ).timestamp())): {"type": "strength_training", "seconds": 60}}
+        self.assertEqual(coach.next_workout(d, d["programs"][0], TODAY)["missing"], 1)
+        d = coached(6)  # ends on Day Two: wraps around
+        self.assertEqual(coach.next_workout(d, d["programs"][0], TODAY)["name"], "Day One")
+        self.assertIsNone(coach.next_workout(d, None, TODAY))
+
+    def test_freshness(self):
+        d = coached(1, last=8)
+        d["days"][(TODAY - dt.timedelta(days=3)).isoformat()] = {"muscles": {"Quads": 2}, "ex": {}}
+        d["days"][TODAY.isoformat()] = {"muscles": {"Biceps": 2, "Calves": .5}, "ex": {}}
+        self.assertEqual(coach.freshness(d, TODAY), {"chest": "due", "quadriceps": "fresh", "biceps": "worked"})
+
+    def test_deload(self):
+        flat, up = coached(12, top=lambda i: 100), coached(12)
+        ago = lambda n: TODAY - dt.timedelta(days=n)  # noqa: E731
+        self.nights["hrv"] = {ago(i): 50 if i < 7 else 60 for i in range(35)}
+        r = coach.deload(flat, self.lifts(flat), TODAY)
+        self.assertTrue(r["show"])
+        self.assertEqual(r["hrv_pct"], -17)
+        self.assertFalse(coach.deload(up, self.lifts(up), TODAY)["show"])  # lifts still going up
+        self.nights["hrv"] = {ago(i): 60 for i in range(35)}
+        self.assertFalse(coach.deload(flat, self.lifts(flat), TODAY)["show"])  # HRV steady
+        self.nights = {}
+        self.assertFalse(coach.deload(flat, self.lifts(flat), TODAY)["show"])  # no HRV at all
+        old = coached(12, top=lambda i: 100, last=20)
+        self.assertIsNone(coach.deload(old, self.lifts(old), TODAY))
+
+    def test_cut_and_per_pound(self):
+        ago = lambda n: (TODAY - dt.timedelta(days=n)).isoformat()  # noqa: E731
+        trend = {ago(i): 200 - (70 - i) / 7 for i in range(70, -1, -1)}  # 1 a week, 190 now
+        goal = {"weight": 180, "start": ago(70), "start_weight": 200, "rate": 1, "days": 100}
+        d = coached(20, top=lambda i: 100, trend=trend, goal=goal)
+        c = coach.cut(d, training._body(d, TODAY), trend, TODAY)
+        self.assertEqual((c["planned"], c["diff"], c["state"]), (186, 4, "4.0 lb behind plan"))
+        self.assertEqual((c["plan_date"], c["date"]), ((TODAY + dt.timedelta(days=30)).isoformat(), (TODAY + dt.timedelta(days=70)).isoformat()))
+        goal.update(rate=None, days=None)  # saved before the planned pace was read
+        self.assertIn("new MacroFactor export", coach.cut(d, training._body(d, TODAY), trend, TODAY)["text"])
+        lifts = self.lifts(d)
+        coach.add_per_weight(lifts, trend)
+        r = coach.relative(d, lifts, trend)
+        self.assertEqual(r["max_pct"], 0)
+        self.assertGreater(r["pct"], 3)  # same weights, lighter body
+        d["goal"] = {"weight": 210, "start": ago(70), "start_weight": 200}
+        self.assertIsNone(coach.relative(d, lifts, trend))  # only while cutting
+
+    def test_recovery(self):
+        d = coached(1)
+        days = [TODAY - dt.timedelta(days=i) for i in range(1, 60)]
+        d["food"] = {k.isoformat(): {"protein": 180 if k.toordinal() % 2 else 120} for k in days}
+        nxt = lambda k, a, b: a if (k.toordinal() - 1) % 2 else b  # noqa: E731
+        self.nights = {"hrv": {TODAY - dt.timedelta(days=i): 60 + i % 3 for i in range(90)},
+                       "sleep_score": {k + dt.timedelta(days=1): nxt(k + dt.timedelta(days=1), 85, 75) + k.day % 3 for k in days}}
+        r = {x["key"]: x for x in coach.recovery(d, TODAY)}
+        self.assertEqual((r["protein"]["tone"], r["protein"]["text"]), ("good", "Sleep score 10 higher"))
+        self.assertFalse(r["late"]["ready"])
+
+    def test_celebration_and_recap(self):
+        for n in ("training.json", "apple-health.json"):
+            if os.path.exists(os.path.join(os.environ["REPORT_DIR"], n)):
+                os.remove(os.path.join(os.environ["REPORT_DIR"], n))
+        days = sample()
+        training.import_file(workbook({k: v for k, v in days.items() if k != TODAY}))
+        self.assertIsNone(training.view()["celebrate"])  # the first file is all new, so nothing to celebrate
+        training.import_file(workbook(days))
+        c = training.view()["celebrate"]
+        self.assertEqual((c["count"], c["prs"][0]["name"], c["prs"][0]["detail"]), (1, "Bench Press", "110 lb × 5"))
+        training.import_file(workbook(days))
+        self.assertEqual(training.view()["celebrate"]["id"], c["id"])  # the same file again isn't news
+        self.assertEqual(coach.summary()["celebrate"]["count"], 1)
+        start = TODAY - dt.timedelta(days=TODAY.weekday())
+        w = coach.week_summary(start, start + dt.timedelta(days=6))
+        self.assertEqual((w["sessions"], w["sets"], w["prs"], w["program"]), (1, 6, ["Bench Press"], {"done": 2, "total": 5}))
+        self.assertIsNone(coach.week_summary(start + dt.timedelta(days=7), start + dt.timedelta(days=13)))
 
 
 if __name__ == "__main__":

@@ -9,7 +9,7 @@ Shortcut). Each format has a small parser that returns the same model:
                     exercise names, "ex": {exercise: {sets, reps, top, best_reps, best_vol, vol, e1rm}}}}
   weight    {date: [scale weight, body fat % or None]}      trend  {date: weight}
   food      {date: {kcal, protein, carbs, fat}}             burn   {date: kcal}
-  goal      {weight, start, start_weight} or None
+  goal      {weight, start, start_weight, rate (% a week), days (planned)} or None
   programs  [{name, workouts: [{name, exercises: [{name, reps}]}]}]
 
 It's merged by date into reports/training.json: a newer file wins for the
@@ -281,7 +281,8 @@ def parse_macrofactor(raw):
             if str(g.get("Status") or "").strip().lower() == "in progress" and body(g.get("Goal Weight"), unit):
                 start = _date(g.get("Start Date"))
                 m["goal"] = {"weight": body(g["Goal Weight"], unit), "start": start.isoformat() if start else None,
-                             "start_weight": body(g.get("Starting Trend Weight") or g.get("Starting Scale Weight"), unit)}
+                             "start_weight": body(g.get("Starting Trend Weight") or g.get("Starting Scale Weight"), unit),
+                             "rate": _num(g.get("Goal Rate per Week (%)")), "days": _num(g.get("Original ETA (days)"))}
         m["goal_known"] = True
     m["programs"] = _programs(sheets.get("Training Programs") or [])
     return m
@@ -539,6 +540,10 @@ def import_file(raw, filename=""):
         d.pop("goal_known", None)
         d["days"] = dict(sorted(d["days"].items()))
         d.update(imported_at=int(time.time()), source=source)
+        import coach
+        records = coach.new_records(old, d)
+        if records:
+            d["celebrate"] = {"at": d["imported_at"], "prs": records}
         os.makedirs(core.REPORT_DIR, exist_ok=True)
         with open(_path() + ".tmp", "w") as f:
             json.dump(d, f, separators=(",", ":"), ensure_ascii=False)
@@ -554,7 +559,8 @@ def import_file(raw, filename=""):
 def _drop_cache():
     try:
         import trends
-        trends._cache.pop("training", None)
+        for k in ("training", "recap"):
+            trends._cache.pop(k, None)
     except (ImportError, AttributeError):
         pass
 
@@ -807,14 +813,7 @@ def _body(d, today):
     unit = d["unit"]
     scale = {k: v[0] for k, v in d["weight"].items()}
     trend = dict(d["trend"])
-    try:  # weigh-ins from Apple Health that are newer than the export carry the trend on
-        last = max([*scale, *trend], default="")
-        for day, kg in weight.daily().items():
-            k = day.isoformat()
-            if k > last:
-                scale[k] = round(_convert(kg, "kg", unit), 2)
-    except Exception as e:  # noqa: BLE001
-        core.log(f"training: couldn't add Apple Health weights: {e}")
+    # weigh-ins from Apple Health that are newer than the export carry the trend on
     t = trend[max(trend)] if trend else None
     for k in sorted(k for k in scale if not trend or k > max(trend)):
         t = scale[k] if t is None else t + weight.SMOOTH * (scale[k] - t)
@@ -859,8 +858,10 @@ def _body(d, today):
         else:
             goal["label"] = "not moving toward your goal right now" if rate is not None else ""
         out["goal"] = goal
-    # the week before the newest day, which is usually only half logged
-    food = [(k, v) for k, v in d["food"].items() if back(8) < k < end.isoformat()]
+    # the last full week of food: today, or an export's newest day, is usually only half logged
+    through = d.get("food_through") or ""
+    since = (dt.date.fromisoformat(through) - dt.timedelta(days=7)).isoformat() if through else ""
+    food = [(k, v) for k, v in d["food"].items() if max(since, back(8)) < k <= through]
     prot, kcal = [v["protein"] for _, v in food if v.get("protein")], [v["kcal"] for _, v in food if v.get("kcal")]
     out["food"] = {"protein": round(sum(prot) / len(prot)) if prot else None, "kcal": round(sum(kcal) / len(kcal)) if kcal else None,
                    "days": len(food)} if prot or kcal else None
@@ -884,6 +885,17 @@ def _summary(b, change, days):
     return s + " Scales only estimate body fat, so trust the direction more than the number."
 
 
+def current():
+    """The saved export with newer days from Apple Health. None before the first import."""
+    import applehealth
+    d = load()
+    try:
+        return d and applehealth.fill(d)
+    except Exception as e:  # noqa: BLE001
+        core.log(f"training: couldn't add Apple Health: {e}")
+        return d
+
+
 def info():
     """For Settings: when the last file came in."""
     d = load()
@@ -894,17 +906,24 @@ def info():
 
 
 def view():
-    d = load()
+    import applehealth
+    import coach
+    d, synced = current(), None
+    try:
+        synced = applehealth.synced()
+    except Exception as e:  # noqa: BLE001
+        core.log(f"training: couldn't read the Apple Health sync time: {e}")
     if not d:
-        return {"empty": True}
+        return {"empty": True, "health_synced": synced}
     today = dt.datetime.now(core.TZ).date()
     prs, program = find_prs(d["days"]), _current_program(d, today)
     week = _week(d, today)
     due, everything = _due(d, today)
     trained = [dt.date.fromisoformat(k) for k, v in d["days"].items() if (v["ex"] or v["muscles"]) and k <= today.isoformat()]
-    return {**info(), "unit": d["unit"], "week": week, "due": due, "due_text": _due_text(due, everything, trained, today),
+    v = {**info(), "health_synced": synced, "unit": d["unit"], "week": week, "due": due, "due_text": _due_text(due, everything, trained, today),
             "session": _session(d, prs, program, today), "adherence": _adherence(d, program, week),
             "lifts": _lifts(d, today), "prs": _pr_list(d, prs, today), "body": _body(d, today)}
+    return coach.extend(v, d, program, today)
 
 
 # --------------------------------------------------------------------------

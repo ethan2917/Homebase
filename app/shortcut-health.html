@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07081a">
+<title>Apple Health sync</title>
+<link rel="stylesheet" href="/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(520px 420px at 0 0,rgba(30,200,170,.32),transparent 70%),radial-gradient(560px 520px at 100% 100%,rgba(140,90,250,.36),transparent 70%),#07081a;color:#f4f6ff;font:16px/1.5 Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 16px 40px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:28px;letter-spacing:-.02em;margin:10px 0 4px}p{color:#c3c7dd;margin:0 0 18px}
+a{color:#5eead4}
+ol{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:10px}
+li{counter-increment:s;position:relative;padding:14px 16px 14px 58px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12)}
+li::before{content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:#5eead4;color:#07081a;font:700 15px/28px 'Space Grotesk',sans-serif;text-align:center}
+.u{display:flex;gap:8px;align-items:center;margin-top:10px}
+code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;background:rgba(0,0,0,.35);border-radius:10px;padding:9px 11px}
+button{flex:none;height:42px;padding:0 16px;border:0;border-radius:12px;background:#5eead4;color:#07081a;font:600 15px Inter,sans-serif}
+small{display:block;color:#a1a6c0;margin-top:4px;font-size:14px}
+pre{margin:10px 0;font:14px/1.5 ui-monospace,monospace;background:rgba(0,0,0,.35);border-radius:10px;padding:10px 12px}
+</style></head><body><main>
+<a href="/m">Homebase</a>
+<h1>Apple Health sync</h1>
+<p>Set this up once. Each time you close MacroFactor, your iPhone sends the last 7 days of weight, body fat, calories and protein.</p>
+<ol>
+<li>In <b>MacroFactor</b>, open <b>More → Integrations</b> and turn on <b>Apple Health</b>. Allow everything it asks for.</li>
+<li>Open <b>Shortcuts</b>, tap <b>+</b>, and name it <b>Sync Health</b>.</li>
+<li>Add <b>Find Health Samples</b> four times. Set the types, in this order, to <b>Weight</b>, <b>Body Fat Percentage</b>, <b>Dietary Energy</b> and <b>Protein</b>.<small>In each one, set Start Date to "is in the last 7 days". Leave Group By and Limit off. If it shows a unit, use lb, %, kcal and g.</small></li>
+<li>Add <b>Text</b> and paste these labels:<pre id="t">weight
+
+weight dates
+
+fat
+
+fat dates
+
+calories
+
+calories dates
+
+protein
+
+protein dates
+</pre><button data-c="t">Copy labels</button></li>
+<li>Under each label, on the empty line, insert the matching <b>Health Samples</b> with <b>Select Variable</b>.<small>Tap each one you inserted. Under a plain label pick Value. Under a "dates" label pick Start Date.</small></li>
+<li>Add <b>Get Contents of URL</b> and paste this address:<div class="u"><code id="u"></code><button data-c="u">Copy</button></div></li>
+<li>Tap the arrow to show more. Set Method to <b>POST</b>, Request Body to <b>File</b>, and File to <b>Text</b>.</li>
+<li>Tap <b>play</b> and allow everything it asks for. It should answer "Apple Health synced".<small>If it refuses to share that many samples, turn on Settings → Apps → Shortcuts → Advanced → Allow Sharing Large Amounts of Data.</small></li>
+<li>In Shortcuts, open <b>Automation</b>, tap <b>+</b>, and pick <b>App</b>. Choose MacroFactor, <b>Is Closed</b> and <b>Run Immediately</b>, then pick Sync Health.<small>A time of day doesn't work well, because iPhones keep health data locked while the screen is locked.</small></li>
+</ol>
+<p style="margin-top:18px">The address is the one you opened this page with. To sync from anywhere, open this page through Tailscale first. A day that is also in your MacroFactor export counts once.</p>
+</main><script>
+document.getElementById('u').textContent = location.origin + '/api/body';
+document.querySelectorAll('button').forEach((b) => { b.onclick = async () => {
+  const el = document.getElementById(b.dataset.c);
+  try { await navigator.clipboard.writeText(el.textContent); b.textContent = 'Copied'; }
+  catch (_) { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = document.execCommand('copy') ? 'Copied' : 'Selected'; }
+}; });
+</script></body></html>

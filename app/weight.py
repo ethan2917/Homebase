@@ -19,7 +19,7 @@ _lock = threading.Lock()
 
 _DATE_FORMATS = [
     "%b %d, %Y at %I:%M %p", "%b %d, %Y at %I:%M:%S %p", "%B %d, %Y at %I:%M %p",
-    "%m/%d/%Y, %I:%M %p", "%m/%d/%y, %I:%M %p", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d",
+    "%b %d, %Y at %H:%M", "%b %d, %Y at %H:%M:%S", "%m/%d/%Y, %I:%M %p", "%m/%d/%y, %I:%M %p", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d",
 ]
 
 
