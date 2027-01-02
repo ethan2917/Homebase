@@ -259,20 +259,23 @@ function infoCard(row, label, value, note, warn, compact) {
 
 function extraCards(w, d, compact) {
   // Large widget: caffeine and bedtime are already up top, so the cards are next event,
-  // reading or streak plant, and the vehicle
+  // reading or streak plant, and the vehicle. Your next workout takes the event's place when nothing
+  // is scheduled, or else the vehicle's place unless service is due.
   const row = w.addStack();
   row.spacing = 8;
   const cf = d.caffeine;
   if (!compact && cf && cf.bedtime_mg != null) infoCard(row, "Caffeine at bedtime", `${cf.bedtime_mg} mg`, cf.bedtime ? `Bed by ${cf.bedtime}` : null, cf.bedtime_mg > (cf.limit_mg || 50));
   const ev = d.next_event;
-  infoCard(row, "Next up", ev ? ev.title : "Nothing scheduled", ev ? `${ev.day === "Tomorrow" ? "Tomorrow " : ""}${ev.time || ""}` : null, false, compact);
+  const n = compact && d.training && d.training.next;
+  const workout = () => infoCard(row, n.done_today ? "Up next" : "Next workout", n.name, n.lifts[0]?.beat ? `${n.lifts[0].name} ${n.lifts[0].beat}` : null, false, true);
+  if (n && !ev) workout();
+  else infoCard(row, "Next up", ev ? ev.title : "Nothing scheduled", ev ? `${ev.day === "Tomorrow" ? "Tomorrow " : ""}${ev.time || ""}` : null, false, compact);
   const st = d.streaks, v = d.vehicle, rd = d.reading;
   if (compact) {  // one row: next up, reading (or the plant), vehicle
     if (rd) infoCard(row, "Reading", rd.title, rd.pct != null ? `${rd.pct}%${rd.streak ? ` · ${rd.streak}d streak` : ""}` : null, false, true);
     else if (st) infoCard(row, "Streak plant", `${st.plant || "Seed"}`, `${st.points ?? 0} pts`, false, true);
-    const n = d.training && d.training.next;
-    if (n && (!v || (!rd && !st))) infoCard(row, n.done_today ? "Up next" : "Next workout", n.name, n.lifts[0]?.beat ? `${n.lifts[0].name} ${n.lifts[0].beat}` : null, false, true);
-    if (v) infoCard(row, v.name ? v.name.replace(/^\d{4}\s+/, "") : "Vehicle", v.what, v.when, v.urgency >= 2, true);
+    if (n && ev && !(v && v.urgency >= 2)) workout();
+    else if (v) infoCard(row, v.name ? v.name.replace(/^\d{4}\s+/, "") : "Vehicle", v.what, v.when, v.urgency >= 2, true);
     return;
   }
   if (!st && !v) return;
