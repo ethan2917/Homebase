@@ -106,7 +106,7 @@ To send it straight from the share sheet, open `http://<pi>:8095/shortcut/traini
 
 After your first import, Homebase reminds you to send the file when a strength workout syncs from your watch. Turn it off with **Send your workout** in Settings. Weekly set targets are in Settings → Goals & alerts on the touch screen.
 
-**Home-screen widget.** Install [Scriptable](https://scriptable.app) and paste in `widget/homebase-widget.js`. Set `FEED` at the top to your Pi's address. It works in small, medium, large and lock-screen sizes.
+**Home-screen widget.** Install [Scriptable](https://scriptable.app) and paste in `widget/homebase-widget.js`. Set `FEED` at the top to your Pi's address. It works in small, medium, large and lock-screen sizes. To see your next workout with the sets to beat, add another small or medium one, touch and hold it, choose Edit Widget, and set Parameter to `workout`.
 
 *Matching fonts (optional, not yet tested on an iPhone).* A widget can't load fonts from the Pi; it can only name fonts installed on the phone.
 1. Download `Inter-Regular.otf`, `Inter-SemiBold.otf` and `Inter-Bold.otf` from `app/fonts` in this repo, and Space Grotesk from [Google Fonts](https://fonts.google.com/specimen/Space+Grotesk). You need `SpaceGrotesk-Bold.ttf` from its `static` folder.

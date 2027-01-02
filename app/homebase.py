@@ -922,6 +922,16 @@ def _widget_extras():
     except Exception:  # noqa: BLE001
         pass
     try:
+        import coach
+        c = coach.summary()
+        if c:
+            n = c["next"]
+            out["training"] = {"due_text": c["due_text"], "next": n and {
+                "name": n["name"], "done_today": n["done_today"],
+                "lifts": [{"name": x["name"], "beat": x["beat"]} for x in n["exercises"]]}}
+    except Exception:  # noqa: BLE001
+        pass
+    try:
         import truck
         t = truck.view() or {}
         if t.get("ready") and t.get("next"):
@@ -1771,6 +1781,7 @@ def serve():
 def wire_modules():
     me = sys.modules[__name__]
     sys.path.insert(0, APP_DIR)
+    import coach
     import garmin_water
     import gcal
     import hub
@@ -1788,7 +1799,7 @@ def wire_modules():
     import applehealth
     import weight
     import ysp
-    for m in (applehealth, hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch, eink, hardcover, training):
+    for m in (applehealth, hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch, eink, hardcover, training, coach):
         m.core = me
     try:
         settings.apply()

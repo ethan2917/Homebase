@@ -319,7 +319,7 @@ async function loadTrends2() {
   if ($('tr-recap')) loadRecap('tr-recap', true);
 }
 // ---------- train ----------
-let T = null, LIFT = null, LIFTR = '3M';
+let T = null, LIFT = null, LIFTR = '3M', LIFTREL = 0;
 async function loadTrain() {
   if (!T) $('tn').innerHTML = '<div class="card st2">Loading your training…</div>';
   try { const [x] = await Promise.all([getj('/api/training'), HBT.load()]); if (x.ok === false) throw new Error(x.error); T = x; } catch (e) { if (!T) $('tn').innerHTML = '<div class="card">Couldn\'t load your training.</div>'; return; }
@@ -330,7 +330,11 @@ function drawTrain() {
   const W = T.week, s = T.session, B = T.body, cap = (a, b) => `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px"><b>${a}</b><span class="st2" style="text-align:right">${b || ''}</span></div>`;
   let h = '';
   $('tn-head').textContent = W ? W.label + (W.current ? '.' : '') : 'Training';
-  if (W) h += `<div class="card">${cap('Muscles', esc(W.note))}${HBT.figures(W, '300px')}<div style="margin-top:12px;display:flex;justify-content:center">${HBT.legend()}</div>${T.due_text ? `<div style="margin-top:10px;font-size:14px;color:var(--warn)">${esc(T.due_text)}</div>` : ''}</div>
+  const N = T.next, C = T.cut, D = T.deload;
+  if (D && D.show) h += `<div class="card" style="margin-bottom:10px;color:var(--warn);line-height:1.45">${esc(D.text)}</div>`;
+  if (N) h += `<div class="card" style="margin-bottom:10px">${cap(`${N.done_today ? 'Up next' : 'Next workout'}: ${esc(N.name)}`, 'sets to beat')}${HBT.nextList(N)}${N.note ? `<div class="st2" style="margin-top:8px">${esc(N.note)}</div>` : ''}</div>`;
+  if (Object.keys(T.fresh).length) h += `<div class="card" style="margin-bottom:10px">${cap('Fresh and overdue', 'front · back')}${HBT.status(T.fresh, '220px')}<div style="margin-top:12px">${HBT.statusLegend()}</div>${T.due_text ? `<div style="margin-top:10px;font-size:14px;color:var(--warn)">${esc(T.due_text)}</div>` : ''}</div>`;
+  if (W) h += `<div class="card">${cap('Muscles', esc(W.note))}${HBT.figures(W, '300px')}<div style="margin-top:12px;display:flex;justify-content:center">${HBT.legend()}</div></div>
     <div class="card" style="margin-top:10px">${cap('Weekly sets', W.estimated ? 'estimated from names' : 'dashed = target')}${HBT.volume(W.groups, { row: 'padding:5px 0', font: 14, label: 88 })}
       ${T.adherence ? `<div class="st2" style="margin:12px 0 6px">Program exercises done ${W.current ? 'this week' : 'that week'}</div>${HBT.program(T.adherence)}` : ''}</div>`;
   if (s) h += `<h2>Last session</h2><div class="card">${cap(esc(s.label), esc(s.when) + (s.garmin ? ' ' + esc(s.garmin.start) : ''))}<div style="display:flex;gap:22px;margin-bottom:8px">${HBT.sessionFacts(s, T.unit).map(([a, b]) => `<div><div class="big">${esc(a)}</div><div class="st2">${esc(b)}</div></div>`).join('')}</div>
@@ -344,18 +348,21 @@ function drawTrain() {
       ${HBT.line(B.points.map((p) => [p[0], p[2]]), { height: '170px', goal: g ? g.weight : null, dots: B.points.map((p) => [p[0], p[1]]) })}</div>
       ${B.fat ? `<div class="grid" style="margin-top:10px"><div class="card"><div class="st2">Body fat</div><div class="big">${HBT.num(B.fat)}%</div><div class="st2">${HBT.signed(B.fat_change)}</div></div><div class="card"><div class="st2">Lean mass</div><div class="big">${HBT.num(B.lean)} <span class="st2">${T.unit}</span></div><div class="st2">${HBT.signed(B.lean_change)}</div></div></div>` : ''}
       ${B.food ? `<div class="grid" style="margin-top:10px">${B.food.protein ? `<div class="card"><div class="st2">Protein</div><div class="big">${B.food.protein} <span class="st2">g a day</span></div></div>` : ''}${B.food.kcal ? `<div class="card"><div class="st2">Calories</div><div class="big">${HBT.num(B.food.kcal, 0)} <span class="st2">a day</span></div></div>` : ''}</div>` : ''}
-      <div class="card" style="margin-top:10px">${esc(B.summary)}</div>`;
+      <div class="card" style="margin-top:10px">${esc(B.summary)}${T.relative ? ` ${esc(T.relative.text)}` : ''}</div>`;
+    if (C) h += `<div class="card" style="margin-top:10px">${cap('Goal pace', C.state ? esc(C.state) : '')}<div class="st2" style="margin-bottom:10px">${esc(C.text)}</div>${HBT.cut(C, '170px')}<div style="margin-top:10px">${HBT.cutLegend(C)}</div></div>`;
   }
+  if (T.recovery.length) h += `<h2>Recovery patterns</h2><div class="card">${HBT.patterns(T.recovery)}<div class="st2" style="margin-top:6px">${HBT.patternNote}</div></div>`;
   $('tn').innerHTML = h + `<div class="st2" style="margin:14px 2px">${esc(T.source)} · imported ${esc(T.imported)}</div>`;
   drawLift();
 }
 function drawLift() {
   const box = $('tn-lift'); if (!box) return;
-  const i = Math.max(0, T.lifts.findIndex((l) => l.name === LIFT)), L = T.lifts[i];
+  const i = Math.max(0, T.lifts.findIndex((l) => l.name === LIFT)), L = T.lifts[i], rel = LIFTREL && L.rel.length > 1, pts = rel ? L.rel : L.points;
   box.innerHTML = `<select aria-label="Exercise" onchange="LIFT=T.lifts[this.value].name;drawLift()" style="width:100%;height:44px;border-radius:12px;border:0;padding:0 12px;background:var(--card2);color:var(--text);font:inherit;font-weight:600">${T.lifts.map((l, k) => `<option value="${k}" ${k === i ? 'selected' : ''} style="color:#111">${esc(l.name)}</option>`).join('')}</select>
-    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><div><div class="big">${HBT.num(L.now)} <span class="st2">${T.unit} est. max</span></div><div class="st2">${L.change != null ? HBT.signed(L.change) + ' in 3 months' : ''}</div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 0"><div><div class="big">${rel ? HBT.num(pts[pts.length - 1][1], 2) + '×' : HBT.num(L.now)} <span class="st2">${rel ? 'body weight' : `${T.unit} est. max`}</span></div><div class="st2">${!rel && L.change != null ? HBT.signed(L.change) + ' in 3 months' : ''}</div></div>
       <div class="seg2">${HBT.RANGES.map(([k]) => `<button class="${k === LIFTR ? 'on' : ''}" style="padding:0 9px" onclick="LIFTR='${k}';drawLift()">${k}</button>`).join('')}</div></div>
-    ${HBT.line(HBT.inRange(L.points, LIFTR), { height: '150px' })}`;
+    ${HBT.line(HBT.inRange(pts, LIFTR), { height: '150px' })}
+    ${L.rel.length > 1 ? `<div class="seg2" style="margin-top:12px">${['Estimated max', T.unit === 'kg' ? 'Per kilo of body weight' : 'Per pound of body weight'].map((t, k) => `<button class="${!!rel === !!k ? 'on' : ''}" style="padding:0 10px" onclick="LIFTREL=${k};drawLift()">${t}</button>`).join('')}</div>` : ''}`;
 }
 function toWorkouts() { tab('settings'); setTimeout(() => { const e = $('se-train'); if (e) window.scrollTo(0, e.getBoundingClientRect().top + window.scrollY - 70); }, 60); }
 async function trainBox() {
@@ -530,7 +537,7 @@ async function loadRecap(el, always) {
   const R = RECAP; if (!$(el)) return;
   if (R.empty) { $(el).innerHTML = always ? '<div class="card st2">Not enough data for last week yet.</div>' : ''; return; }
   $(el).innerHTML = `${always ? '' : '<h2>Last week</h2>'}<div class="recap"><div class="rk">WEEK OF ${esc(R.label.toUpperCase())}</div><div class="rh">${esc(R.headline)}</div>
-    <div class="rg">${R.tiles.map((t) => `<div class="rt"><div class="rn">${esc(t.label)}</div><div class="rv">${esc(t.value)}</div><div class="rn">${esc(t.note)}</div></div>`).join('')}</div></div>
+    <div class="rg">${R.tiles.map((t) => `<div class="rt"><div class="rn">${esc(t.label)}</div><div class="rv">${esc(t.value)}</div><div class="rn">${esc(t.note)}</div></div>`).join('')}</div>${R.training ? `<div class="rt" style="margin-top:8px">${HBT.recap(R.training)}</div>` : ''}</div>
     <div style="display:flex;gap:8px;margin-top:8px"><button class="rbtn" onclick="shareRecap()">Save or share image</button></div>`;
 }
 function recapCanvas() {

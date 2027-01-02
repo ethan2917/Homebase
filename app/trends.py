@@ -929,6 +929,9 @@ def recap_view():
     except Exception as e:  # noqa: BLE001
         core.log(f"recap money: {e}")
 
+    import coach
+    out["training"] = safe(lambda: coach.week_summary(start, end))
+
     keys = {t["key"]: t for t in out["tiles"]}
     if "sleep" in keys and sl and avg(sl) >= core.SLEEP_GOAL_H * 3600 * 0.97:
         out["headline"] = "A well-rested week."

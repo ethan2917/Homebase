@@ -50,6 +50,7 @@ This is the main endpoint. One call answers most "how am I doing today?" questio
 | `hatch` | `{enabled, device, summary}`, e.g. `"Weekdays 7:00 AM · weekends 8:00 AM"` |
 | `items`, `off_tags` | Valid names for `/api/log` and `/api/off` |
 | `settings` | Current settings (goals, alarm fallbacks, sleep goal and so on) |
+| `training` | Short version of `/api/training`: `next`, `fresh`, `due_text`, `celebrate`, and `deload` when a lighter week makes sense |
 | `weather` | Current conditions and forecast, when available |
 
 ### Trends
@@ -59,7 +60,7 @@ This is the main endpoint. One call answers most "how am I doing today?" questio
 | `GET /api/week` | This week (Mon–Sun): `habits` (each with `name`, `target`, `done`, `dots` per day: `1` done, `0` missed, `null` not yet), `energy` (`days`, `avg`, `last_week`, `best`), `on_track` |
 | `GET /api/year` | `numbers` (year-to-date counters with `value` and `label`), `weeks` (average energy per week), `goals` (yearly goals with `value`, `target`, `pct`, `on_track`, `note`) |
 | `GET /api/forecast` | Tomorrow's readiness guess: `score`, `bed_iso`, `wake_iso`, `effort.label` ("Steady", "Hard" …), `notes` (what's pulling it down) |
-| `GET /api/recap` | Last full week: `headline` and `tiles` (`label`, `value`, `note`) for sleep, steps, HRV, strength, top artist and spending |
+| `GET /api/recap` | Last full week: `headline` and `tiles` (`label`, `value`, `note`) for sleep, steps, HRV, strength, top artist and spending. `training` has that week's sessions, sets, muscles, PRs and program progress when your export covers it. |
 | `GET /api/wrapped?month=YYYY-MM` | A month as `cards` (`kicker`, `big`, `sub`). Leave out `month` for last month. |
 | `GET /api/trends/sleep` | Sleep history and stages |
 | `GET /api/trends/effort` | Training effort and intensity minutes |
@@ -71,7 +72,7 @@ This is the main endpoint. One call answers most "how am I doing today?" questio
 | `GET /api/trends/day?date=YYYY-MM-DD` | One day in detail |
 | `GET /api/trends/year?metric=readiness` | Daily values for the year heatmap |
 | `GET /api/trends/weight?days=90` | Weight history |
-| `GET /api/training` | The Train tab, or `{"empty": true}` before the first import. `week` (sets per muscle against targets), `due` and `due_text` (muscles to train next), `session` (last workout, with watch data when it matches), `lifts` (estimated max over time), `prs`, `adherence` (program progress), `body` (weight trend) |
+| `GET /api/training` | The Train tab, or `{"empty": true}` before the first import. `week` (sets per muscle against targets), `due` and `due_text` (muscles to train next), `session` (last workout, with watch data when it matches), `lifts` (estimated max over time), `prs`, `adherence` (program progress), `body` (weight trend), `next` (next workout in your program, with last time's best set to `beat`), `fresh` (each muscle area: `worked`, `fresh` or `due`), `deload` (`show`, `text`), `cut` (trend weight against your goal's planned pace, with a likely date), `relative` (strength per pound while cutting), `recovery` (patterns in HRV and sleep), `celebrate` (new records from the last 3 days). Each can be `null` |
 | `GET /api/insights` | Habit insights, e.g. how late caffeine relates to your sleep |
 
 ### Other
@@ -184,7 +185,8 @@ Send only the keys to change, e.g. `{"goal_steps": 9000}`. The current values an
 | "I'm feeling pretty tired" | `POST /api/rate` `{"scale":"energy","value":25}` |
 | "How's my week going?" | `GET /api/week` |
 | "Am I on track for my goals?" | `GET /api/year` → `goals` |
-| "What should I train today?" | `GET /api/training` → `due_text` |
+| "What should I train today?" | `GET /api/training` → `next`, `due_text` |
+| "Do I need a deload?" | `GET /api/training` → `deload.text` |
 | "How's my budget?" | `GET /api/money` |
 | "What am I reading?" | `GET /api/hardcover` → `reading`, `streak` |
 | "How will I feel tomorrow if I sleep at 11?" | `GET /api/forecast`. The score assumes the suggested bedtime. Each hour short of your sleep goal costs about 7 points. |

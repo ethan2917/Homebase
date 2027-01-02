@@ -1,6 +1,7 @@
 // Homebase widget for Scriptable (iPhone), in the Aurora look
 // Shows morning readiness, sleep, HRV, Body Battery, steps, water and budget left
 // from your Raspberry Pi. Tailscale must be connected on this iPhone.
+// For your next workout instead, add a medium or small widget and set its Parameter to: workout
 // Works as a small, medium or large home screen widget, or a lock screen widget.
 
 const PI = "YOUR-PI-ADDRESS";                 // your Pi's Tailscale IP or name
@@ -269,6 +270,8 @@ function extraCards(w, d, compact) {
   if (compact) {  // one row: next up, reading (or the plant), vehicle
     if (rd) infoCard(row, "Reading", rd.title, rd.pct != null ? `${rd.pct}%${rd.streak ? ` · ${rd.streak}d streak` : ""}` : null, false, true);
     else if (st) infoCard(row, "Streak plant", `${st.plant || "Seed"}`, `${st.points ?? 0} pts`, false, true);
+    const n = d.training && d.training.next;
+    if (n && (!v || (!rd && !st))) infoCard(row, n.done_today ? "Up next" : "Next workout", n.name, n.lifts[0]?.beat ? `${n.lifts[0].name} ${n.lifts[0].beat}` : null, false, true);
     if (v) infoCard(row, v.name ? v.name.replace(/^\d{4}\s+/, "") : "Vehicle", v.what, v.when, v.urgency >= 2, true);
     return;
   }
@@ -322,6 +325,34 @@ function largeWidget(w, d) {
   extraCards(w, d, true);
 }
 
+// Parameter "workout": the next workout with last time's best sets to beat, or the muscles that are due
+function workoutWidget(w, d, small) {
+  const t = d.training, n = t && t.next;
+  txt(w, n && n.done_today ? "UP NEXT" : "NEXT WORKOUT", 10, C.muted, "semibold");
+  w.addSpacer(3);
+  if (!n) {
+    txt(w, t ? (t.due_text || "Nothing is overdue") : "No workouts yet", small ? 14 : 17, t && t.due_text ? new Color(C.warn) : C.text, "semibold").lineLimit = 3;
+    w.addSpacer();
+    return footer(w, d);
+  }
+  txt(w, n.name, small ? 16 : 19, C.text, "semibold");
+  w.addSpacer(6);
+  for (const x of n.lifts.slice(0, small ? 3 : 4)) {
+    if (small) { txt(w, x.name, 10, C.sub); txt(w, x.beat || "First time", 12, new Color(C.accent), "semibold"); }
+    else {
+      const s = w.addStack();
+      s.centerAlignContent();
+      txt(s, x.name, 13, C.sub);
+      s.addSpacer();
+      txt(s, x.beat || "First time", 13, new Color(C.accent), "semibold");
+      w.addSpacer(3);
+    }
+  }
+  w.addSpacer();
+  if (t.due_text && !small) txt(w, t.due_text, 11, new Color(C.warn));
+  else footer(w, d);
+}
+
 function lockRect(w, d) {
   const r = d.readiness;
   const t1 = w.addText(r ? `Readiness ${r.score} · ${r.verdict}` : "Readiness --");
@@ -363,7 +394,8 @@ async function build() {
     if (!isLock) t.textColor = C.sub;
     return w;
   }
-  if (family === "small") smallWidget(w, d);
+  if (/workout/i.test(args.widgetParameter || "") && !isLock && !/arge/.test(family)) workoutWidget(w, d, family === "small");
+  else if (family === "small") smallWidget(w, d);
   else if (family === "accessoryRectangular") lockRect(w, d);
   else if (family === "accessoryCircular") lockCircle(w, d);
   else if (family === "large" || family === "extraLarge") largeWidget(w, d);
