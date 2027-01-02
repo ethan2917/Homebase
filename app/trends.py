@@ -395,6 +395,8 @@ def _activity_rows(start_d, end_d):
             "seconds": _num(r, "elapsedDuration", "movingDuration", "duration") or 0,
             "meters": _num(r, "distance") or 0,
             "hr": _num(r, "averageHR", "avgHR", "averageHeartRate"),
+            "calories": _num(r, "calories", "activeKilocalories"),
+            "load": _num(r, "activityTrainingLoad", "trainingLoad", "training_load"),
             "te_aer": _num(r, "aerobicTrainingEffect"), "te_ana": _num(r, "anaerobicTrainingEffect"),
             "zones": zones if sum(zones) > 0 else None,
         }

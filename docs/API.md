@@ -71,6 +71,7 @@ This is the main endpoint. One call answers most "how am I doing today?" questio
 | `GET /api/trends/day?date=YYYY-MM-DD` | One day in detail |
 | `GET /api/trends/year?metric=readiness` | Daily values for the year heatmap |
 | `GET /api/trends/weight?days=90` | Weight history |
+| `GET /api/training` | The Train tab, or `{"empty": true}` before the first import. `week` (sets per muscle against targets), `due` and `due_text` (muscles to train next), `session` (last workout, with watch data when it matches), `lifts` (estimated max over time), `prs`, `adherence` (program progress), `body` (weight trend) |
 | `GET /api/insights` | Habit insights, e.g. how late caffeine relates to your sleep |
 
 ### Other
@@ -140,6 +141,14 @@ All take a JSON body. Each change also returns the updated `logs` object, so you
 
 `{"value": 172.8, "unit": "lb"}` (or `"kg"`). Add `"date"` for an older reading.
 
+### Workouts: `POST /api/training/import`
+
+Send a MacroFactor `.xlsx`, or a CSV or JSON with one row per set, as the request body or a form upload. `X-Filename` is optional. The answer has a `toast` to show. A file it can't read returns 400, also with a `toast`. Sending the same file again is safe.
+
+```bash
+curl --data-binary @export.xlsx -H "X-Filename: export.xlsx" http://<pi>:8095/api/training/import
+```
+
 ### Books: `POST /api/books`
 
 `{"delta": 1}` counts a finished book toward the yearly goal (`-1` to undo).
@@ -154,7 +163,7 @@ All take a JSON body. Each change also returns the updated `logs` object, so you
 
 ### Settings: `POST /api/settings`
 
-Send only the keys to change, e.g. `{"goal_steps": 9000}`. The current values and key names are in `settings` in `/api/hub`.
+Send only the keys to change, e.g. `{"goal_steps": 9000}`. The current values and key names are in `settings` in `/api/hub`. Weekly set targets are `train_big_min`, `train_big_max` (chest, back, shoulders and legs), `train_small_min` and `train_small_max` (everything else).
 
 ---
 
@@ -171,6 +180,7 @@ Send only the keys to change, e.g. `{"goal_steps": 9000}`. The current values an
 | "I'm feeling pretty tired" | `POST /api/rate` `{"scale":"energy","value":25}` |
 | "How's my week going?" | `GET /api/week` |
 | "Am I on track for my goals?" | `GET /api/year` → `goals` |
+| "What should I train today?" | `GET /api/training` → `due_text` |
 | "How's my budget?" | `GET /api/money` |
 | "What am I reading?" | `GET /api/hardcover` → `reading`, `streak` |
 | "How will I feel tomorrow if I sleep at 11?" | `GET /api/forecast`. The score assumes the suggested bedtime. Each hour short of your sleep goal costs about 7 points. |

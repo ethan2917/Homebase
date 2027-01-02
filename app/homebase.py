@@ -1453,6 +1453,8 @@ STATIC = {"/sw.js": ("sw.js", "text/javascript; charset=utf-8"),
           "/icon-192.png": ("icon-192.png", "image/png"), "/icon-512.png": ("icon-512.png", "image/png"),
           "/apple-touch-icon.png": ("icon-180.png", "image/png"),
           "/checkin.js": ("checkin.js", "text/javascript; charset=utf-8"),
+          "/training.js": ("training.js", "text/javascript; charset=utf-8"),
+          "/body.json": ("body.json", "application/json; charset=utf-8"),
           "/fonts.css": ("fonts.css", "text/css; charset=utf-8")}
 FONT_PATH = re.compile(r"/fonts/([a-z-]+\.woff2)")
 
@@ -1470,7 +1472,7 @@ def app_version():
 def ui_version():
     """Changes whenever the page files change, so open screens reload after an update."""
     v = 0
-    for n in ("hub.html", "m.html", "sw.js"):
+    for n in ("hub.html", "m.html", "sw.js", "training.js"):
         try:
             v = max(v, int(os.path.getmtime(os.path.join(APP_DIR, n))))
         except OSError:
@@ -1604,6 +1606,13 @@ class QuietHandler(SimpleHTTPRequestHandler):
                     fn, ttl = fns[part]
                     return self._send(200, trends.cached(part, ttl, fn) or {"empty": True})
                 return self._send(404, {"ok": False, "error": "not found"})
+            if path == "/api/training":
+                import training
+                import trends
+                return self._send(200, trends.cached("training", 300, training.view))
+            if path == "/shortcut/training":
+                with open(os.path.join(APP_DIR, "shortcut-training.html"), "rb") as f:
+                    return self._send(200, f.read(), "text/html; charset=utf-8")
             if path == "/api/settings":
                 import settings
                 return self._send(200, settings.get())
@@ -1655,6 +1664,12 @@ class QuietHandler(SimpleHTTPRequestHandler):
         import spotify
         path = urllib.parse.urlparse(self.path).path.rstrip("/")
         try:
+            if path == "/api/training/import":  # a file, not JSON
+                import training
+                try:
+                    return self._send(200, training.import_file(*training.upload(self.headers, self.rfile)))
+                except ValueError as e:  # the Shortcut shows "toast" either way
+                    return self._send(400, {"ok": False, "error": str(e), "toast": str(e)})
             b = self._json_body()
             if path == "/api/supplements/take":
                 ids = b.get("ids") or ([b["id"]] if b.get("id") else [])
@@ -1759,10 +1774,11 @@ def wire_modules():
     import hardcover
     import hatch
     import life
+    import training
     import webpush
     import weight
     import ysp
-    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch, eink, hardcover):
+    for m in (hub, gcal, garmin_water, trends, settings, weight, monthly, money, truck, ysp, webpush, life, hatch, eink, hardcover, training):
         m.core = me
     try:
         settings.apply()
@@ -1776,9 +1792,10 @@ def hub_jobs(state):
     import hub
     import money
     import monthly
+    import training
     import truck
     for fn in (hub.rpe_prompt_check, hub.evening_prompt_check, hub.water_pace_check, hub.steps_pace_check, hub.system_check, hub.wake_music_check, hatch.check, hardcover.check, hub.supp_reminder_check, hub.reading_nudge_check,
-               money.bank_sync_check, money.renewal_check, money.overspend_check, truck.reminder_check,
+               money.bank_sync_check, money.renewal_check, money.overspend_check, truck.reminder_check, training.reminder_check,
                lambda: monthly.monthly_check(state)):
         try:
             fn()

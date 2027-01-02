@@ -57,7 +57,7 @@
 [data-theme=aurora] .screen.on .card{animation:hb-rise .55s cubic-bezier(.2,.7,.2,1) both}
 [data-theme=aurora] .screen.on .card:nth-of-type(2){animation-delay:.06s}[data-theme=aurora] .screen.on .card:nth-of-type(3){animation-delay:.12s}[data-theme=aurora] .screen.on .card:nth-of-type(4){animation-delay:.18s}[data-theme=aurora] .screen.on .card:nth-of-type(5){animation-delay:.24s}
 [data-motion=off] .screen.on .card{animation:none!important}
-[data-theme=aurora] nav{left:150px;right:150px;bottom:6px;height:50px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(14,16,38,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,12,.45);padding:4px;grid-template-columns:repeat(5,minmax(0,1fr)) 64px;gap:2px}
+[data-theme=aurora] nav{left:110px;right:110px;bottom:6px;height:50px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(14,16,38,.72);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,12,.45);padding:4px;grid-template-columns:repeat(6,minmax(0,1fr)) 64px;gap:2px}
 [data-theme=aurora] nav button{border-top:0;border-radius:999px;font-size:16px}
 [data-theme=aurora] nav button.on{background:var(--accent);color:var(--on-accent)}
 [data-theme=aurora] .sub-tabs{border-radius:999px;border:1px solid rgba(255,255,255,.12)}
@@ -84,7 +84,7 @@ button:active{transform:scale(.97)}
 .col{display:flex;flex-direction:column;gap:12px;min-width:0}
 .ellip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 h1{margin:0;font-size:26px;font-weight:600}
-nav{position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--bg);z-index:10;display:none;grid-template-columns:repeat(5,minmax(0,1fr)) 110px;border-top:1px solid var(--line);flex:none}
+nav{position:absolute;left:0;right:0;bottom:0;height:60px;background:var(--bg);z-index:10;display:none;grid-template-columns:repeat(6,minmax(0,1fr)) 110px;border-top:1px solid var(--line);flex:none}
 nav.on{display:grid}
 nav button{background:none;font-size:17px;color:var(--sub);border-top:3px solid transparent}
 nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
@@ -131,6 +131,7 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
 .key{flex:1;height:52px;border-radius:10px;background:var(--card);font-size:19px;font-weight:500}
 </style>
 <script src="/checkin.js"></script>
+<script src="/training.js"></script>
 </head>
 <body>
 <div id="app">
@@ -299,6 +300,16 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
   </div>
 </section>
 
+<!-- TRAIN -->
+<section class="screen tabbed" id="s-train">
+  <div class="body" style="flex-direction:column;gap:12px;padding-top:14px">
+    <div style="display:flex;align-items:center;gap:14px"><div class="sub-tabs" id="tn-tabs">
+      <button data-s="week" onclick="openTrain('week')">This week</button><button data-s="lifts" onclick="openTrain('lifts')">Lifts</button><button data-s="body" onclick="openTrain('body')">Body</button></div>
+      <span id="tn-note" class="muted ellip" style="font-size:13px;flex:1;text-align:right"></span></div>
+    <div id="tn" style="flex:1;min-height:0;display:flex;gap:12px"></div>
+  </div>
+</section>
+
 <section class="screen tabbed" id="s-trends">
   <div class="body" style="flex-direction:column;gap:12px;padding-top:14px">
     <div class="sub-tabs" id="t-tabs">
@@ -442,6 +453,7 @@ nav button.on{color:var(--text);font-weight:600;border-top-color:var(--accent)}
   <button data-v="music" onclick="go('music')">Music</button>
   <button data-v="log" onclick="go('log')">Log</button>
   <button data-v="trends" onclick="go('trends')">Trends</button>
+  <button data-v="train" onclick="go('train')">Train</button>
   <button data-v="money" onclick="go('money')">Money</button>
   <button data-v="settings" aria-label="Settings" onclick="go('settings')" style="display:flex;align-items:center;justify-content:center"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 0 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 0 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 0 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 0 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </nav>
@@ -575,7 +587,7 @@ function home() {
   return st.home_layout === 'detailed' ? 'details' : 'home';
 }
 // swipe left or right anywhere on a tab to move to the next or previous tab
-const SWIPE_TABS = ['details', 'music', 'log', 'trends', 'money'];
+const SWIPE_TABS = ['details', 'music', 'log', 'trends', 'train', 'money'];
 (function swipe() {
   let sx = 0, sy = 0, t0 = 0, ok = false;
   document.addEventListener('touchstart', (e) => {
@@ -604,10 +616,11 @@ function go(v) {
   ['petbox', 'cafpick', 'editlog', 'truckbox'].forEach((id) => { const e = document.getElementById(id); if (e) e.classList.remove('on'); });
   S.view = v; S.lastTouch = Date.now();
   document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === 's-' + v));
-  const tabbed = ['details', 'music', 'log', 'trends', 'money', 'settings'].includes(v);
+  const tabbed = ['details', 'music', 'log', 'trends', 'train', 'money', 'settings'].includes(v);
   $('nav').classList.toggle('on', tabbed);
   document.querySelectorAll('nav button').forEach((b) => b.classList.toggle('on', b.dataset.v === v));
   if (v === 'trends') openSub(S.sub || 'week');
+  if (v === 'train') openTrain();
   if (v === 'money') loadMoney();
   if (v === 'music' && S.musicSub === 'stats') loadMusicStats();
   if (v === 'settings') openSet(S.setSub || 'general');
@@ -969,6 +982,59 @@ const SPORT = { run: ['#3987e5', 'Run'], strength: ['#eb6834', 'Strength'], ride
 const ZONES = ['var(--faint)', '#3987e5', '#5cc45c', '#f5c46b', '#ef5a3c'];
 function iso(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 function minFmt(m) { m = Math.round(m); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; }
+// ---------- train ----------
+async function openTrain(name) {
+  S.train = name || S.train || 'week';
+  document.querySelectorAll('#tn-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === S.train));
+  if (S.T) drawTrain(); else $('tn').innerHTML = '<div class="empty-note">Loading…</div>';
+  try { const [T] = await Promise.all([api('/api/training'), HBT.load()]); if (T.ok === false) throw new Error(T.error); S.T = T; } catch (e) { if (!S.T) $('tn').innerHTML = '<div class="empty-note">Couldn\'t load your training.</div>'; return; }
+  drawTrain();
+}
+function drawTrain() {
+  const T = S.T, head = (a, b) => `<div style="display:flex;justify-content:space-between;align-items:baseline;gap:10px"><span class="label">${a}</span><span class="muted ellip" style="font-size:12px">${b || ''}</span></div>`;
+  const card = (style, html) => `<section class="card" style="padding:14px 16px;min-width:0;display:flex;flex-direction:column;gap:10px;${style}">${html}</section>`;
+  $('tn-note').textContent = T.empty ? '' : `${T.source} · imported ${T.imported}`;
+  if (T.empty) { $('tn').innerHTML = card('flex:1;align-items:center;justify-content:center;text-align:center', `<div style="font-size:22px;font-weight:600">Send your workouts here</div><div class="sub" style="font-size:16px;line-height:1.7;max-width:620px">${HBT.emptyText}</div>`); return; }
+  ({ week: trainWeek, lifts: trainLifts, body: trainBody })[S.train](T, head, card);
+}
+function trainWeek(T, head, card) {
+  const W = T.week, s = T.session;
+  if (!W) { $('tn').innerHTML = card('flex:1', '<div class="empty-note">No workouts in your export yet. Your weigh-ins are under Body.</div>'); return; }
+  $('tn').innerHTML = card('width:358px;flex:none', `${head(W.current ? 'MUSCLES THIS WEEK' : `MUSCLES · ${esc(W.label.toUpperCase())}`, esc(W.note))}
+      <div style="flex:1;min-height:0">${HBT.figures(W, '100%')}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center">${HBT.legend()}<span class="muted" style="font-size:12px">front · back</span></div>
+      ${T.due_text ? `<div style="font-size:14px;color:var(--warn)">${esc(T.due_text)}</div>` : ''}`)
+    + card('flex:1', `${head('WEEKLY SETS', 'dashed = target')}<div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-between">${HBT.volume(W.groups)}</div>${W.estimated ? '<div class="muted" style="font-size:12px">Estimated from exercise names</div>' : ''}`)
+    + card('width:312px;flex:none', !s ? head('LAST SESSION') + '<div class="muted">No exercises in your export.</div>' : `${head('LAST SESSION', `${esc(s.label)} · ${esc(s.when)}${s.garmin ? ' ' + esc(s.garmin.start) : ''}`)}
+      <div style="display:flex;gap:18px">${HBT.sessionFacts(s, T.unit).map(([a, b]) => `<div style="min-width:0"><div class="num" style="font-size:24px;font-weight:600;white-space:nowrap">${esc(a)}</div><div class="muted" style="font-size:12px">${esc(b)}</div></div>`).join('')}</div>
+      <div class="set-scroll">${s.exercises.map((x) => `<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid var(--divider)"><div style="flex:1;min-width:0"><div class="ellip" style="font-size:15px;font-weight:600">${esc(x.name)}</div><div class="muted" style="font-size:13px">${esc(x.detail)}</div></div>${x.pr ? HBT.prBadge : ''}</div>`).join('')}</div>
+      ${T.adherence ? `<div><div class="muted" style="font-size:12px;margin-bottom:6px">Program exercises done ${W.current ? 'this week' : 'that week'}</div><div style="max-height:58px;overflow-y:auto">${HBT.program(T.adherence)}</div></div>` : ''}`);
+}
+function trainLifts(T, head, card) {
+  if (!T.lifts.length) { $('tn').innerHTML = card('flex:1', '<div class="empty-note">Lift charts appear once an exercise has three sessions with a weight.</div>'); return; }
+  const L = T.lifts.find((l) => l.name === S.lift) || T.lifts[0], R = S.liftRange || '3M';
+  const keep = $('tn-chips') ? $('tn-chips').scrollLeft : 0;
+  $('tn').innerHTML = `<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">${card('flex:1;min-height:0', `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div style="min-width:0"><div class="label ellip">${esc(L.name.toUpperCase())}</div>
+        <div style="margin-top:4px"><span class="num" style="font-size:40px;font-weight:600">${HBT.num(L.now)}</span> <span class="sub" style="font-size:15px">${T.unit} estimated max${L.change != null ? ` · ${HBT.signed(L.change)} in 3 months` : ''}</span></div></div>
+        <div class="seg">${HBT.RANGES.map(([k]) => `<button class="${k === R ? 'on' : ''}" onclick="S.liftRange='${k}';drawTrain()">${k}</button>`).join('')}</div></div>
+      <div style="flex:1;min-height:0">${HBT.line(HBT.inRange(L.points, R))}</div>`)}
+    <div id="tn-chips" style="display:flex;gap:8px;overflow-x:auto;flex:none;scrollbar-width:none">${T.lifts.map((l, i) => `<button class="chip" aria-pressed="${l === L}" onclick="S.lift=S.T.lifts[${i}].name;drawTrain()" style="flex:none;white-space:nowrap;${l === L ? 'background:var(--accent-mid)' : ''}">${esc(l.name)} <b style="margin-left:6px">${HBT.num(l.now, 0)}</b></button>`).join('')}</div></div>`
+    + card('width:320px;flex:none', `${head('PERSONAL RECORDS', 'estimated max')}<div class="set-scroll">${T.prs.length ? T.prs.map((p) => `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--divider)">${HBT.prBadge}<div style="flex:1;min-width:0"><div class="ellip" style="font-size:15px;font-weight:600">${esc(p.name)}</div><div class="muted" style="font-size:13px">${esc(p.detail)} · ▲ ${HBT.num(p.gain)} ${T.unit}</div></div><span class="muted" style="font-size:13px;flex:none">${esc(p.when)}</span></div>`).join('') : '<div class="muted">New records show up here.</div>'}</div>`);
+  $('tn-chips').scrollLeft = keep;
+}
+function trainBody(T, head, card) {
+  const B = T.body;
+  if (!B) { $('tn').innerHTML = card('flex:1', '<div class="empty-note">No weigh-ins yet. They come with your MacroFactor export, or from Apple Health.</div>'); return; }
+  const g = B.goal, row = (l, v, n) => `<div style="display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-top:1px solid var(--divider)"><span class="sub" style="font-size:15px">${l}</span><span><b class="num" style="font-size:20px">${v}</b> <span class="muted" style="font-size:12px">${n || ''}</span></span></div>`;
+  $('tn').innerHTML = card('flex:1', `<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><div><div class="label">WEIGHT TREND${g ? ` · GOAL ${HBT.num(g.weight)} ${T.unit.toUpperCase()}` : ''}</div>
+        <div style="margin-top:4px"><span class="num" style="font-size:44px;font-weight:600">${HBT.num(B.now)}</span> <span class="sub" style="font-size:15px">${T.unit}${g ? g.reached ? ' · goal reached' : ` · ${HBT.num(g.left)} to go` : ''}${B.stale ? ` · as of ${esc(B.when)}` : ''}</span></div></div>
+        <div style="text-align:right;font-size:14px;color:var(--accent)">${B.per_week != null ? `${HBT.signed(B.per_week, T.unit)}${Math.abs(B.per_week) < .05 ? '' : ' a week'}` : ''}${g && g.label && !g.reached ? `<div class="sub" style="font-size:13px;margin-top:2px">${esc(g.label)}</div>` : ''}</div></div>
+      <div style="flex:1;min-height:0">${HBT.line(B.points.map((p) => [p[0], p[2]]), { goal: g ? g.weight : null, dots: B.points.map((p) => [p[0], p[1]]) })}</div>
+      <div class="muted" style="font-size:12px">Line is your trend, dots are weigh-ins. Last 6 months.</div>`)
+    + `<div style="width:300px;flex:none;display:flex;flex-direction:column;gap:12px">${card('', `${head('BODY COMPOSITION', 'vs 4 weeks ago')}<div>${B.fat ? row('Body fat', `${HBT.num(B.fat)}%`, HBT.signed(B.fat_change)) + row('Lean mass', `${HBT.num(B.lean)} ${T.unit}`, HBT.signed(B.lean_change)) : '<div class="muted" style="font-size:14px">Needs a scale that sends body fat.</div>'}</div>
+      ${B.food ? `<div>${B.food.protein ? row('Protein', `${B.food.protein} g`, 'a day') : ''}${B.food.kcal ? row('Calories', HBT.num(B.food.kcal, 0), 'a day') : ''}</div>` : ''}`)}
+      ${card('flex:1;min-height:0', `${head('LATELY')}<div style="font-size:15px;line-height:1.5;overflow-y:auto">${esc(B.summary)}</div>`)}</div>`;
+}
 function openSub(name) {
   S.sub = name;
   document.querySelectorAll('#t-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.s === name));
@@ -1760,6 +1826,9 @@ function renderSettings() {
       '<div class="label" style="margin:14px 0 4px">HABITS THIS WEEK · days per week, 0 hides it</div>',
       ...[['habit_supplements', 'Supplements'], ['habit_meditation', 'Meditation'], ['habit_water', 'Water goal'], ['habit_no_alcohol', 'No alcohol'], ['habit_steps', 'Steps goal'], ['habit_bed', 'Bed on time'], ['habit_reading', 'Reading (from Hardcover)']]
         .map(([k, l]) => stepRow(k, l, 'Target days, Monday to Sunday', 1, 0, 7, (v) => (v >= 7 ? 'Every day' : v ? `${v} days` : 'Hidden'))),
+      '<div class="label" style="margin:14px 0 4px">SETS PER MUSCLE EACH WEEK</div>',
+      ...[['train_big_min', 'Big muscles, at least', 'Chest, back, shoulders, legs, glutes'], ['train_big_max', 'Big muscles, at most', 'Full glow on the muscle map'], ['train_small_min', 'Small muscles, at least', 'Arms, calves, abs, traps, lower back'], ['train_small_max', 'Small muscles, at most', 'Full glow on the muscle map']]
+        .map(([k, l, h]) => stepRow(k, l, h, 1, 2, 30, (v) => `${v} sets`)),
       '<div class="label" style="margin:14px 0 4px">GOALS OF THE YEAR · 0 hides it</div>',
       stepRow('year_strength', 'Strength days', 'This calendar year', 10, 0, 366, n),
       stepRow('year_workouts', 'Workouts', 'Any activity your watch records', 10, 0, 1000, n),
@@ -1769,6 +1838,7 @@ function renderSettings() {
     $('sa-alerts').innerHTML = [
       togRow('alert_morning', 'Morning readiness', 'When your watch syncs after waking'),
       togRow('alert_rpe', 'How did that workout feel?', 'After each Garmin activity'),
+      togRow('alert_workouts', 'Send your workout', 'After a strength workout, until its export arrives'),
       togRow('alert_evening', 'Anything to log tonight?', `Every evening at ${clock12(st.evening_prompt_time || '21:00')}`),
       togRow('alert_water', 'Water pace', 'At 2 and 6 PM if you\'re behind'),
       togRow('alert_steps', 'Steps pace', 'At 6 PM if you\'re behind on steps'),

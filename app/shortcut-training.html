@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#07081a">
+<title>Send to Homebase</title>
+<link rel="stylesheet" href="/fonts.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(520px 420px at 0 0,rgba(30,200,170,.32),transparent 70%),radial-gradient(560px 520px at 100% 100%,rgba(140,90,250,.36),transparent 70%),#07081a;color:#f4f6ff;font:16px/1.5 Inter,system-ui,sans-serif;padding:calc(env(safe-area-inset-top) + 18px) 16px 40px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:28px;letter-spacing:-.02em;margin:10px 0 4px}p{color:#c3c7dd;margin:0 0 18px}
+a{color:#5eead4}
+ol{list-style:none;counter-reset:s;margin:0;padding:0;display:grid;gap:10px}
+li{counter-increment:s;position:relative;padding:14px 16px 14px 58px;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.1),rgba(255,255,255,.025));border:1px solid rgba(255,255,255,.12)}
+li::before{content:counter(s);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:#5eead4;color:#07081a;font:700 15px/28px 'Space Grotesk',sans-serif;text-align:center}
+.u{display:flex;gap:8px;align-items:center;margin-top:10px}
+code{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;background:rgba(0,0,0,.35);border-radius:10px;padding:9px 11px}
+button{flex:none;height:42px;padding:0 16px;border:0;border-radius:12px;background:#5eead4;color:#07081a;font:600 15px Inter,sans-serif}
+small{display:block;color:#a1a6c0;margin-top:4px;font-size:14px}
+</style></head><body><main>
+<a href="/m">Homebase</a>
+<h1>Send to Homebase</h1>
+<p>Set this up once. After a workout, export from your app and pick it in the share sheet.</p>
+<ol>
+<li>Open <b>Shortcuts</b>, tap <b>+</b>, and name it <b>Send to Homebase</b>.</li>
+<li>Tap the <b>info</b> button and turn on <b>Show in Share Sheet</b>.<small>At the top of the shortcut, set what it receives to Files only.</small></li>
+<li>Add <b>Get Contents of URL</b> and paste this address:<div class="u"><code id="u"></code><button id="c">Copy</button></div></li>
+<li>Tap the arrow to show more. Set Method to <b>POST</b>, Request Body to <b>File</b>, and File to <b>Shortcut Input</b>.</li>
+<li>Add <b>Get Dictionary Value</b>. Get the value for <b>toast</b> in Contents of URL.</li>
+<li>Add <b>Show Notification</b> with that Dictionary Value.</li>
+<li>Try it: export from <b>MacroFactor</b> (More → Data Export, all data, all time) or <b>Strongsplit</b> (Settings → Data), then pick Send to Homebase.<small>The first time, allow it to connect to your Pi.</small></li>
+</ol>
+<p style="margin-top:18px">The address is the one you opened this page with. To send workouts from anywhere, open this page through Tailscale first.</p>
+</main><script>
+const u = location.origin + '/api/training/import'; document.getElementById('u').textContent = u;
+document.getElementById('c').onclick = async (e) => {
+  try { await navigator.clipboard.writeText(u); e.target.textContent = 'Copied'; }
+  catch (_) { const r = document.createRange(); r.selectNodeContents(document.getElementById('u')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); e.target.textContent = document.execCommand('copy') ? 'Copied' : 'Selected'; }
+};
+</script></body></html>
