@@ -25,7 +25,8 @@ pre{margin:10px 0;font:14px/1.5 ui-monospace,monospace;background:rgba(0,0,0,.35
 <ol>
 <li>In <b>MacroFactor</b>, open <b>More → Integrations</b> and turn on <b>Apple Health</b>. Allow everything it asks for.</li>
 <li>Open <b>Shortcuts</b>, tap <b>+</b>, and name it <b>Sync Health</b>.</li>
-<li>Add <b>Find Health Samples</b> four times. Set the types, in this order, to <b>Weight</b>, <b>Body Fat Percentage</b>, <b>Dietary Energy</b> and <b>Protein</b>.<small>In each one, set Start Date to "is in the last 7 days". Leave Group By and Limit off. If it shows a unit, use lb, %, kcal and g.</small></li>
+<li>Add <b>Find Health Samples</b> four times. Set the types, in this order, to <b>Weight</b>, <b>Body Fat Percentage</b>, <b>Dietary Calories</b> and <b>Protein</b>.<small>In each one, set Start Date to "is in the last 7 days". Leave Group By and Limit off. For units, use lb, %, kcal and g. Remove any "Value is anything" row.</small></li>
+<li>Make sure all four blocks say <b>Find</b>. Shortcuts often turns the later ones into <b>Filter</b>.<small>To fix one, tap the blue Health Samples next to "Filter" and choose Clear.</small></li>
 <li>Add <b>Text</b> and paste these labels:<pre id="t">weight
 
 weight dates
@@ -42,11 +43,11 @@ protein
 
 protein dates
 </pre><button data-c="t">Copy labels</button></li>
-<li>Under each label, on the empty line, insert the matching <b>Health Samples</b> with <b>Select Variable</b>.<small>Tap each one you inserted. Under a plain label pick Value. Under a "dates" label pick Start Date.</small></li>
+<li>Under each label, on the empty line, tap <b>Select Variable</b>, then the Health Samples under the <b>matching block</b>. You need eight.<small>They all look the same, so check where each comes from. Then tap it: under a plain label pick Value, under a "dates" label pick Start Date.</small></li>
 <li>Add <b>Get Contents of URL</b> and paste this address:<div class="u"><code id="u"></code><button data-c="u">Copy</button></div></li>
 <li>Tap the arrow to show more. Set Method to <b>POST</b>, Request Body to <b>File</b>, and File to <b>Text</b>.</li>
-<li>Tap <b>play</b> and allow everything it asks for. It should answer "Apple Health synced".<small>If it refuses to share that many samples, turn on Settings → Apps → Shortcuts → Advanced → Allow Sharing Large Amounts of Data.</small></li>
-<li>In Shortcuts, open <b>Automation</b>, tap <b>+</b>, and pick <b>App</b>. Choose MacroFactor, <b>Is Closed</b> and <b>Run Immediately</b>, then pick Sync Health.<small>A time of day doesn't work well, because iPhones keep health data locked while the screen is locked.</small></li>
+<li>Tap <b>play</b> and allow everything it asks for. It should answer "Apple Health synced".<small>If you get an error about values and dates, a variable comes from the wrong block. Add Show Content below the Text to see what is sent. A type with nothing in the last 7 days stays blank, which is fine. If it refuses to share that many samples, turn on Settings → Apps → Shortcuts → Advanced → Allow Sharing Large Amounts of Data.</small></li>
+<li>In Shortcuts, open <b>Automation</b>, tap <b>+</b>, and pick <b>App</b>. Choose MacroFactor, turn on <b>Is Closed</b>, turn off <b>Is Opened</b>, choose <b>Run Immediately</b>, then pick Sync Health.<small>A time of day doesn't work well, because iPhones keep health data locked while the screen is locked.</small></li>
 </ol>
 <p style="margin-top:18px">The address is the one you opened this page with. To sync from anywhere, open this page through Tailscale first. A day that is also in your MacroFactor export counts once.</p>
 </main><script>
