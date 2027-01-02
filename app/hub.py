@@ -1030,13 +1030,20 @@ def system_check():
     def due(key, hours):
         return time.time() - sent.get(key, 0) >= hours * 3600
 
+    def quiet(ts):
+        h = dt.datetime.fromtimestamp(ts, core.TZ).hour
+        return h >= core.QUIET_START or h < core.QUIET_END
+
     def mark(*keys):
         return lambda: sent.update({k: time.time() for k in keys})
 
     alerts = []  # (title, message, priority, what to remember once it's sent)
     disk = st.get("disk", {}).get("pct")
-    # once a day from 85%, and again right away if it reaches 95%
-    if disk is not None and disk >= 85 and due("disk95" if disk >= 95 else "disk", 24):
+    # Once a day from 85%, and again right away if it reaches 95%. One sent while you sleep is easy
+    # to miss, so it comes again in the morning and the daily reminder stays in the daytime.
+    level = "disk95" if disk is not None and disk >= 95 else "disk"
+    missed = quiet(sent.get(level, 0)) and not quiet(time.time())
+    if disk is not None and disk >= 85 and (due(level, 24) or missed):
         alerts.append((f"Pi storage is {disk}% full",
                        "Free some space before things stop saving. Quick wins: docker image prune -a, and old files in ~/Downloads.", 4,
                        mark("disk", "disk95") if disk >= 95 else mark("disk")))

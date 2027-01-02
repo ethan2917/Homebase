@@ -1,4 +1,5 @@
 """Checks for the storage and system alerts in app/hub.py. Run: python3 tests/test_system_alerts.py"""
+import datetime as dt
 import json
 import os
 import sys
@@ -35,7 +36,7 @@ class SystemAlerts(unittest.TestCase):
             p = os.path.join(hub.DATA_DIR, f)
             if os.path.exists(p):
                 os.remove(p)
-        self.clock, self.disk, self.up, self.online = 1_800_000_000.0, 50, True, True
+        self.clock, self.disk, self.up, self.online = dt.datetime(2027, 1, 15, 12, 0, tzinfo=core.TZ).timestamp(), 50, True, True
         self.sent = []
         self.restart()
         for p in (mock.patch.object(hub.time, "time", lambda: self.clock),
@@ -79,6 +80,16 @@ class SystemAlerts(unittest.TestCase):
         self.restart()
         self.assertEqual(self.check(), [])
         self.assertEqual(self.check(24 * 60), ["Pi storage is 86% full"])
+
+    def test_night_alert_comes_again_in_the_morning(self):
+        self.disk = 90
+        self.clock = dt.datetime(2027, 1, 15, 1, 55, tzinfo=core.TZ).timestamp()
+        self.assertEqual(self.check(), ["Pi storage is 90% full"])  # 2:06 AM
+        self.assertEqual(self.check(), [])
+        self.clock = dt.datetime(2027, 1, 15, core.QUIET_END, 0, tzinfo=core.TZ).timestamp()
+        self.assertEqual(self.check(), ["Pi storage is 90% full"])
+        self.assertEqual(self.check(12 * 60), [])
+        self.assertEqual(self.check(12 * 60), ["Pi storage is 90% full"])
 
     def test_alerts_again_when_it_gets_worse(self):
         self.disk = 86
